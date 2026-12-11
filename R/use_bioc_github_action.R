@@ -38,7 +38,7 @@
 
 ## Validate the 'os' argument of use_bioc_github_action() and return the
 ## standardized OS names used in the 'check_os' env variable of the GHA workflow
-.check_os <- function(os) {
+.check_os <- function(os, call = rlang::caller_env()) {
     valid <- c(
         "linux" = "linux",
         "ubuntu" = "linux",
@@ -47,21 +47,26 @@
         "windows" = "windows",
         "win" = "windows"
     )
+    valid_os <- c("linux", "macOS", "windows")
     if (!is.character(os) || length(os) == 0 || anyNA(os)) {
-        stop(
-            "'os' should be a character vector with one or more of: ",
-            "'linux', 'macOS', 'windows'.",
-            call. = FALSE
+        cli::cli_abort(
+            c(
+                "{.arg os} must be a character vector with one or more of
+                {.or {.val {valid_os}}}.",
+                "x" = "You supplied {.obj_type_friendly {os}}."
+            ),
+            call = call
         )
     }
     key <- tolower(trimws(os))
     invalid <- os[!key %in% names(valid)]
     if (length(invalid) > 0) {
-        stop(
-            "Invalid 'os' value(s): ",
-            paste0("'", invalid, "'", collapse = ", "),
-            ". Valid options are: 'linux', 'macOS', 'windows'.",
-            call. = FALSE
+        cli::cli_abort(
+            c(
+                "Invalid {.arg os} value{?s}: {.val {invalid}}.",
+                "i" = "Valid options are {.or {.val {valid_os}}}."
+            ),
+            call = call
         )
     }
     unique(unname(valid[key]))
@@ -157,28 +162,30 @@ use_bioc_github_action <- function(
 ) {
     if (!missing(biocdocker)) {
         if (!grepl("^devel$|^RELEASE_|^release$", biocdocker[[1]])) {
-            stop(
-                "'biocdocker' should be 'release', 'devel' or in the 'RELEASE_X_Y' format, such as 'RELEASE_3_11'",
-                call. = FALSE
-            )
+            cli::cli_abort(c(
+                "{.arg biocdocker} must be {.val release}, {.val devel}, or
+                in the {.val RELEASE_X_Y} format, such as {.val RELEASE_3_22}.",
+                "x" = "You supplied {.val {biocdocker}}."
+            ))
         }
     }
 
-    otps_overage_type <- c("tests", "vignettes", "examples", "all", "none")
-    if (!covr_coverage_type %in% otps_overage_type) {
-        stop(
-            "'covr_coverage_type' should be 'tests', 'vignettes', 'examples', 'all', or 'none'.",
-            call. = FALSE
-        )
+    opts_coverage_type <- c("tests", "vignettes", "examples", "all", "none")
+    if (!covr_coverage_type %in% opts_coverage_type) {
+        cli::cli_abort(c(
+            "{.arg covr_coverage_type} must be one of
+            {.or {.val {opts_coverage_type}}}.",
+            "x" = "You supplied {.val {covr_coverage_type}}."
+        ))
     }
 
     os <- .check_os(os)
     if (!"linux" %in% os && (pkgdown || covr)) {
-        warning(
-            "'pkgdown' and 'covr' only run on Linux, so they will not run ",
-            "since 'os' does not include 'linux'.",
-            call. = FALSE
-        )
+        cli::cli_warn(c(
+            "{.arg pkgdown} and {.arg covr} only run on Linux.",
+            "i" = "They will not run since {.arg os} does not include
+            {.val linux}."
+        ))
     }
 
     ## Set the variables to be used in the template GHA workflow
@@ -213,11 +220,17 @@ use_bioc_github_action <- function(
     ## Ask users to update the permissions for runners on GitHub
     if (!is.null(repo_spec)) {
         if (pkgdown) {
-            message(
-                "In order for the automatic pkgdown updates to work, you will need to go to https://github.com/",
+            settings_url <- paste0(
+                "https://github.com/",
                 tolower(repo_spec),
-                "/settings/actions and enable: Workflow permissions > Read and write permissions. Then click save."
+                "/settings/actions"
             )
+            .ui_bullets(c(
+                "!" = "For the automatic {.pkg pkgdown} updates to work, go to
+                {.url {settings_url}} and enable
+                {.strong Workflow permissions > Read and write permissions}.
+                Then click save."
+            ))
         }
         if (pkgdown && interactive()) {
             utils::browseURL(paste0(

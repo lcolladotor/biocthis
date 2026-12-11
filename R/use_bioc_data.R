@@ -38,10 +38,11 @@ use_bioc_data_raw <- function(
 ) {
     if (!is.character(name) || length(name) != 1 || is.na(name) ||
         make.names(name) != name) {
-        stop(
-            "'name' should be a valid R object name, such as 'my_data'.",
-            call. = FALSE
-        )
+        cli::cli_abort(c(
+            "{.arg name} must be a valid R object name, such as
+            {.val my_data}.",
+            "x" = "You supplied {.val {name}}."
+        ))
     }
     save_as <- file.path("inst", "scripts", paste0(name, ".R"))
     usethis::use_directory(file.path("inst", "scripts"))
@@ -52,13 +53,11 @@ use_bioc_data_raw <- function(
         open = open,
         package = "biocthis"
     )
-    usethis::ui_todo(paste(
-        "Finish writing the data preparation script at",
-        "{usethis::ui_path(save_as)}."
-    ))
-    usethis::ui_todo(paste(
-        "Save any raw data files you want to include at",
-        "{usethis::ui_path('inst/extdata')}."
+    .ui_bullets(c(
+        "*" = "Finish writing the data preparation script at
+        {.path {save_as}}.",
+        "*" = "Save any raw data files you want to include at
+        {.path inst/extdata}."
     ))
     invisible(new)
 }
@@ -138,12 +137,10 @@ use_bioc_data <- function(
     eval(call, parent.frame())
 
     if (!internal) {
-        usethis::ui_todo(
-            "Document your data at {usethis::ui_path('R/data.R')}. For example:"
-        )
-        usethis::ui_code_block(
-            .bioc_data_doc(objs, usethis:::project_name())
-        )
+        .ui_bullets(c(
+            "*" = "Document your data at {.path R/data.R}. For example:"
+        ))
+        .ui_code_block(.bioc_data_doc(objs, usethis:::project_name()))
     }
     invisible()
 }
@@ -153,14 +150,14 @@ use_bioc_data <- function(
     desc <- read.dcf(usethis::proj_path("DESCRIPTION"))
     if (!"LazyData" %in% colnames(desc)) {
         usethis:::proj_desc_field_update("LazyData", "false")
-        usethis::ui_info(
-            "Bioconductor discourages {usethis::ui_field('LazyData')}: true."
-        )
+        .ui_bullets(c(
+            "i" = "Bioconductor discourages {.field LazyData}: true."
+        ))
     } else if (tolower(trimws(desc[1, "LazyData"])) %in% c("true", "yes")) {
-        usethis::ui_oops(paste(
-            "Bioconductor discourages {usethis::ui_field('LazyData')}: true",
-            "and BiocCheck will flag it. Consider setting it to false in",
-            "{usethis::ui_path('DESCRIPTION')}."
+        .ui_bullets(c(
+            "!" = "Bioconductor discourages {.field LazyData}: true and
+            {.pkg BiocCheck} will flag it.",
+            "i" = "Consider setting it to false in {.path DESCRIPTION}."
         ))
     }
     invisible()

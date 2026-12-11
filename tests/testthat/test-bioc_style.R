@@ -55,3 +55,20 @@ test_that("bioc_style() works with scopes that exclude indention", {
     expect_no_error(bioc_style(scope = "spaces"))
     expect_no_error(bioc_style(scope = "none"))
 })
+
+test_that("bioc_style() errors if styler renames the rules it overrides", {
+    original <- styler::tidyverse_style
+    renamed <- function(...) {
+        style <- original(...)
+        names(style$indention)[
+            names(style$indention) == "unindent_function_declaration"
+        ] <- "renamed_rule"
+        style
+    }
+    local_mocked_bindings(tidyverse_style = renamed, .package = "styler")
+    expect_error(
+        bioc_style(),
+        "unindent_function_declaration",
+        class = "rlang_error"
+    )
+})

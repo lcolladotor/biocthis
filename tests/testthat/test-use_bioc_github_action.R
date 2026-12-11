@@ -7,7 +7,11 @@ test_that(".check_os() validates and standardizes OS names", {
         "linux", "macOS", "windows"
     ))
     expect_identical(.check_os(c("linux", "Linux", "ubuntu")), "linux")
-    expect_error(.check_os("solaris"), "Invalid 'os' value")
+    expect_error(
+        .check_os("solaris"),
+        "Invalid `os` value",
+        class = "rlang_error"
+    )
     expect_error(.check_os(character(0)), "one or more")
     expect_error(.check_os(NA_character_), "one or more")
     expect_error(.check_os(1), "one or more")
@@ -48,4 +52,23 @@ test_that("use_bioc_github_action() sets check_os from the 'os' argument", {
         "only run on Linux"
     )
     expect_true("  check_os: 'macOS'" %in% readLines(gha))
+})
+
+test_that("use_bioc_github_action() checks its arguments", {
+    expect_error(
+        use_bioc_github_action(biocdocker = "3.22"),
+        "RELEASE_X_Y",
+        class = "rlang_error"
+    )
+    expect_error(
+        use_bioc_github_action(covr_coverage_type = "some"),
+        "must be one of",
+        class = "rlang_error"
+    )
+    ## The error mentions the exported function, not the internal helper
+    err <- tryCatch(
+        use_bioc_github_action(os = "solaris"),
+        error = function(e) e
+    )
+    expect_identical(as.character(err$call[[1]]), "use_bioc_github_action")
 })

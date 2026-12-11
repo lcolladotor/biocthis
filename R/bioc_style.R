@@ -57,13 +57,13 @@ bioc_style <- function(indent_by = 4, ...) {
     missing_rules <-
         setdiff(overridden_rules, names(bioc_style$indention))
     if (length(bioc_style$indention) > 0 && length(missing_rules) > 0) {
-        stop(
-            "styler::tidyverse_style() no longer has the indention rule(s) ",
-            paste0("'", missing_rules, "'", collapse = ", "),
-            " that biocthis::bioc_style() overrides. Please report this at ",
-            "https://github.com/lcolladotor/biocthis/issues.",
-            call. = FALSE
-        )
+        cli::cli_abort(c(
+            "{.fun styler::tidyverse_style} no longer has the indention
+            rule{?s} {.val {missing_rules}} that {.fun biocthis::bioc_style}
+            overrides.",
+            "i" = "Please report this at
+            {.url https://github.com/lcolladotor/biocthis/issues}."
+        ))
     }
     ## Bioconductor indents by a fixed amount, so the arguments of a function
     ## declaration are never aligned to the opening parenthesis. Override the

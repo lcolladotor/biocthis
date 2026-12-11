@@ -91,3 +91,11 @@ test_that(".bioc_data_doc() includes @usage data()", {
     expect_true("#' data(\"a\", package = \"mypkg\")" %in% doc)
     expect_true(all(c("\"a\"", "\"b\"") %in% doc))
 })
+
+test_that("messages respect options(usethis.quiet = TRUE)", {
+    rlang::local_options(usethis.quiet = TRUE)
+    expect_silent(.ui_bullets(c("i" = "hidden")))
+    expect_silent(.ui_code_block("hidden <- TRUE", copy = FALSE))
+    rlang::local_options(usethis.quiet = FALSE)
+    expect_message(.ui_bullets(c("i" = "shown")), "shown")
+})

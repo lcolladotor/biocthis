@@ -1,6 +1,6 @@
 Package: biocthis
 Title: Automate package and project setup for Bioconductor packages
-Version: 1.25.5
+Version: 1.25.6
 Date: 2026-12-11
 Authors@R: 
     c(
@@ -21,19 +21,22 @@ BugReports: https://github.com/lcolladotor/biocthis/issues
 biocViews: Software, ReportWriting
 Imports: 
     BiocManager,
+    cli (>= 3.6.0),
     fs,
     glue,
-    rlang,
+    rlang (>= 1.0.0),
     styler,
     usethis (>= 2.0.1)
 Suggests: 
     BiocStyle,
+    clipr,
     covr,
     devtools,
     knitr,
     pkgdown,
     RefManageR,
     rmarkdown,
+    rstudioapi,
     sessioninfo,
     testthat,
     utils
