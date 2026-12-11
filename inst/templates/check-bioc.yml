@@ -23,6 +23,18 @@
 on:
   push:
   pull_request:
+  ## Lets you run this workflow manually from the "Actions" tab of your GitHub
+  ## repository with the "Run workflow" button. This is useful if 'check_os'
+  ## (see below) only lists some OS, but you want to test on all of them once
+  ## in a while. Note that GitHub only shows this button once this workflow
+  ## file is in the default branch of your repository.
+  workflow_dispatch:
+    inputs:
+      os:
+        description: "OS to test on for this run only. Clear it to use 'check_os'."
+        required: false
+        default: 'linux, macOS, windows'
+        type: string
 
 name: R-CMD-check-bioc
 
@@ -45,6 +57,12 @@ env:
   ##    "bioc-release"
   ##    "bioc-devel"
   ##    or a specific number like "3.20"
+  check_os: '{{check_os}}'
+  ## Comma-separated list of the operating systems (OS) where R CMD check will
+  ## run. Valid options are "linux", "macOS", and "windows" (case insensitive).
+  ## For example, use 'linux' to only test on Linux, and then switch back to
+  ## 'linux, macOS, windows' once in a while to test on all OS.
+  ## Note that covr and pkgdown only run on Linux.
 
 jobs:
   bioc-config:
@@ -55,7 +73,14 @@ jobs:
       ## Adapted from
       ## https://runs-on.com/github-actions/the-matrix-strategy/#dynamic-matrix-generation
       - id: set-bioc-matrix
+        env:
+          os_input: ${{ inputs.os }}
         run: |
+         ## When running this workflow manually, the OS chosen take precedence over 'check_os'
+         if [[ -n "${os_input// /}" ]]; then
+           echo "Using the OS chosen for this manual run instead of check_os: ${os_input}"
+           check_os="$os_input"
+         fi
          bioc=$(curl -L https://bioconductor.org/config.yaml)
          if [[ "$bioc_version" == "bioc-release" ]]; then
            echo "Finding the latest BioC release version and the corresponding R version"
@@ -85,8 +110,37 @@ jobs:
          fi
          echo "Found these settings:"
          echo "Bioconductor version: $biocversion, R version: $rversion, Bioconductor docker name: $bioccont"
-         echo "matrix={ \"config\": [{\"os\" : \"ubuntu-latest\", \"r\" : \"${rversion}\", \"bioc\" : \"${biocversion}\", \"cont\" : \"${bioccont}\"} , {\"os\" : \"macOS-latest\", \"r\" : \"${rversion}\", \"bioc\" : \"${biocversion}\"} , {\"os\" : \"windows-latest\", \"r\" : \"${rversion}\", \"bioc\" : \"${biocversion}\" }] }" >> "$GITHUB_OUTPUT"
-         ## If an OS is failing and you don't want to test it, manually remove it from the 'matrix' JSON entries above
+         ## Build the 'matrix' JSON entries from the OS listed in 'check_os'
+         configs=""
+         seen=""
+         for os in $(echo "$check_os" | tr '[:upper:]' '[:lower:]' | tr ',' ' '); do
+           case "$os" in
+             linux|ubuntu)
+               key="linux"
+               config="{\"os\" : \"ubuntu-latest\", \"r\" : \"${rversion}\", \"bioc\" : \"${biocversion}\", \"cont\" : \"${bioccont}\"}" ;;
+             macos|mac)
+               key="macos"
+               config="{\"os\" : \"macOS-latest\", \"r\" : \"${rversion}\", \"bioc\" : \"${biocversion}\"}" ;;
+             windows|win)
+               key="windows"
+               config="{\"os\" : \"windows-latest\", \"r\" : \"${rversion}\", \"bioc\" : \"${biocversion}\"}" ;;
+             *)
+               echo "::error::Unknown OS '${os}' in check_os: '${check_os}'. Valid options are: linux, macOS, windows."
+               exit 1 ;;
+           esac
+           case " $seen " in
+             *" $key "*) continue ;;
+           esac
+           seen="$seen $key"
+           configs="${configs:+${configs} , }${config}"
+         done
+         if [[ -z "$configs" ]]; then
+           echo "::error::check_os is empty. Valid options are: linux, macOS, windows."
+           exit 1
+         fi
+         echo "Testing on these OS:${seen}"
+         echo "matrix={ \"config\": [${configs}] }" >> "$GITHUB_OUTPUT"
+         ## To stop testing on an OS, remove it from 'check_os' at the top of this file
 
   build-check:
     needs: bioc-config

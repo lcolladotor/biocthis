@@ -36,6 +36,37 @@
     c("R" = as.character(res[, "R"]), "Bioc" = as.character(res[, "Bioc"]))
 }
 
+## Validate the 'os' argument of use_bioc_github_action() and return the
+## standardized OS names used in the 'check_os' env variable of the GHA workflow
+.check_os <- function(os) {
+    valid <- c(
+        "linux" = "linux",
+        "ubuntu" = "linux",
+        "macos" = "macOS",
+        "mac" = "macOS",
+        "windows" = "windows",
+        "win" = "windows"
+    )
+    if (!is.character(os) || length(os) == 0 || anyNA(os)) {
+        stop(
+            "'os' should be a character vector with one or more of: ",
+            "'linux', 'macOS', 'windows'.",
+            call. = FALSE
+        )
+    }
+    key <- tolower(trimws(os))
+    invalid <- os[!key %in% names(valid)]
+    if (length(invalid) > 0) {
+        stop(
+            "Invalid 'os' value(s): ",
+            paste0("'", invalid, "'", collapse = ", "),
+            ". Valid options are: 'linux', 'macOS', 'windows'.",
+            call. = FALSE
+        )
+    }
+    unique(unname(valid[key]))
+}
+
 #' Create a biocthis-style GitHub Actions workflow
 #'
 #' This function is very similar to `usethis::use_github_action()` except
@@ -81,6 +112,14 @@
 #' with the resulting package. This will also create a `Dockerfile`. You can
 #' alternatively try using this excellent template:
 #' <https://github.com/seandavi/BuildABiocWorkshop>.
+#' @param os A `character()` vector specifying the operating systems where
+#' `R CMD check` will run. Valid options are `"linux"`, `"macOS"`, and
+#' `"windows"` (case insensitive). By default all three are used, which matches
+#' the platforms supported by Bioconductor. This sets the `check_os`
+#' environment variable at the top of the GitHub Actions workflow, which you
+#' can also edit directly later on, for example to only test on Linux most
+#' of the time and on all three operating systems once in a while. Note that
+#' `pkgdown` and `covr` only run on Linux.
 #'
 #' @return This function adds and/or replaces the
 #' `.github/workflows/check-bioc.yml` file in your R package.
@@ -102,6 +141,9 @@
 #' ## for more information.
 #' options("biocthis.pkgdown" = TRUE)
 #' options("biocthis.testthat" = TRUE)
+#'
+#' ## You can also control which operating systems to test on by default
+#' # options("biocthis.os" = c("linux", "macOS"))
 use_bioc_github_action <- function(
     biocdocker = "release",
     pkgdown = getOption("biocthis.pkgdown", FALSE),
@@ -110,7 +152,8 @@ use_bioc_github_action <- function(
     covr_coverage_type = getOption("biocthis.covr_coverage_type", "all"),
     RUnit = getOption("biocthis.RUnit", FALSE),
     pkgdown_covr_branch = getOption("biocthis.pkgdown_covr_branch", "devel"),
-    docker = getOption("biocthis.docker", FALSE)
+    docker = getOption("biocthis.docker", FALSE),
+    os = getOption("biocthis.os", c("linux", "macOS", "windows"))
 ) {
     if (!missing(biocdocker)) {
         if (!grepl("^devel$|^RELEASE_|^release$", biocdocker[[1]])) {
@@ -125,6 +168,15 @@ use_bioc_github_action <- function(
     if (!covr_coverage_type %in% otps_overage_type) {
         stop(
             "'covr_coverage_type' should be 'tests', 'vignettes', 'examples', 'all', or 'none'.",
+            call. = FALSE
+        )
+    }
+
+    os <- .check_os(os)
+    if (!"linux" %in% os && (pkgdown || covr)) {
+        warning(
+            "'pkgdown' and 'covr' only run on Linux, so they will not run ",
+            "since 'os' does not include 'linux'.",
             call. = FALSE
         )
     }
@@ -153,7 +205,8 @@ use_bioc_github_action <- function(
             'remotes::install_github("r-lib/pkgdown")',
             'remotes::install_cran("pkgdown")'
         ),
-        run_docker = ifelse(docker, "true", "false")
+        run_docker = ifelse(docker, "true", "false"),
+        check_os = paste(os, collapse = ", ")
     )
 
     ## Ask users to update the permissions for runners on GitHub

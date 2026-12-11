@@ -12,7 +12,8 @@ use_bioc_github_action(
   covr_coverage_type = getOption("biocthis.covr_coverage_type", "all"),
   RUnit = getOption("biocthis.RUnit", FALSE),
   pkgdown_covr_branch = getOption("biocthis.pkgdown_covr_branch", "devel"),
-  docker = getOption("biocthis.docker", FALSE)
+  docker = getOption("biocthis.docker", FALSE),
+  os = getOption("biocthis.os", c("linux", "macOS", "windows"))
 )
 }
 \arguments{
@@ -57,6 +58,15 @@ to match \url{https://twitter.com/Bioconductor/status/1631234299423850497}.}
 with the resulting package. This will also create a \code{Dockerfile}. You can
 alternatively try using this excellent template:
 \url{https://github.com/seandavi/BuildABiocWorkshop}.}
+
+\item{os}{A \code{character()} vector specifying the operating systems where
+\verb{R CMD check} will run. Valid options are \code{"linux"}, \code{"macOS"}, and
+\code{"windows"} (case insensitive). By default all three are used, which matches
+the platforms supported by Bioconductor. This sets the \code{check_os}
+environment variable at the top of the GitHub Actions workflow, which you
+can also edit directly later on, for example to only test on Linux most
+of the time and on all three operating systems once in a while. Note that
+\code{pkgdown} and \code{covr} only run on Linux.}
 }
 \value{
 This function adds and/or replaces the
@@ -85,4 +95,7 @@ biocthis::use_bioc_github_action()
 ## for more information.
 options("biocthis.pkgdown" = TRUE)
 options("biocthis.testthat" = TRUE)
+
+## You can also control which operating systems to test on by default
+# options("biocthis.os" = c("linux", "macOS"))
 }

@@ -241,6 +241,7 @@ Furthermore, the `use_bioc_github_action()` GHA workflow provides the following 
 * It runs `r CRANpkg("covr")` `r Citep(bib[["covr"]])` unless disabled by the environment variable **`run_covr`** (see the first few lines of the workflow).
 * It automatically deploys a documentation website using `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])` unless disabled by the environment variable **`run_pkgdown`** (see the first few lines of the workflow). With `use_bioc_pkgdown_css()` you can also create the `pkgdown/extra.css` file that will configure your `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])` documentation website with Bioconductor's official colors.
 * It displays the information from `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])` unless disabled by the environment variable **`has_testthat`** (see the first few lines of the workflow). Similarly, **`has_RUnit`** controls whether you want to run the `RUnit` tests described in the [Bioconductor unit testing guidelines](http://bioconductor.org/developers/how-to/unitTesting-guidelines/).
+* It runs `R CMD check` on Linux, macOS, and Windows unless you change the environment variable **`check_os`** (see the first few lines of the workflow). For example, you can set it to `'linux'` to only test on Linux most of the time, then switch back to `'linux, macOS, windows'` once in a while. You can also set this with the `os` argument of `use_bioc_github_action()`. To test on other operating systems without editing **`check_os`**, use the **Run workflow** button in the _Actions_ tab of your GitHub repository and choose the operating systems for that run only. GitHub only shows this button once the workflow file is in the default branch of your repository.
 * It caches the R packages and re-uses them for future tests except if you use the keyword `/nocache` in your commit message. Using **`/nocache`** can be helpful for debugging purposes. The caches are specific to the platform, the R version, and the Bioconductor version ^[In some situations, you might want to change the **`cache_version`** environment variable to force GHA to use new caches.]. These caches help you speed up your checks and are updated after a successful build.
 * The machines provided by GitHub have 7GB of RAM, 2 cores and 14 GB of disk as noted in their [help pages](https://help.github.com/en/actions/reference/virtual-environments-for-github-hosted-runners). It's free for open source projects, but you can also pay to use it on private repositories as explained [in their features website](https://github.com/features/actions).
 
@@ -254,6 +255,8 @@ To help you set some of these configuration environment variables in the GHA wor
 ## For biocthis
 options("biocthis.pkgdown" = TRUE)
 options("biocthis.testthat" = TRUE)
+## Optionally, change which operating systems to test on by default
+# options("biocthis.os" = c("linux", "macOS", "windows"))
 ```
 
 ### Automatically scheduled tests

@@ -87,6 +87,8 @@ biocthis::use_bioc_github_action()
 ## * you don't want to run the covr step, use: run_covr = 'false'
 ## * you don't want to use pkgdown, use: run_pkgdown = 'false'
 ## * you don't want to build a docker image, use: run_docker = 'false'
+## * you want to only test on some operating systems, edit check_os, such as:
+##   check_os = 'linux' (the default is 'linux, macOS, windows')
 rstudioapi::navigateToFile(usethis::proj_path(".github", "workflows", "check-bioc.yml"))
 
 ## Setup up your global git config
