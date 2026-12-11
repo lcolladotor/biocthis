@@ -206,7 +206,8 @@ use_bioc_github_action <- function(
             'remotes::install_cran("pkgdown")'
         ),
         run_docker = ifelse(docker, "true", "false"),
-        check_os = paste(os, collapse = ", ")
+        check_os = paste(os, collapse = ", "),
+        biocthis_version = as.character(utils::packageVersion("biocthis"))
     )
 
     ## Ask users to update the permissions for runners on GitHub

@@ -26,6 +26,12 @@ test_that("use_bioc_github_action() sets check_os from the 'os' argument", {
     suppressMessages(use_bioc_github_action())
     expect_true("  check_os: 'linux, macOS, windows'" %in% readLines(gha))
     expect_true("  workflow_dispatch:" %in% readLines(gha))
+    version_line <- paste0(
+        "## This file was created with biocthis version ",
+        utils::packageVersion("biocthis"),
+        ". If you have a newer"
+    )
+    expect_true(version_line %in% readLines(gha))
 
     ## usethis::write_over() does not overwrite files in non-interactive
     ## sessions, so remove the workflow before creating it again

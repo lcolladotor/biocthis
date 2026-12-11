@@ -1,3 +1,16 @@
+# biocthis 1.25.4
+
+DOCUMENTATION
+
+* Added the "After a new Bioconductor release" section to the `biocthis`
+vignette. It explains that the GitHub Actions workflow created by
+`use_bioc_github_action()` adapts to new Bioconductor releases on its own, and
+what you might still want to do, such as syncing a release branch. This
+addresses <https://github.com/lcolladotor/biocthis/issues/56>.
+* The `.github/workflows/check-bioc.yml` file created by
+`use_bioc_github_action()` now says which version of `biocthis` created it, so
+you can check the `biocthis` NEWS for updates to the workflow since then.
+
 # biocthis 1.25.3
 
 NEW FEATURES
