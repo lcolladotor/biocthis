@@ -28,4 +28,8 @@ devtools::document()
 ## file.
 devtools::build_readme()
 
+## After a new Bioconductor release (typically in April and October), check
+## what you might need to update (usually nothing) at
+## https://lcolladotor.github.io/biocthis/articles/biocthis.html#after-a-new-bioconductor-release
+
 ## This template was made using https://lcolladotor.github.io/biocthis/

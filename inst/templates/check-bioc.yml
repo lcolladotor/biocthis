@@ -7,6 +7,10 @@
 ## You can add this workflow to other packages using:
 ## > biocthis::use_bioc_github_action()
 ##
+## This file was created with biocthis version {{biocthis_version}}. If you have a newer
+## version of biocthis, check its NEWS for updates to this workflow, which you
+## can get by running biocthis::use_bioc_github_action() again.
+##
 ## Using GitHub Actions exposes you to many details about how R packages are
 ## compiled and installed in several operating system.s
 ### If you need help, please follow the steps listed at
@@ -57,6 +61,9 @@ env:
   ##    "bioc-release"
   ##    "bioc-devel"
   ##    or a specific number like "3.20"
+  ## With "bioc-release" or "bioc-devel" you do not need to edit this file after
+  ## a new Bioconductor release: the versions are detected on every run. See
+  ## https://lcolladotor.github.io/biocthis/articles/biocthis.html#after-a-new-bioconductor-release
   check_os: '{{check_os}}'
   ## Comma-separated list of the operating systems (OS) where R CMD check will
   ## run. Valid options are "linux", "macOS", and "windows" (case insensitive).
