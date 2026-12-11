@@ -33,7 +33,7 @@ knitr::opts_chunk$set(
 
 `biocthis::use_bioc_pkg_templates()` creates four R scripts in the `dev` directory of your package. Run in order, they take you from an empty directory to a Bioconductor-friendly R package with a GitHub repository, documentation website, and automatic checks. Each script is a series of steps with short comments. This guide is the long version of those comments: for every step, it explains what the functions do, why the step is there, and what to watch out for. Each script links to its section of this guide.
 
-This guide does not replace the [Bioconductor package developer guidelines](https://contributions.bioconductor.org/), which describe what a Bioconductor package needs, or the [R Packages book](https://r-pkgs.org/), which explains how R packages work. Instead, it explains the tools used in the `dev` scripts and links to those resources when you need more details.
+This guide does not replace the [Bioconductor package developer guidelines](https://contributions.bioconductor.org/), which describe what a Bioconductor package needs, or the [R Packages book](https://r-pkgs.org/), which explains how R packages work. Instead, it explains the tools used in the `dev` scripts and links to those resources when you need more details. To teach these scripts in a course, check the [workshop plan](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop.html), which uses this guide.
 
 Here is how you create the `dev` scripts. In this guide, we use an example package in a temporary directory. For your own package, you would run `use_bioc_pkg_templates()` inside your package, as described in the [first script](#create-pkg).
 
