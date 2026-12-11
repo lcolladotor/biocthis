@@ -1,3 +1,13 @@
+# biocthis 1.24.19
+
+SIGNIFICANT USER-VISIBLE CHANGES
+
+* `use_bioc_runiverse_action()` now reminds you that you can add a badge for
+the results of its workflow on GitHub with
+`usethis::use_github_actions_badge("r-universe.yml")`. Unlike the badge from
+`use_bioc_runiverse_badge()`, this one is for the latest version of your code
+on GitHub. The `README` of `biocthis` now has both badges.
+
 # biocthis 1.24.18
 
 NEW FEATURES

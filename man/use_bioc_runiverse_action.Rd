@@ -61,6 +61,14 @@ You can also run the workflow manually from the \emph{Actions} tab of your
 GitHub repository with the \emph{Run workflow} button, once the workflow file is
 in the default branch of your repository.
 
+To show the status of the latest run of this workflow in your \code{README}
+file, add its badge with
+\code{usethis::use_github_actions_badge("r-universe.yml")}, which this function
+reminds you about. The badge links to the results of this workflow on
+GitHub, which are for the latest version of your code, unlike the badge from
+\code{\link[=use_bioc_runiverse_badge]{use_bioc_runiverse_badge()}} that shows the results of R-universe for the
+version that Bioconductor has.
+
 This function was added after a contribution by
 \href{https://github.com/xec-cm}{Francesc Català-Moll (\verb{@xec-cm})} at
 \url{https://github.com/lcolladotor/biocthis/pull/63}.
@@ -82,5 +90,5 @@ biocthis::use_bioc_runiverse_action()
 biocthis::use_bioc_runiverse_action(skip = c("macos", "windows", "wasm"))
 }
 \seealso{
-\code{\link[=use_bioc_github_action]{use_bioc_github_action()}}
+\code{\link[=use_bioc_github_action]{use_bioc_github_action()}}, \code{\link[=use_bioc_runiverse_badge]{use_bioc_runiverse_badge()}}
 }
