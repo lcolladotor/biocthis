@@ -20,7 +20,7 @@ Actions workflow by executing usethis::use_github_action()."><!-- mathjax --><sc
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.16</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.17</span>
       </span>
     </div>
 
@@ -101,7 +101,8 @@ Actions workflow by executing <code><a href="https://usethis.r-lib.org/reference
 <span>  pkgdown_covr_branch <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"biocthis.pkgdown_covr_branch"</span>, <span class="st">"devel"</span><span class="op">)</span>,</span>
 <span>  docker <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"biocthis.docker"</span>, <span class="cn">FALSE</span><span class="op">)</span>,</span>
 <span>  os <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"biocthis.os"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"linux"</span>, <span class="st">"macOS"</span>, <span class="st">"windows"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  docker_shiny <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"biocthis.docker_shiny"</span>, <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  docker_shiny <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"biocthis.docker_shiny"</span>, <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>  cancel_outdated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"biocthis.cancel_outdated"</span>, <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -189,6 +190,15 @@ Server to show the shiny app from your package on port 3838. By default,
 it assumes that your app is in the <code>inst/shiny</code> directory of your package:
 check the comments in the resulting <code>Dockerfile</code> if it is not.</p></dd>
 
+
+<dt id="arg-cancel-outdated">cancel_outdated<a class="anchor" aria-label="anchor" href="#arg-cancel-outdated"></a></dt>
+<dd><p>A <code>logical(1)</code> specifying whether to cancel the runs
+of the workflow that are still in progress for the same branch or pull
+request when you push new commits, since their results would be outdated.
+This saves time and GitHub Actions minutes, which matters most when you push
+several commits in a row. If <code>FALSE</code>, the <code>concurrency</code> lines of the
+workflow that do this are commented out, so every run finishes.</p></dd>
+
 </dl></div>
     <div id="value">
     <h2>Value</h2>
@@ -223,6 +233,9 @@ checks as R-universe does for Bioconductor packages.</p></div>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## You can also control which operating systems to test on by default</span></span></span>
 <span class="r-in"><span><span class="co"># options("biocthis.os" = c("linux", "macOS"))</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">## or keep the runs that become outdated when you push new commits</span></span></span>
+<span class="r-in"><span><span class="co"># options("biocthis.cancel_outdated" = FALSE)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## To build a docker image that runs the shiny app from your package</span></span></span>
 <span class="r-in"><span><span class="co"># biocthis::use_bioc_github_action(docker = TRUE, docker_shiny = TRUE)</span></span></span>

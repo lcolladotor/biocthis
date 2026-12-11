@@ -32,7 +32,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.16</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.17</span>
       </span>
     </div>
 
@@ -204,7 +204,7 @@ para citar el paquete y el enfoque general. ¡Gracias!</p>
 <span><span class="co">#&gt;   Collado-Torres L (2026). _Automate package and project setup for</span></span>
 <span><span class="co">#&gt;   Bioconductor packages_. doi:10.18129/B9.bioc.biocthis</span></span>
 <span><span class="co">#&gt;   &lt;https://doi.org/10.18129/B9.bioc.biocthis&gt;.</span></span>
-<span><span class="co">#&gt;   https://github.com/lcolladotor/biocthis - R package version 1.25.16,</span></span>
+<span><span class="co">#&gt;   https://github.com/lcolladotor/biocthis - R package version 1.25.17,</span></span>
 <span><span class="co">#&gt;   &lt;http://www.bioconductor.org/packages/biocthis&gt;.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Collado-Torres L (2026). "Automate package and project setup for</span></span>
@@ -255,8 +255,8 @@ práctica, estarías trabajando dentro de tu paquete de R y no correrías
 <code class="sourceCode R"><span><span class="co">## Crea un paquete de ejemplo para ilustrar cómo funciona.</span></span>
 <span><span class="co">## Nota: ¡no necesitas correr esto para tu propio paquete!</span></span>
 <span><span class="va">pkgdir</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/biocthis_example_pkg.html">biocthis_example_pkg</a></span><span class="op">(</span><span class="st">"biocthispkg"</span>, use_git <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">/tmp/Rtmp3doA7g/biocthispkg/</span>.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmp3doA7g/biocthispkg"</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">/tmp/RtmpWVLvaD/biocthispkg/</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpWVLvaD/biocthispkg"</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">R/</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">DESCRIPTION</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">Package</span>: biocthispkg</span></span>
@@ -272,8 +272,8 @@ práctica, estarías trabajando dentro de tu paquete de R y no correrías
 <span><span class="co">#&gt; <span style="color: #0000BB;">Roxygen</span>: list(markdown = TRUE)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">NAMESPACE</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"&lt;no active project&gt;"</span>.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmp3doA7g/biocthispkg"</span>.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Initialising Git repo at <span style="color: #0000BB;">/tmp/Rtmp3doA7g/biocthispkg</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpWVLvaD/biocthispkg"</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Initialising Git repo at <span style="color: #0000BB;">/tmp/RtmpWVLvaD/biocthispkg</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Adding <span style="color: #0000BB;">".Rproj.user"</span>, <span style="color: #0000BB;">".Rhistory"</span>, <span style="color: #0000BB;">".RData"</span>, <span style="color: #0000BB;">".httr-oauth"</span>, <span style="color: #0000BB;">".DS_Store"</span>, and</span></span>
 <span><span class="co">#&gt;   <span style="color: #0000BB;">".quarto"</span> to <span style="color: #0000BB;">.gitignore</span>.</span></span></code></pre></div>
 <p>Una vez que creaste un paquete, puedes usar
@@ -758,6 +758,13 @@ botón <strong>Run workflow</strong> de la pestaña <em>Actions</em> de tu
 repositorio de GitHub y elige los sistemas operativos solo para esa
 corrida. GitHub solo muestra este botón una vez que el archivo del flujo
 de trabajo está en el branch por defecto de tu repositorio.</li>
+<li>Cancela las corridas que siguen en progreso para el mismo branch o
+pull request cuando haces push de nuevos commits, ya que sus resultados
+estarían desactualizados. Esto ahorra tiempo y minutos de GitHub
+Actions. Si quieres que todas las corridas terminen, usa
+<code>use_bioc_github_action(cancel_outdated = FALSE)</code>, que
+comenta las líneas de <strong><code>concurrency</code></strong> al
+inicio del flujo de trabajo.</li>
 <li>Puede construir una imagen de <a href="https://www.docker.com/" class="external-link">Docker</a> con tu paquete y subirla a <a href="https://hub.docker.com/" class="external-link">Docker Hub</a> si usas
 <code>use_bioc_github_action(docker = TRUE)</code>, que también crea un
 <code>Dockerfile</code> basado en la <a href="https://www.bioconductor.org/help/docker/" class="external-link">imagen de Docker de
@@ -803,7 +810,11 @@ como las del siguiente código.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="st">"biocthis.pkgdown"</span> <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="st">"biocthis.testthat"</span> <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">## Opcionalmente, cambia los sistemas operativos en los que pruebas por defecto</span></span>
-<span><span class="co"># options("biocthis.os" = c("linux", "macOS", "windows"))</span></span></code></pre></div>
+<span><span class="co"># options("biocthis.os" = c("linux", "macOS", "windows"))</span></span>
+<span><span class="co">## Opcionalmente, conserva las corridas que quedan desactualizadas al hacer push</span></span>
+<span><span class="co"># options("biocthis.cancel_outdated" = FALSE)</span></span>
+<span><span class="co">## Opcionalmente, cambia las plataformas que omite use_bioc_runiverse_action()</span></span>
+<span><span class="co"># options("biocthis.runiverse_skip" = c("wasm", "macos", "windows"))</span></span></code></pre></div>
 </div>
 <div class="section level4">
 <h4 id="pruebas-programadas-automáticamente">Pruebas programadas automáticamente<a class="anchor" aria-label="anchor" href="#pruebas-programadas-autom%C3%A1ticamente"></a>
@@ -1050,6 +1061,12 @@ revisar tu paquete en un entorno que imita al que se usa para revisar
 los paquetes nuevos que se envían a Bioconductor.</p>
 <p>Este flujo de trabajo corre cada vez que haces push a GitHub y en los
 pull requests, con las dependencias de la versión devel de Bioconductor.
+También lo puedes correr con el botón <strong>Run workflow</strong> de
+la pestaña <em>Actions</em> de tu repositorio de GitHub, por ejemplo
+después de que cambió alguna de tus dependencias de Bioconductor. Igual
+que el flujo de trabajo de <code><a href="../reference/use_bioc_github_action.html">use_bioc_github_action()</a></code>,
+cancela las corridas que quedan desactualizadas cuando haces push de
+nuevos commits, a menos que uses <code>cancel_outdated = FALSE</code>.
 Complementa al de <code><a href="../reference/use_bioc_github_action.html">use_bioc_github_action()</a></code>, que puedes
 configurar de más formas, y puedes usar ambos en el mismo repositorio.
 Revisa la <a href="https://docs.r-universe.dev/bioconductor/index.html#testing-the-build-in-your-own-ci" class="external-link">documentación
@@ -1057,6 +1074,16 @@ de R-universe</a> para más detalles. Esta función se agregó después de
 una contribución de <a href="https://github.com/xec-cm" class="external-link">Francesc
 Català-Moll (<code>@xec-cm</code>)</a> en el <a href="https://github.com/lcolladotor/biocthis/pull/63" class="external-link">pull request
 63</a>.</p>
+<p>R-universe compila y revisa tu paquete en Linux, macOS y Windows, y
+también hace una compilación de WebAssembly para correr R en un
+navegador web. Como Bioconductor no compila para WebAssembly,
+<code><a href="../reference/use_bioc_runiverse_action.html">use_bioc_runiverse_action()</a></code> la omite por defecto. Con el
+argumento <code>skip</code> puedes elegir cuáles de
+<code>"linux"</code>, <code>"macos"</code>, <code>"windows"</code> y
+<code>"wasm"</code> omitir, por ejemplo para ahorrar tiempo si ya
+pruebas en macOS y Windows con <code><a href="../reference/use_bioc_github_action.html">use_bioc_github_action()</a></code>.
+Las revisiones de <em><a href="https://bioconductor.org/packages/3.24/BiocCheck" class="external-link">BiocCheck</a></em>
+siempre corren.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">## Crea un flujo de trabajo de GitHub Actions que corre las revisiones de R-universe</span></span>
 <span><span class="fu">biocthis</span><span class="fu">::</span><span class="fu"><a href="../reference/use_bioc_runiverse_action.html">use_bioc_runiverse_action</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -1241,9 +1268,9 @@ Cheng, Chang, and Iannone, 2026)</li>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://yihui.org/knitr/" class="external-link">"knitr"</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/knit.html" class="external-link">knit</a></span><span class="op">(</span><span class="st">"biocthis.Rmd"</span>, tangle <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>Fecha en la que se generó la viñeta.</p>
-<pre><code><span><span class="co">#&gt; [1] "2026-12-11 20:52:57 UTC"</span></span></code></pre>
+<pre><code><span><span class="co">#&gt; [1] "2026-12-11 21:16:24 UTC"</span></span></code></pre>
 <p>Tiempo que tomó generar la viñeta.</p>
-<pre><code><span><span class="co">#&gt; Time difference of 3.378 secs</span></span></code></pre>
+<pre><code><span><span class="co">#&gt; Time difference of 4.676 secs</span></span></code></pre>
 <p>Información de la sesión de <code>R</code>.</p>
 <pre><code><span><span class="co">#&gt; <span style="color: #00BBBB; font-weight: bold;">─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt;  <span style="color: #555555; font-style: italic;">setting </span> <span style="color: #555555; font-style: italic;">value</span></span></span>
@@ -1265,7 +1292,7 @@ Cheng, Chang, and Iannone, 2026)</li>
 <span><span class="co">#&gt;  bibtex        0.5.3   <span style="color: #555555;">2026-09-22</span> <span style="color: #555555;">[1]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  BiocManager   1.30.27 <span style="color: #555555;">2025-11-14</span> <span style="color: #555555;">[2]</span> <span style="color: #555555;">CRAN (R 4.6.2)</span></span></span>
 <span><span class="co">#&gt;  BiocStyle   * 2.42.0  <span style="color: #555555;">2026-11-23</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor 3.24 (R 4.6.2)</span></span></span>
-<span><span class="co">#&gt;  biocthis    * 1.25.16 <span style="color: #555555;">2026-12-11</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor</span></span></span>
+<span><span class="co">#&gt;  biocthis    * 1.25.17 <span style="color: #555555;">2026-12-11</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor</span></span></span>
 <span><span class="co">#&gt;  bookdown      0.48    <span style="color: #555555;">2026-08-28</span> <span style="color: #555555;">[1]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  brio          1.1.5   <span style="color: #555555;">2024-04-24</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  bslib         0.12.0  <span style="color: #555555;">2026-08-04</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
@@ -1354,7 +1381,7 @@ for R</em>. R package version 2.32. 2026. URL:
 <a id="bib-colladotorres2026automate"></a><a href="#cite-colladotorres2026automate">[2]</a><cite>
 L. Collado-Torres. <em>Automate package and project setup for
 Bioconductor packages</em>. <a href="https://github.com/lcolladotor/biocthis" class="external-link uri">https://github.com/lcolladotor/biocthis</a> - R package
-version 1.25.16. 2026. DOI:
+version 1.25.17. 2026. DOI:
 <a href="https://doi.org/10.18129/B9.bioc.biocthis" class="external-link">10.18129/B9.bioc.biocthis</a>.
 URL:
 <a href="http://www.bioconductor.org/packages/biocthis" class="external-link">http://www.bioconductor.org/packages/biocthis</a>.</cite>

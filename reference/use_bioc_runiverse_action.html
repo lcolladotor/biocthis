@@ -24,7 +24,7 @@ mimics the one used for reviewing new package submissions."><!-- mathjax --><scr
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.16</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.17</span>
       </span>
     </div>
 
@@ -99,9 +99,37 @@ mimics the one used for reviewing new package submissions.</p>
     </div>
 
     <div id="ref-usage">
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">use_bioc_runiverse_action</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">use_bioc_runiverse_action</span><span class="op">(</span></span>
+<span>  skip <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"biocthis.runiverse_skip"</span>, <span class="st">"wasm"</span><span class="op">)</span>,</span>
+<span>  cancel_outdated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"biocthis.cancel_outdated"</span>, <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
+    <div id="arguments">
+    <h2>Arguments</h2>
+
+
+<dl><dt id="arg-skip">skip<a class="anchor" aria-label="anchor" href="#arg-skip"></a></dt>
+<dd><p>A <code><a href="https://rdrr.io/r/base/character.html" class="external-link">character()</a></code> vector with the platforms that R-universe
+should not build and check your package on. Valid options are <code>"linux"</code>,
+<code>"macos"</code>, <code>"windows"</code>, and <code>"wasm"</code> (case insensitive). <code>"wasm"</code> is the
+WebAssembly build for running R in a web browser, which Bioconductor does
+not build. Skipping <code>"macos"</code> or <code>"windows"</code> saves time and GitHub Actions
+minutes, for example if you already test on them with
+<code><a href="use_bioc_github_action.html">use_bioc_github_action()</a></code>. Use <code>character(0)</code> to build and check on all
+of them. The <code><a href="https://rdrr.io/pkg/BiocCheck/man/BiocCheck.html" class="external-link">BiocCheck::BiocCheck()</a></code> checks always run. This sets the
+<code>skip</code> line of the workflow, which you can also edit directly later on.</p></dd>
+
+
+<dt id="arg-cancel-outdated">cancel_outdated<a class="anchor" aria-label="anchor" href="#arg-cancel-outdated"></a></dt>
+<dd><p>A <code>logical(1)</code> specifying whether to cancel the runs
+of the workflow that are still in progress for the same branch or pull
+request when you push new commits, since their results would be outdated.
+This saves time and GitHub Actions minutes, which matters most when you push
+several commits in a row. If <code>FALSE</code>, the <code>concurrency</code> lines of the
+workflow that do this are commented out, so every run finishes.</p></dd>
+
+</dl></div>
     <div id="value">
     <h2>Value</h2>
     <p>This function adds and/or replaces the
@@ -120,6 +148,11 @@ Bioconductor release or devel, and to compute your test coverage, build
 your documentation website, and build a Docker image. Both workflows can be
 used in the same repository since they are saved in different files. Make
 sure that GitHub Actions are enabled in the settings of your repository.</p>
+<p>By default, the workflow skips the WebAssembly build that R-universe makes
+for running R in a web browser, since Bioconductor does not build for it.
+You can also run the workflow manually from the <em>Actions</em> tab of your
+GitHub repository with the <em>Run workflow</em> button, once the workflow file is
+in the default branch of your repository.</p>
 <p>This function was added after a contribution by
 <a href="https://github.com/xec-cm" class="external-link">Francesc Català-Moll (<code>@xec-cm</code>)</a> at
 <a href="https://github.com/lcolladotor/biocthis/pull/63" class="external-link">https://github.com/lcolladotor/biocthis/pull/63</a>.</p>
@@ -140,7 +173,7 @@ sure that GitHub Actions are enabled in the settings of your repository.</p>
 <span class="r-in"><span><span class="co">## Note: you do not need to run this for your own package!</span></span></span>
 <span class="r-in"><span><span class="va">pkgdir</span> <span class="op">&lt;-</span> <span class="fu"><a href="biocthis_example_pkg.html">biocthis_example_pkg</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">./</span>.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmp89A1tx/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmp50v4av/biocthisexample"</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">R/</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">DESCRIPTION</span>.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Package</span>: biocthisexample</span>
@@ -155,7 +188,7 @@ sure that GitHub Actions are enabled in the settings of your repository.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Encoding</span>: UTF-8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Roxygen</span>: list(markdown = TRUE)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">NAMESPACE</span>.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmp89A1tx/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmp50v4av/biocthisexample"</span>.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Create a GitHub Actions workflow that runs the R-universe checks</span></span></span>
 <span class="r-in"><span><span class="fu">biocthis</span><span class="fu">::</span><span class="fu">use_bioc_runiverse_action</span><span class="op">(</span><span class="op">)</span></span></span>
@@ -164,6 +197,10 @@ sure that GitHub Actions are enabled in the settings of your repository.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Adding <span style="color: #0000BB;">"*.html"</span> to <span style="color: #0000BB;">.github/.gitignore</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">.github/workflows/</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">.github/workflows/r-universe.yml</span>.</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">## Or only check on Linux and run the BiocCheck checks</span></span></span>
+<span class="r-in"><span><span class="fu">biocthis</span><span class="fu">::</span><span class="fu">use_bioc_runiverse_action</span><span class="op">(</span>skip <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"macos"</span>, <span class="st">"windows"</span>, <span class="st">"wasm"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">ℹ</span> Leaving <span style="color: #0000BB;">.github/workflows/r-universe.yml</span> unchanged.</span>
 </code></pre></div>
     </div>
   </div>

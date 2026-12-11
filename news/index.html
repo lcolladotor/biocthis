@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.16</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.17</span>
       </span>
     </div>
 
@@ -79,6 +79,14 @@
       <small>Source: <a href="https://github.com/lcolladotor/biocthis/blob/devel/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="1.25.17" id="biocthis-12517">biocthis 1.25.17<a class="anchor" aria-label="anchor" href="#biocthis-12517"></a></h2>
+<p>NEW FEATURES</p>
+<ul><li>
+<code><a href="../reference/use_bioc_runiverse_action.html">use_bioc_runiverse_action()</a></code> has a new <code>skip</code> argument for the platforms that R-universe should not build and check your package on. It skips <code>"wasm"</code> by default, which is the WebAssembly build for running R in a web browser that Bioconductor does not build. You can change the default with the <code>biocthis.runiverse_skip</code> option, for example to also skip macOS and Windows if you already test on them with <code><a href="../reference/use_bioc_github_action.html">use_bioc_github_action()</a></code>.</li>
+<li>The workflow from <code><a href="../reference/use_bioc_runiverse_action.html">use_bioc_runiverse_action()</a></code> can now be run manually with the <em>Run workflow</em> button in the <em>Actions</em> tab of your GitHub repository, as the one from <code><a href="../reference/use_bioc_github_action.html">use_bioc_github_action()</a></code> already could.</li>
+<li>The workflows from <code><a href="../reference/use_bioc_github_action.html">use_bioc_github_action()</a></code> and <code><a href="../reference/use_bioc_runiverse_action.html">use_bioc_runiverse_action()</a></code> now cancel the runs that are still in progress for the same branch or pull request when you push new commits, since their results would be outdated. This saves time and GitHub Actions minutes. Use the new <code>cancel_outdated = FALSE</code> argument, or the <code>biocthis.cancel_outdated</code> option, to keep all runs.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="page-header" data-toc-text="1.25.16" id="biocthis-12516">biocthis 1.25.16<a class="anchor" aria-label="anchor" href="#biocthis-12516"></a></h2>
 <p>SIGNIFICANT USER-VISIBLE CHANGES</p>
