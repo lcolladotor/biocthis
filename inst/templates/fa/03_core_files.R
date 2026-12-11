@@ -65,6 +65,8 @@ biocthis::use_bioc_badges()
 ## نکته: اگر بسته‌ی Bioconductor شما یک بسته‌ی داده‌های آزمایشی، حاشیه‌نویسی
 ## یا یک workflow است، باید نشان ساخته‌شده را ویرایش کنید!
 usethis::use_github_actions_badge("check-bioc.yml")
+biocthis::use_bioc_runiverse_action()
+usethis::use_github_actions_badge("r-universe.yml")
 
 ## استفاده از آزمون‌ها (tests) را فعال کنید
 usethis::use_testthat()

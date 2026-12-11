@@ -65,6 +65,8 @@ biocthis::use_bioc_badges()
 ## REMARQUE : si votre package Bioconductor est un package de données
 ## expérimentales, d'annotation ou un workflow, vous devrez modifier les badges !
 usethis::use_github_actions_badge("check-bioc.yml")
+biocthis::use_bioc_runiverse_action()
+usethis::use_github_actions_badge("r-universe.yml")
 
 ## Activez les tests
 usethis::use_testthat()

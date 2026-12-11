@@ -65,6 +65,8 @@ biocthis::use_bioc_badges()
 ## NOTA: si el teu paquet de Bioconductor és de dades experimentals, d'anotació
 ## o un workflow, hauràs d'editar les insígnies resultants!
 usethis::use_github_actions_badge("check-bioc.yml")
+biocthis::use_bioc_runiverse_action()
+usethis::use_github_actions_badge("r-universe.yml")
 
 ## Habilita l'ús de proves (tests)
 usethis::use_testthat()

@@ -64,6 +64,8 @@ biocthis::use_bioc_badges()
 ## 참고: Bioconductor 패키지가 실험 데이터, 주석(annotation) 또는 workflow
 ## 패키지라면 생성된 배지를 편집해야 합니다!
 usethis::use_github_actions_badge("check-bioc.yml")
+biocthis::use_bioc_runiverse_action()
+usethis::use_github_actions_badge("r-universe.yml")
 
 ## 테스트를 사용할 수 있게 합니다
 usethis::use_testthat()

@@ -66,6 +66,8 @@ biocthis::use_bioc_badges()
 ## sperimentali, di annotazione o un workflow, dovrai modificare il badge
 ## risultante!
 usethis::use_github_actions_badge("check-bioc.yml")
+biocthis::use_bioc_runiverse_action()
+usethis::use_github_actions_badge("r-universe.yml")
 
 ## Abilita i test
 usethis::use_testthat()
