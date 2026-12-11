@@ -72,3 +72,22 @@ test_that("bioc_style() errors if styler renames the rules it overrides", {
         class = "rlang_error"
     )
 })
+
+test_that("bioc_style() removes spaces around = in named arguments", {
+    expect_identical(style_with("f(a = 1, b=2)"), "f(a=1, b=2)")
+    expect_identical(
+        style_with("g <- function(x = 1, y = 2) x"),
+        "g <- function(x=1, y=2) x"
+    )
+    ## Other operators keep their spaces
+    expect_identical(style_with("f(a = b == c)"), "f(a=b == c)")
+    ## A comment after the = keeps its space
+    expect_identical(
+        style_with("f(a = # comment\n    1)"),
+        c("f(", "    a= # comment", "        1", ")")
+    )
+})
+
+test_that("bioc_style() leaves spaces alone when the scope excludes them", {
+    expect_identical(style_with("f(a = 1)", scope = "none"), "f(a = 1)")
+})
