@@ -214,6 +214,13 @@ test_that("biocthis_example_pkg() creates and activates an example package", {
         normalizePath(usethis::proj_get()),
         normalizePath(pkgdir)
     )
+
+    ## Calling it again with the same name starts from a new package
+    writeLines("old", file.path(pkgdir, "R", "old.R"))
+    pkgdir <- suppressMessages(biocthis_example_pkg(name))
+    expect_true(file.exists(file.path(pkgdir, "DESCRIPTION")))
+    expect_false(file.exists(file.path(pkgdir, "R", "old.R")))
+    unlink(pkgdir, recursive = TRUE)
 })
 
 test_that("the dev scripts link to their section of the guide vignette", {
@@ -323,10 +330,6 @@ test_that("the translated dev scripts have the same code as the English ones", {
 })
 
 test_that("use_bioc_pkg_templates() creates the dev scripts in each language", {
-    guide <- paste0(
-        "https://lcolladotor.github.io/biocthis/articles/",
-        "biocthis_dev_scripts.html#create-pkg"
-    )
     for (lang in names(.dev_langs)) {
         ## Package names can't have underscores, as in "pt_BR"
         pkg <- local_bioc_pkg(paste0("langpkg", gsub("_", "", lang)))
@@ -339,7 +342,11 @@ test_that("use_bioc_pkg_templates() creates the dev scripts in each language", {
             file.path(pkg, "dev", "01_create_pkg.R"),
             paste0("langpkg", gsub("_", "", lang))
         )
-        expect_true(paste("##", guide) %in% script, info = lang)
+        ## The scripts link to the guide in their language, if there is one
+        expect_true(
+            any(paste0("## ", dev_guide_urls(lang), "#create-pkg") %in% script),
+            info = lang
+        )
         ## 01_create_pkg.R re-creates the scripts in the same language
         expected_call <- if (lang == "en") {
             "biocthis::use_bioc_pkg_templates()"

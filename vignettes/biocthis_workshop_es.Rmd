@@ -1,0 +1,976 @@
+---
+title: "Taller: desarrollo de paquetes de R/Bioconductor con biocthis"
+author:
+  - name: Leonardo Collado-Torres
+    affiliation:
+    - &libd Lieber Institute for Brain Development, Johns Hopkins Medical Campus
+    - &ccb Center for Computational Biology, Johns Hopkins University
+    email: lcolladotor@gmail.com
+output:
+  BiocStyle::html_document:
+    self_contained: yes
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    code_folding: show
+date: "`r doc_date()`"
+package: "`r pkg_ver('biocthis')`"
+vignette: >
+  %\VignetteIndexEntry{Taller: desarrollo de paquetes de R/Bioconductor con biocthis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse = TRUE,
+    comment = "#>",
+    crop = NULL ## Relacionado con https://stat.ethz.ch/pipermail/bioc-devel/2020-April/016656.html
+)
+```
+
+```{css, echo = FALSE}
+.poll, .challenge, .instructor {
+    padding: 0.6em 1em;
+    margin: 1em 0;
+    border-radius: 4px;
+}
+.poll {
+    border-left: 6px solid #1a81c2;
+    background-color: #eef6fb;
+}
+.challenge {
+    border-left: 6px solid #87b13f;
+    background-color: #f3f8ec;
+}
+.instructor {
+    border-left: 6px solid #9b9b9b;
+    background-color: #f5f5f5;
+}
+```
+
+Esta es la traducción al español del [plan del taller en inglés](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop.html). Si encuentras algún error en la traducción, avísanos en un [issue de GitHub](https://github.com/lcolladotor/biocthis/issues).
+
+# Introducción
+
+Este documento es un plan para un taller de 2 días que enseña las bases del desarrollo de paquetes de R/Bioconductor, con un tercer día opcional. Es para instructores que quieran dar el taller y para participantes que quieran seguirlo o estudiarlo por su cuenta. Sigue el estilo de enseñanza de [The Carpentries](https://carpentries.org/): cada sesión, o *episodio*, tiene objetivos de aprendizaje, código en vivo que los participantes escriben junto con el instructor, ejercicios cortos y preguntas rápidas que le permiten al instructor saber cómo va el grupo.
+
+El público del taller son personas que ya usan R y Bioconductor para sus análisis y que quieren empezar a compartir su código como un paquete de R. Al final del taller, cada participante habrá:
+
+* escrito funciones de R que revisan sus datos de entrada y dan mensajes de error útiles,
+* creado un paquete de R con documentación y pruebas unitarias,
+* compartido su paquete en GitHub con un flujo de trabajo de GitHub Actions compatible con Bioconductor que lo revisa automáticamente,
+* creado un sitio web de documentación para su paquete, y
+* hecho un plan para enviar un paquete a Bioconductor.
+
+El taller usa los scripts `dev` de `biocthis::use_bioc_pkg_templates()`, que te guían paso a paso. La [Guía de los scripts dev de biocthis](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html) explica en detalle cada paso de estos scripts, y la [viñeta principal de biocthis](https://lcolladotor.github.io/biocthis/articles/biocthis_es.html) explica cada función de `r Biocpkg("biocthis")`. Este taller no las reemplaza: organiza el material en sesiones, agrega las bases para escribir funciones de R y agrega ejercicios y preguntas. También tiene enlaces a las dos referencias principales para desarrollar paquetes: las [guías para desarrolladores de paquetes de Bioconductor](https://contributions.bioconductor.org/develop-overview.html) y el [libro R Packages](https://r-pkgs.org/), ambas en inglés.
+
+## Levanta la mano {#show-of-hands}
+
+A lo largo del taller, el instructor hace preguntas rápidas de sí o no, y todos responden al mismo tiempo:
+
+::: {.poll}
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ **Levanta la mano** para responder *sí*, o *verdadero*.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ **Cruza los brazos** para responder *no*, o *falso*.
+:::
+
+Como todos responden, el instructor puede ver de un vistazo si tiene que ir más rápido, más despacio, o detenerse a ayudar. Por eso estas preguntas no son un examen: no hay respuestas incorrectas, y responder *no* es tan útil como responder *sí*. Algunas preguntas revisan lo que ya sabes antes de empezar un tema, y otras, marcadas como *verdadero o falso*, revisan que una idea clave quedó clara después del tema. Para esas, el instructor revela la respuesta después de que todos respondieron.
+
+::: {.instructor}
+**Notas para el instructor.** Observa al grupo después de cada pregunta y di en voz alta lo que ves, como "más o menos la mitad de ustedes ya usó git, así que vamos a verlo con calma". En talleres en línea, usa la reacción de *levantar la mano* y las reacciones de *sí* y *no* de tu programa de videollamadas. Algunos participantes quizás no puedan levantar la mano o cruzar los brazos, o prefieran no hacerlo: ofrece alternativas, como tarjetas de colores o el chat, y deja claro que todas son igual de válidas.
+:::
+
+## Horario
+
+Los horarios de abajo suponen un taller de 9:00 a 16:45 con una pausa para comer y dos descansos cortos cada día. Adáptalos a tu público: las preguntas para levantar la mano te dirán dónde dedicar más tiempo.
+
+**Día 1: de las funciones a un paquete**
+
+| Hora | Episodio |
+|:-----|:--------|
+| 9:00 | [Bienvenida y revisión de la instalación](#welcome) |
+| 9:30 | [Paquetes de R y Bioconductor](#packages) |
+| 10:30 | *Descanso* |
+| 10:45 | [Cómo escribir funciones de R](#functions) |
+| 11:30 | [Funciones fáciles de usar: errores, advertencias y mensajes](#errors) |
+| 12:15 | *Comida* |
+| 13:15 | [Crea tu paquete](#create) |
+| 14:30 | *Descanso* |
+| 14:45 | [Documenta tus funciones](#document) |
+| 15:45 | [Prueba tus funciones](#test) |
+| 16:30 | [Cierre y comentarios](#wrapup-day1) |
+
+**Día 2: comparte tu paquete**
+
+| Hora | Episodio |
+|:-----|:--------|
+| 9:00 | [Repaso del día 1](#recap) |
+| 9:15 | [Git y GitHub](#git) |
+| 10:30 | *Descanso* |
+| 10:45 | [Los archivos principales de un paquete de Bioconductor](#core) |
+| 12:15 | *Comida* |
+| 13:15 | [Revisa tu paquete](#check) |
+| 14:15 | [GitHub Actions](#gha) |
+| 15:15 | *Descanso* |
+| 15:30 | [Sitio web de documentación y cómo mantener tu paquete en orden](#website) |
+| 16:15 | [Siguientes pasos: enviar tu paquete a Bioconductor](#submission) |
+| 16:30 | [Cierre y comentarios](#wrapup-day2) |
+
+El [tercer día opcional](#day3) es para trabajar en el código de los participantes con la ayuda de los instructores.
+
+## Antes del taller {#setup}
+
+Pide a los participantes que preparen sus computadoras antes del taller, y ofrece un horario antes del primer día para ayudar a quienes tengan problemas. Los participantes necesitan:
+
+* Una versión reciente de R de [CRAN](https://cran.r-project.org/), idealmente la que usa la versión actual de Bioconductor (revisa las [instrucciones de instalación de Bioconductor](https://bioconductor.org/install/)).
+* [RStudio Desktop](https://posit.co/download/rstudio-desktop/). [Positron](https://positron.posit.co/) también funciona para la mayoría de los pasos.
+* [git](https://git-scm.com/downloads), y una cuenta gratuita de [GitHub](https://github.com/). El libro [Happy Git and GitHub for the useR](https://happygitwithr.com/) explica cómo instalar git en cada sistema operativo.
+* Los paquetes de R que usan los scripts `dev`, que pueden instalar con:
+
+```{r "setup_packages", eval = FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+BiocManager::install(c(
+    "available", "BiocCheck", "BiocStyle", "biocthis", "devtools", "knitr",
+    "pkgdown", "RefManageR", "rmarkdown", "rstudioapi", "sessioninfo",
+    "styler", "testthat", "usethis"
+))
+## Revisa que tu instalación de Bioconductor sea válida
+BiocManager::valid()
+```
+
+Los comentarios de los scripts `dev` están disponibles en varios idiomas. Para un taller en español, usa `use_bioc_pkg_templates(lang = "es")`. Revisa `?biocthis::use_bioc_pkg_templates` para ver la lista completa.
+
+::: {.instructor}
+**Notas para el instructor.** Planea tener un ayudante por cada 8 a 10 participantes. Los ayudantes caminan por el salón, o siguen el chat en línea, y ayudan a los participantes que se atoran para que el instructor pueda seguir. Acuerden un código de conducta, como el [código de conducta de Bioconductor](https://bioconductor.org/about/code-of-conduct/), y compártanlo antes del taller.
+:::
+
+# Día 1: de las funciones a un paquete
+
+## Bienvenida y revisión de la instalación {#welcome}
+
+*30 minutos.*
+
+**Objetivos:** conocer al público, repasar el código de conducta y revisar que las computadoras de todos estén listas.
+
+Presenta a los instructores y a los ayudantes, el horario y el [código de conducta](https://bioconductor.org/about/code-of-conduct/). Explica cómo funcionan las preguntas para [levantar la mano](#show-of-hands), y practica con las primeras:
+
+::: {.poll}
+**¿Usas R al menos una vez a la semana?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no.
+:::
+
+::: {.poll}
+**¿Has instalado un paquete de Bioconductor con `BiocManager::install()`?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no.
+:::
+
+::: {.poll}
+**¿`BiocManager::valid()` te dijo que tu instalación es válida?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no, o si no estás seguro. Un ayudante irá contigo.
+:::
+
+## Paquetes de R y Bioconductor {#packages}
+
+*60 minutos.*
+
+**Objetivos:** explicar por qué harías un paquete de R, de qué está hecho un paquete de R y qué hace que un paquete sea un paquete de Bioconductor.
+
+::: {.poll}
+**¿Alguna vez has copiado una función de uno de tus scripts a otro?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no.
+:::
+
+::: {.poll}
+**¿Has visto el código fuente de un paquete de R, por ejemplo en GitHub?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no.
+:::
+
+Ideas clave:
+
+* Un paquete de R es la forma estándar de compartir código de R. Reúne tus funciones con su documentación, sus pruebas y sus ejemplos, y enumera los otros paquetes que necesita. Aunque nunca lo compartas, un paquete hace que tu propio código sea más fácil de reutilizar, probar y corregir.
+* Muestra la [estructura de un paquete de R](https://r-pkgs.org/structure.html): el archivo `DESCRIPTION`, los directorios `R`, `man`, `tests` y `vignettes`, y el archivo `NAMESPACE`. Abre el [repositorio de biocthis en GitHub](https://github.com/lcolladotor/biocthis) como ejemplo.
+* [Bioconductor](https://bioconductor.org/) es un proyecto con miles de paquetes de R para analizar datos biológicos. Sus paquetes siguen [guías en común](https://contributions.bioconductor.org/develop-overview.html) que hacen que funcionen bien entre sí, como usar clases de datos en común, tener una viñeta y pasar `R CMD check` y `BiocCheck` en todos los sistemas operativos que usa Bioconductor.
+* Bioconductor publica una nueva versión dos veces al año, normalmente en abril y en octubre. Cada paquete tiene una versión *release*, para los usuarios, y una versión *devel*, donde los desarrolladores trabajan en la siguiente versión. Por eso las versiones de los paquetes siguen [una numeración específica](https://contributions.bioconductor.org/versionnum.html): los paquetes nuevos empiezan en `0.99.0`.
+* `r Biocpkg("biocthis")` no hace nada que no puedas hacer tú mismo. Te ahorra tiempo creando archivos que siguen las guías de Bioconductor, usando `r CRANpkg("usethis")` y `r CRANpkg("devtools")` por debajo.
+
+::: {.poll}
+**Verdadero o falso: los paquetes de Bioconductor tienen que funcionar en Linux, macOS y Windows.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es verdadero.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si es falso.
+:::
+
+<details>
+<summary>Respuesta</summary>
+Verdadero, en general. Bioconductor compila y revisa sus paquetes en estos sistemas operativos. Un paquete puede limitarse a algunos de ellos si de verdad lo necesita, como cuando depende de un programa que solo existe en Linux, pero es la excepción.
+</details>
+
+**Puntos clave:** un paquete de R es la forma estándar de organizar y compartir código de R, y los paquetes de Bioconductor siguen guías adicionales para que funcionen bien entre sí.
+
+## Cómo escribir funciones de R {#functions}
+
+*45 minutos.*
+
+**Objetivos:** escribir una función de R con argumentos y valores por defecto, y hacer que funcione con vectores.
+
+::: {.poll}
+**¿Has escrito tu propia función de R?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si todavía no.
+:::
+
+::: {.poll}
+**¿Has escrito una función de R que tiene un argumento con un valor por defecto?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si todavía no.
+:::
+
+El ejemplo que usamos a lo largo del taller es una función que calcula la proporción de bases G y C, o *contenido de GC*, de secuencias de ADN. Empieza con la versión más sencilla que funcione:
+
+```{r "gc_v1"}
+gc_content <- function(sequence) {
+    bases <- strsplit(sequence, "")[[1]]
+    sum(bases %in% c("G", "C")) / length(bases)
+}
+gc_content("ATGCGC")
+```
+
+Luego pide a los participantes que encuentren datos de entrada con los que no funcione como esperarían:
+
+```{r "gc_v1_problems"}
+## Las minúsculas no se cuentan
+gc_content("atgcgc")
+## Solo se usa la primera secuencia
+gc_content(c("ATGC", "GGGG"))
+```
+
+Corrige estos problemas cambiando las letras a mayúsculas con `toupper()` y calculando el contenido de GC de cada secuencia con `vapply()`. Explica por qué `vapply()` es más seguro que `sapply()`: siempre regresa el tipo y la longitud que le pediste. Agrega un segundo argumento con un valor por defecto para mostrar cómo funcionan los valores por defecto:
+
+```{r "gc_v2"}
+gc_content <- function(sequences, percent = FALSE) {
+    bases <- strsplit(toupper(sequences), "")
+    gc <- vapply(bases, function(b) {
+        sum(b %in% c("G", "C")) / length(b)
+    }, numeric(1))
+    if (percent) {
+        gc <- gc * 100
+    }
+    gc
+}
+gc_content(c(seq1 = "atgcgc", seq2 = "GGGG"))
+gc_content(c(seq1 = "atgcgc", seq2 = "GGGG"), percent = TRUE)
+```
+
+::: {.challenge}
+**Ejercicio (10 minutos).** ¿Qué regresa `gc_content()` para una secuencia vacía, `""`? ¿Y para `1234`? Escribe qué te gustaría que regresara en su lugar.
+
+<details>
+<summary>Solución</summary>
+`gc_content("")` regresa `NaN`, ya que divide 0 entre 0. `gc_content(1234)` regresa `0`: R convierte el número en el texto `"1234"`, que no tiene ninguna G ni C. Ninguno de los dos resultados le dice al usuario que algo está mal, que es el tema del siguiente episodio.
+</details>
+:::
+
+Otros temas que puedes mencionar, dependiendo del público: las funciones regresan el valor de su última expresión, los argumentos se pueden asignar por nombre o por posición, y los objetos que se crean dentro de una función solo existen dentro de ella. El [capítulo de funciones de R para Ciencia de Datos](https://es.r4ds.hadley.nz/19-functions.html) y el [capítulo de funciones de Advanced R](https://adv-r.hadley.nz/functions.html) (en inglés) explican estas ideas.
+
+**Puntos clave:** las funciones te permiten reutilizar código. Dales nombres claros y argumentos con valores por defecto razonables, y haz que funcionen con vectores.
+
+## Funciones fáciles de usar: errores, advertencias y mensajes {#errors}
+
+*45 minutos.*
+
+**Objetivos:** revisar los datos de entrada de una función, y escribir mensajes de error, advertencias y mensajes informativos que ayuden a los usuarios a resolver el problema.
+
+::: {.poll}
+**¿Has visto un mensaje de error de R que no entendiste?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no.
+:::
+
+::: {.poll}
+**¿Has usado `stop()` o `stopifnot()` en tu propio código?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no.
+:::
+
+R tiene tres tipos de condiciones que usan las funciones para comunicarse con los usuarios:
+
+* Los **errores** detienen la función, porque no puede continuar. Por ejemplo, el dato de entrada es del tipo equivocado.
+* Las **advertencias** dejan que la función continúe, pero le avisan al usuario que algo podría estar mal. Por ejemplo, se ignoraron algunos valores.
+* Los **mensajes** dan información, como el avance de un proceso. Los usuarios pueden desactivarlos con `suppressMessages()`.
+
+Un buen mensaje de error dice cuál es el problema, dónde está y, si es posible, cómo resolverlo. La [guía de estilo del tidyverse para los mensajes de error](https://style.tidyverse.org/errors.html) (en inglés) tiene muchos ejemplos. Los paquetes `r CRANpkg("cli")` y `r CRANpkg("rlang")` facilitan escribir este tipo de mensajes: `cli::cli_abort()`, `cli::cli_warn()` y `cli::cli_inform()` les dan formato a los mensajes, como `{.arg sequences}` para los nombres de los argumentos, y convierten `{?s}` en plurales cuando hace falta. `rlang::arg_match()` revisa que un argumento sea una de varias opciones.
+
+Esta es una versión de `gc_content()` que revisa sus datos de entrada. Los mensajes están en inglés, como en la mayoría de los paquetes de R, para que cualquier persona los pueda buscar en internet:
+
+```{r "gc_v3"}
+gc_content <- function(sequences, type = c("proportion", "percent")) {
+    type <- rlang::arg_match(type)
+    if (!is.character(sequences)) {
+        cli::cli_abort(c(
+            "{.arg sequences} must be a character vector.",
+            "x" = "You supplied an object of class {.cls {class(sequences)}}."
+        ))
+    }
+    sequences <- toupper(sequences)
+    invalid <- grepl("[^ACGTN]", sequences)
+    if (any(invalid)) {
+        cli::cli_abort(c(
+            "{.arg sequences} can only use the letters A, C, G, T, and N.",
+            "x" = "{sum(invalid)} sequence{?s} ha{?s/ve} other characters."
+        ))
+    }
+    has_n <- grepl("N", sequences)
+    if (any(has_n)) {
+        cli::cli_warn("Ignoring the N bases of {sum(has_n)} sequence{?s}.")
+    }
+    bases <- strsplit(sequences, "")
+    gc <- vapply(bases, function(b) {
+        b <- b[b != "N"]
+        sum(b %in% c("G", "C")) / length(b)
+    }, numeric(1))
+    if (type == "percent") {
+        gc <- gc * 100
+    }
+    gc
+}
+```
+
+Muestra los mensajes que ahora reciben los usuarios:
+
+```{r "gc_v3_errors", error = TRUE}
+gc_content(c(seq1 = "ATGC", seq2 = "GGNN"))
+gc_content(1234)
+gc_content(c("ATGC", "ATXG", "hello"))
+gc_content("ATGC", type = "percentage")
+```
+
+Compáralos con los mensajes de `stopifnot()`, que son cortos pero muchas veces más difíciles de entender:
+
+```{r "stopifnot", error = TRUE}
+gc_content_short <- function(sequences) {
+    stopifnot(is.character(sequences))
+    sequences
+}
+gc_content_short(1234)
+```
+
+Los errores de `cli::cli_abort()` tienen la clase `rlang_error`, lo cual le permite a otro código manejarlos a propósito. Por ejemplo, `tryCatch()` puede regresar un valor por defecto en su lugar:
+
+```{r "trycatch"}
+tryCatch(gc_content(1234), error = function(e) NA_real_)
+```
+
+::: {.challenge}
+**Ejercicio (15 minutos).** Cambia `gc_content()` para que una secuencia vacía, `""`, o una secuencia que solo tiene bases N dé una advertencia informativa y regrese `NA` en lugar de `NaN`.
+
+<details>
+<summary>Solución</summary>
+Una opción es agregar estas líneas después de calcular `gc`:
+
+```r
+empty <- is.nan(gc)
+if (any(empty)) {
+    cli::cli_warn(
+        "{sum(empty)} sequence{?s} ha{?s/ve} no A, C, G, or T bases, so the
+        GC content is {.val {NA}}."
+    )
+    gc[empty] <- NA_real_
+}
+```
+</details>
+:::
+
+::: {.poll}
+**Verdadero o falso: los usuarios pueden ocultar las advertencias con `suppressMessages()`.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es verdadero.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si es falso.
+:::
+
+<details>
+<summary>Respuesta</summary>
+Falso. `suppressMessages()` oculta los mensajes, y `suppressWarnings()` oculta las advertencias. Por eso solo debes usar advertencias para cosas que los usuarios necesitan saber.
+</details>
+
+Para aprender más, revisa el [capítulo de condiciones de Advanced R](https://adv-r.hadley.nz/conditions.html) y la [documentación de cli](https://cli.r-lib.org/articles/semantic-cli.html), ambos en inglés.
+
+**Puntos clave:** revisa los datos de entrada de tus funciones desde el principio. Escribe mensajes de error que expliquen qué salió mal y cómo resolverlo. Usa pocas advertencias, y mensajes para la información que los usuarios pueden desactivar.
+
+## Crea tu paquete {#create}
+
+*75 minutos.*
+
+**Objetivos:** crear un paquete de R con los scripts `dev`, agregarle una función y cargarlo.
+
+::: {.poll}
+**¿Has creado un proyecto de RStudio antes?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no.
+:::
+
+Cada participante crea su propio paquete. Los ejemplos de abajo usan `gcDemo` como nombre del paquete: cada participante debería elegir el suyo. Sigue [el primer script `dev`](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html#create-pkg), `01_create_pkg.R`, que puedes obtener corriendo `biocthis::use_bioc_pkg_templates()` desde cualquier proyecto de RStudio. Muestra cómo:
+
+```{r "create_package", eval = FALSE}
+## Revisa que nadie más use el nombre de tu paquete
+available::available("gcDemo")
+## Crea el paquete, lo cual abre una nueva ventana de RStudio
+usethis::create_package("gcDemo")
+## En la nueva ventana: crea los scripts dev dentro de tu paquete
+biocthis::use_bioc_pkg_templates()
+```
+
+Explica que las funciones de `r CRANpkg("usethis")` modifican el *proyecto activo*, que es el paquete abierto en RStudio, y que el directorio `dev` no es parte del paquete.
+
+Luego, agrega la función `gc_content()` del episodio anterior. Después, llena el archivo `DESCRIPTION` con los campos de Bioconductor y declara los paquetes que usa `gc_content()`:
+
+```{r "add_function", eval = FALSE}
+## Crea R/gc_content.R y pega la función ahí
+usethis::use_r("gc_content")
+## Llena el archivo DESCRIPTION con valores compatibles con Bioconductor
+biocthis::use_bioc_description()
+## gc_content() usa cli y rlang
+usethis::use_package("cli")
+usethis::use_package("rlang")
+## Carga todas las funciones de tu paquete, como si estuviera instalado
+devtools::load_all()
+gc_content("ATGC")
+```
+
+El paso de `biocthis::use_bioc_description()` es del tercer script `dev`, [`03_core_files.R`](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html#core-files). Lo hacemos ahora para que tu paquete esté listo para los siguientes episodios. Abre el archivo `DESCRIPTION` y revisa cada campo con los participantes: el [capítulo de DESCRIPTION de R Packages](https://r-pkgs.org/description.html) y las [guías de Bioconductor para el archivo DESCRIPTION](https://contributions.bioconductor.org/description.html) los explican. En particular, explica la diferencia entre `Imports`, para los paquetes que necesita tu paquete, y `Suggests`, para los paquetes que solo se usan en los ejemplos, las pruebas o las viñetas.
+
+::: {.challenge}
+**Ejercicio (15 minutos).** Edita los campos `Title`, `Description` y `Authors@R` de tu archivo `DESCRIPTION`. Luego corre `devtools::load_all()` y usa `gc_content()`.
+:::
+
+::: {.poll}
+**Verdadero o falso: `devtools::load_all()` instala tu paquete.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es verdadero.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si es falso.
+:::
+
+<details>
+<summary>Respuesta</summary>
+Falso. `devtools::load_all()` carga la versión actual de tu código en tu sesión de R, lo cual es más rápido para probar cambios. Para instalar tu paquete, usa `devtools::install()`.
+</details>
+
+**Puntos clave:** los scripts `dev` te guían para crear un paquete. Tus funciones van en el directorio `R`, y el archivo `DESCRIPTION` describe tu paquete y los paquetes que necesita.
+
+## Documenta tus funciones {#document}
+
+*60 minutos.*
+
+**Objetivos:** escribir las páginas de ayuda de tus funciones con `r CRANpkg("roxygen2")`, y exportar las funciones que necesitan los usuarios.
+
+::: {.poll}
+**¿Has leído la página de ayuda de una función con `?`, como `?mean`?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no.
+:::
+
+::: {.poll}
+**¿Has escrito una página de ayuda para una de tus funciones?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si todavía no.
+:::
+
+Con `r CRANpkg("roxygen2")`, escribes la documentación de una función en comentarios que empiezan con `#'`, justo arriba de la función. En RStudio, pon el cursor dentro de la función y usa *Code* > *Insert Roxygen Skeleton* para empezar. Por ejemplo:
+
+```{r "roxygen", eval = FALSE}
+#' Calcula el contenido de GC de secuencias de ADN
+#'
+#' Calcula la proporción de bases G y C de cada secuencia de ADN, ignorando
+#' las bases N.
+#'
+#' @param sequences Un vector `character()` de secuencias de ADN que solo usan
+#' las letras A, C, G, T y N, en mayúsculas o minúsculas.
+#' @param type Un `character(1)`: `"proportion"` (el valor por defecto) o `"percent"`.
+#'
+#' @return Un vector `numeric()` con el contenido de GC de cada secuencia.
+#' @export
+#'
+#' @examples
+#' gc_content(c(seq1 = "ATGC", seq2 = "GGCC"))
+#' gc_content("ATGC", type = "percent")
+gc_content <- function(sequences, type = c("proportion", "percent")) {
+    ## El código de la función
+}
+```
+
+Luego crea la página de ayuda y actualiza el archivo `NAMESPACE`:
+
+```{r "document", eval = FALSE}
+devtools::document()
+?gc_content
+```
+
+Explica que `@export` agrega la función al archivo `NAMESPACE`, que enumera las funciones que los usuarios pueden usar después de `library(gcDemo)`. Las funciones sin `@export` son internas: tu paquete las puede usar, pero los usuarios no las ven. Bioconductor espera que las páginas de ayuda de tus funciones exportadas tengan ejemplos que corran. El [capítulo de documentación de funciones de R Packages](https://r-pkgs.org/man.html) explica `r CRANpkg("roxygen2")` con más detalle.
+
+::: {.challenge}
+**Ejercicio (20 minutos).** Documenta tu función `gc_content()`, incluyendo un ejemplo. Corre `devtools::document()`, abre su página de ayuda y corre el ejemplo con el enlace *Run examples* al final de la página de ayuda.
+:::
+
+**Puntos clave:** documenta tus funciones junto a su código con `r CRANpkg("roxygen2")`, y corre `devtools::document()` cada vez que cambies esta documentación. Solo exporta las funciones que necesitan los usuarios.
+
+## Prueba tus funciones {#test}
+
+*45 minutos.*
+
+**Objetivos:** escribir pruebas unitarias con `r CRANpkg("testthat")`, y correrlas.
+
+::: {.poll}
+**Después de cambiar una función, ¿alguna vez has descompuesto algo que antes funcionaba?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no.
+:::
+
+Las pruebas unitarias son pequeños fragmentos de código que revisan que tus funciones den los resultados que esperas. Una vez que las tienes, puedes cambiar tu código y correr las pruebas para revisar que no descompusiste nada. También son un buen lugar para guardar los problemas que encontraste y corregiste, para que no vuelvan a aparecer.
+
+```{r "testthat", eval = FALSE}
+## Configura testthat para tu paquete
+usethis::use_testthat()
+## Crea tests/testthat/test-gc_content.R
+usethis::use_test("gc_content")
+```
+
+Escriban juntos las primeras pruebas:
+
+```{r "test_example", eval = FALSE}
+test_that("gc_content() computes the GC content", {
+    expect_equal(gc_content("GGCC"), 1)
+    expect_equal(
+        gc_content(c(a = "ATGC", b = "aaaa")),
+        c(a = 0.5, b = 0)
+    )
+    expect_equal(gc_content("ATGC", type = "percent"), 50)
+})
+
+test_that("gc_content() gives informative errors and warnings", {
+    expect_error(gc_content(1234), class = "rlang_error")
+    expect_error(gc_content("hello"), "can only use the letters")
+    expect_warning(gc_content("GGNN"), "Ignoring the N bases")
+})
+```
+
+Corre las pruebas de tu paquete con `devtools::test()`. Luego cambia algo en `gc_content()` a propósito, como quitar `toupper()`, y vuelve a correr las pruebas para ver cómo fallan. El [capítulo de pruebas de R Packages](https://r-pkgs.org/testing-basics.html) explica cómo organizar tus pruebas.
+
+::: {.challenge}
+**Ejercicio (15 minutos).** Agrega una prueba para el caso del ejercicio del [episodio anterior](#errors): una secuencia vacía, `""`, debería regresar `NA` con una advertencia. ¿Pasa tu prueba?
+:::
+
+::: {.poll}
+**Verdadero o falso: si todas tus pruebas pasan, tu paquete no tiene errores.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es verdadero.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si es falso.
+:::
+
+<details>
+<summary>Respuesta</summary>
+Falso. Las pruebas solo revisan los casos que se te ocurrieron. Cada vez que encuentres un error, agrega una prueba para él, y así tus pruebas irán mejorando con el tiempo.
+</details>
+
+**Puntos clave:** las pruebas unitarias revisan que tus funciones hagan lo que esperas, y te permiten cambiar tu código con confianza. Agrega una prueba para cada error que corrijas.
+
+## Cierre y comentarios {#wrapup-day1}
+
+*15 minutos.*
+
+Resume lo que hicieron todos hoy: de una función en un script a un paquete con documentación y pruebas. Pide a todos que escriban algo que salió bien y algo que se podría mejorar, en papel o en un formulario anónimo en línea. Léelos antes del segundo día, y empieza el día 2 diciendo qué vas a cambiar.
+
+::: {.poll}
+**¿Terminaste el día con un paquete que pasa sus pruebas?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no. Mañana en la mañana tendrás tiempo para ponerte al día.
+:::
+
+# Día 2: comparte tu paquete
+
+## Repaso del día 1 {#recap}
+
+*15 minutos.*
+
+Revisa los comentarios del día 1. Luego repasa las ideas principales con estas preguntas:
+
+::: {.poll}
+**Verdadero o falso: `usethis::use_package("cli")` agrega `cli` al campo `Imports` de tu archivo `DESCRIPTION`.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es verdadero.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si es falso.
+:::
+
+<details>
+<summary>Respuesta</summary>
+Verdadero. Eso es lo que hace por defecto. Con `usethis::use_package("cli", type = "Suggests")`, lo agrega al campo `Suggests`.
+</details>
+
+::: {.poll}
+**Verdadero o falso: necesitas correr `devtools::document()` después de cambiar los comentarios `#'` de una función.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es verdadero.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si es falso.
+:::
+
+<details>
+<summary>Respuesta</summary>
+Verdadero. Si no, tus páginas de ayuda y tu archivo `NAMESPACE` no cambian.
+</details>
+
+## Git y GitHub {#git}
+
+*75 minutos.*
+
+**Objetivos:** usar git para el control de versiones de tu paquete, y compartirlo en GitHub.
+
+::: {.poll}
+**¿Has usado git antes?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no.
+:::
+
+::: {.poll}
+**¿Tienes una cuenta de GitHub?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no. Crea una ahora en <https://github.com/signup>, y un ayudante pasará a ver cómo vas.
+:::
+
+Ideas clave:
+
+* git guarda la historia de tus archivos. Cada *commit* es una foto de tus archivos con un mensaje que explica qué cambió. Puedes regresar a cualquier commit.
+* GitHub guarda repositorios de git en internet, para que puedas compartir tu paquete, tener un respaldo y colaborar con otras personas por medio de issues y pull requests.
+* Bioconductor también usa git: una vez que tu paquete es aceptado, haces *push* de tus cambios al servidor de git de Bioconductor, y puedes mantener GitHub sincronizado con él.
+
+Sigue [el segundo script `dev`](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html#git-github-setup), `02_git_github_setup.R`. Ignora los archivos `*.Rproj`, que Bioconductor no permite, hace tu primer commit, cambia el nombre de tu *branch* principal a `devel` como lo hace Bioconductor y crea tu repositorio de GitHub:
+
+```{r "git_github", eval = FALSE}
+usethis::use_git_ignore("*.Rproj")
+usethis::use_git()
+usethis::git_default_branch_rename(to = "devel")
+## Crea un token de acceso personal de GitHub (PAT) y guárdalo
+usethis::create_github_token()
+gitcreds::gitcreds_set()
+## Crea el repositorio de GitHub
+usethis::use_github()
+```
+
+::: {.instructor}
+**Notas para el instructor.** Configurar el token de acceso personal de GitHub es donde más se atoran los participantes. Ten a los ayudantes listos, y comparte con los participantes el [artículo de usethis sobre las credenciales de git](https://usethis.r-lib.org/articles/git-credentials.html) y [Happy Git and GitHub for the useR](https://happygitwithr.com/). Recuerda a los participantes que nunca compartan su token, por ejemplo en el chat.
+:::
+
+Muestra el ciclo que los participantes van a repetir a partir de ahora: cambiar algunos archivos, ver los cambios en el panel de *Git* de RStudio, hacer commit con un mensaje que tenga sentido y hacer push a GitHub. Luego busquen el commit en el sitio web de GitHub.
+
+::: {.challenge}
+**Ejercicio (15 minutos).** Mejora la página de ayuda de `gc_content()`, corre `devtools::document()`, y haz commit y push de tus cambios. Luego busca tu commit en GitHub y revisa qué líneas cambiaron.
+:::
+
+::: {.poll}
+**¿Puedes ver tu paquete en GitHub?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no. Un ayudante irá contigo.
+:::
+
+**Puntos clave:** git guarda la historia de tu paquete, y GitHub te permite compartirlo. Haz commits seguido, con mensajes que expliquen por qué cambiaste algo.
+
+## Los archivos principales de un paquete de Bioconductor {#core}
+
+*90 minutos.*
+
+**Objetivos:** agregar los archivos que los usuarios y Bioconductor esperan de un paquete: un README, un archivo NEWS, una viñeta, una cita e información para colaboradores.
+
+::: {.poll}
+**¿Has leído la viñeta de un paquete, por ejemplo con `browseVignettes()`?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no.
+:::
+
+Sigue [el tercer script `dev`](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html#core-files), `03_core_files.R`, hasta el paso de GitHub Actions, que es el tema de un episodio posterior. Dedica la mayor parte del tiempo a la viñeta:
+
+* **`README.Rmd`**, creado por `biocthis::use_bioc_readme_rmd()`, es la portada de tu paquete en GitHub. Editas `README.Rmd` y creas `README.md` con `devtools::build_readme()`.
+* **`NEWS.md`**, creado por `biocthis::use_bioc_news_md()`, les dice a los usuarios qué cambió en cada versión, con [el formato que espera Bioconductor](https://contributions.bioconductor.org/news.html).
+* **La viñeta**, creada por `biocthis::use_bioc_vignette()`, es una guía extensa que muestra cómo usar tu paquete en un análisis. Bioconductor requiere al menos una viñeta. Explica cómo combina texto y código de R, que corre cada vez que se genera la viñeta, y cómo citar otros paquetes. Las [guías de Bioconductor para las viñetas](https://contributions.bioconductor.org/docs.html#vignettes) describen lo que debe incluir.
+* **La cita**, creada por `biocthis::use_bioc_citation()`, les dice a los usuarios cómo citar tu paquete con `citation("gcDemo")`.
+* **Los archivos para la comunidad**, creados por `biocthis::use_bioc_coc()`, `biocthis::use_bioc_support()`, `biocthis::use_bioc_issue_template()` y `biocthis::use_bioc_feature_request_template()`, le dicen a la gente cómo pedir ayuda, reportar errores y contribuir.
+* **Los badges**, creados por `biocthis::use_bioc_badges()` y otras funciones, muestran el estado de tu paquete al principio de tu archivo README.
+
+::: {.challenge}
+**Ejercicio (30 minutos).** Escribe una viñeta corta para tu paquete con un ejemplo que use `gc_content()` con algunas secuencias de ADN. Genérala con `devtools::build_rmd("vignettes/gcDemo.Rmd")`, revisa el resultado, y haz commit y push de tus cambios.
+:::
+
+::: {.poll}
+**Verdadero o falso: el código de tu viñeta corre cada vez que se revisa tu paquete.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es verdadero.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si es falso.
+:::
+
+<details>
+<summary>Respuesta</summary>
+Verdadero. Por eso las viñetas también son una especie de prueba: si un cambio descompone tu viñeta, `R CMD check` falla.
+</details>
+
+**Puntos clave:** un README, un archivo NEWS, una viñeta y una cita ayudan a los usuarios a encontrar, usar y citar tu paquete. Bioconductor requiere la viñeta, y su código corre cada vez que se revisa tu paquete.
+
+## Revisa tu paquete {#check}
+
+*60 minutos.*
+
+**Objetivos:** correr `R CMD check` y `BiocCheck`, y corregir los problemas que encuentran.
+
+::: {.poll}
+**¿Has oído hablar de `R CMD check`?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no.
+:::
+
+`R CMD check` es la revisión estándar de los paquetes de R. Instala tu paquete, corre tus ejemplos, tus pruebas y tus viñetas, y revisa que tu documentación corresponda a tu código, entre [muchas otras revisiones](https://r-pkgs.org/R-CMD-check.html). `r Biocpkg("BiocCheck")` agrega las revisiones específicas de Bioconductor, como tener una viñeta, un archivo `NEWS` y código que sigue el [estilo de código de Bioconductor](https://contributions.bioconductor.org/r-code.html). Ambos reportan sus resultados como *ERRORs*, *WARNINGs* y *NOTEs*.
+
+```{r "check", eval = FALSE}
+## R CMD check
+devtools::check()
+## Revisiones específicas de Bioconductor
+BiocCheck::BiocCheck()
+```
+
+Revisa en la pantalla los resultados del paquete de un participante, y muestra cómo corregir los problemas más comunes: un paquete que falta en el archivo `DESCRIPTION`, un ejemplo que no corre y líneas de más de 80 caracteres. Para el estilo del código, muestra `styler::style_pkg(transformers = biocthis::bioc_style())` del [cuarto script `dev`](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html#update).
+
+::: {.challenge}
+**Ejercicio (25 minutos).** Corre `devtools::check()` y `BiocCheck::BiocCheck()` en tu paquete. Corrige todos los problemas que puedas, empezando por los ERRORs, y haz commit y push de tus cambios.
+:::
+
+::: {.poll}
+**¿`devtools::check()` terminó sin ERRORs ni WARNINGs?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no. Dinos con qué problema estás atorado.
+:::
+
+**Puntos clave:** `R CMD check` y `BiocCheck` encuentran los problemas antes que tus usuarios o los revisores de Bioconductor. Corrige primero los ERRORs y los WARNINGs.
+
+## GitHub Actions {#gha}
+
+*60 minutos.*
+
+**Objetivos:** explicar qué son las GitHub Actions, y configurar los flujos de trabajo compatibles con Bioconductor de `r Biocpkg("biocthis")`.
+
+::: {.poll}
+**¿Has visto una palomita verde o una cruz roja junto a un commit en GitHub?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no.
+:::
+
+Ideas clave:
+
+* Las [GitHub Actions](https://docs.github.com/es/actions) corren código en las computadoras de GitHub cuando pasa algo en tu repositorio, como un push. Son gratuitas para los repositorios públicos.
+* Un *flujo de trabajo* (workflow) es un archivo YAML en `.github/workflows` que dice cuándo correr (`on:`), en qué computadoras (`runs-on:`) y qué *pasos* (steps) correr. Abre uno y revisa estas partes.
+* Revisar tu paquete en cada push significa que encuentras los problemas en cuanto los causas, en Linux, macOS y Windows, aunque solo tengas uno de ellos a la mano.
+
+`r Biocpkg("biocthis")` tiene dos flujos de trabajo. `biocthis::use_bioc_github_action()` crea `.github/workflows/check-bioc.yml`, que corre `R CMD check` y `BiocCheck` con las versiones release o devel de Bioconductor, y puede calcular la cobertura de tus pruebas, publicar tu sitio web de documentación y construir una imagen de Docker. `biocthis::use_bioc_runiverse_action()` crea `.github/workflows/r-universe.yml`, que corre el mismo proceso que corre [R-universe](https://docs.r-universe.dev/bioconductor/index.html) para los paquetes de Bioconductor, como lo sugieren las [guías de Bioconductor](https://contributions.bioconductor.org/build-check-bioccheck.html). Puedes usar ambos.
+
+```{r "gha", eval = FALSE}
+## El flujo de trabajo que usan los scripts dev
+biocthis::use_bioc_github_action(pkgdown = TRUE, testthat = TRUE)
+## El flujo de trabajo de R-universe
+biocthis::use_bioc_runiverse_action()
+```
+
+Abre `check-bioc.yml` y explica las opciones del principio, como `check_os`, que puedes editar después. La [sección de GitHub Actions de la viñeta principal](https://lcolladotor.github.io/biocthis/articles/biocthis_es.html#use_bioc_github_action) explica todas las funciones de este flujo de trabajo. Luego sigue los pasos del script `dev`: activa *Read and write permissions* en la configuración de *Actions* de tu repositorio para que el flujo de trabajo pueda publicar tu sitio web, agrega el badge a tu archivo README, y haz commit y push.
+
+::: {.challenge}
+**Ejercicio (20 minutos).** Haz push de tus flujos de trabajo a GitHub y abre la pestaña *Actions* de tu repositorio. Mientras corren, haz clic en un paso para ver su resultado. ¿Pasaron? Si no, ¿puedes encontrar el error en el resultado?
+:::
+
+::: {.poll}
+**Verdadero o falso: las GitHub Actions solo corren las revisiones en la computadora desde donde haces push de tus cambios.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es verdadero.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si es falso.
+:::
+
+<details>
+<summary>Respuesta</summary>
+Falso. Corren en las computadoras de GitHub, por eso pueden revisar tu paquete en sistemas operativos que no tienes.
+</details>
+
+**Puntos clave:** las GitHub Actions revisan tu paquete automáticamente en cada push, en todos los sistemas operativos que usa Bioconductor. `r Biocpkg("biocthis")` crea flujos de trabajo que siguen la configuración de Bioconductor.
+
+## Sitio web de documentación y cómo mantener tu paquete en orden {#website}
+
+*45 minutos.*
+
+**Objetivos:** crear un sitio web de documentación con `r CRANpkg("pkgdown")`, y aprender la rutina que hay que seguir antes de cada commit.
+
+::: {.poll}
+**¿Has visitado el sitio web de documentación de un paquete de R, como <https://lcolladotor.github.io/biocthis/>?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no.
+:::
+
+`r CRANpkg("pkgdown")` convierte tu README, tus páginas de ayuda, tus viñetas y tu archivo NEWS en un sitio web. El script `dev` lo publica una vez desde tu computadora, y a partir de ahí el flujo de trabajo de GitHub Actions lo actualiza en cada push a tu branch `devel`:
+
+```{r "pkgdown", eval = FALSE}
+## Usa los colores de Bioconductor en tu sitio web
+biocthis::use_bioc_pkgdown_css()
+## Instala tu paquete y publica el sitio web una vez. ¡Primero haz commit de tus cambios!
+devtools::install()
+pkgdown::deploy_to_branch()
+```
+
+Luego muestra [el cuarto script `dev`](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html#update), `04_update.R`, que los participantes van a usar muchas veces: dale estilo a tu código, actualiza tu documentación y revisa tu paquete antes de hacer commit. El [capítulo del sitio web de R Packages](https://r-pkgs.org/website.html) tiene más detalles sobre `r CRANpkg("pkgdown")`.
+
+::: {.poll}
+**¿Puedes abrir el sitio web de documentación de tu paquete?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no. Revisa en la configuración de tu repositorio que GitHub Pages use el branch `gh-pages`.
+:::
+
+**Puntos clave:** un sitio web de documentación hace que tu paquete sea más fácil de encontrar y de usar, y las GitHub Actions lo mantienen actualizado. Dale estilo a tu paquete, documéntalo y revísalo antes de cada commit.
+
+## Siguientes pasos: enviar tu paquete a Bioconductor {#submission}
+
+*15 minutos.*
+
+**Objetivos:** saber qué pasa cuando envías un paquete a Bioconductor, y dónde obtener ayuda.
+
+::: {.poll}
+**¿Planeas enviar un paquete a Bioconductor en el próximo año?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no.
+:::
+
+Revisa el [proceso para enviar un paquete](https://contributions.bioconductor.org/submission-overview.html): abres un issue en el [repositorio Contributions de Bioconductor](https://github.com/Bioconductor/Contributions), un revisor compara tu paquete con las guías y te sugiere cambios, y una vez que es aceptado, tu paquete forma parte de la siguiente versión de Bioconductor. Antes de enviarlo, asegúrate de que pasen `R CMD check` y `BiocCheck`, y de que tu paquete use las clases de Bioconductor que ya existen para sus datos cuando sea posible, como `SummarizedExperiment`. Después de enviarlo, mantienes tu paquete: respondes preguntas en el [sitio web de ayuda de Bioconductor](https://support.bioconductor.org/) y haces que siga funcionando con cada nueva versión.
+
+Otros lugares para obtener ayuda son el [Slack de Bioconductor](https://slack.bioconductor.org/) y la [lista de correo bioc-devel](https://stat.ethz.ch/mailman/listinfo/bioc-devel).
+
+**Puntos clave:** los revisores de Bioconductor te ayudan a mejorar tu paquete, y la comunidad te ayuda después de que es aceptado. El trabajo de este taller cubre muchos de los requisitos para enviar un paquete.
+
+## Cierre y comentarios {#wrapup-day2}
+
+*15 minutos.*
+
+Resume los dos días, y vuelve a pedir comentarios, esta vez sobre todo el taller. Agradece a los ayudantes.
+
+::: {.poll}
+**¿Te sientes listo para empezar un paquete con tus propias funciones?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si todavía no. ¡El [tercer día opcional](#day3) es para ti!
+:::
+
+::: {.poll}
+**¿Le recomendarías este taller a un colega?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no. Por favor, dinos por qué en tus comentarios.
+:::
+
+# Día 3 opcional: tu propio código {#day3}
+
+El tercer día es una sesión práctica en la que los participantes trabajan en su propio código, mientras los instructores y los ayudantes caminan por el salón. Empieza el día preguntando en qué quiere trabajar cada quien, y agrupa a los participantes con objetivos similares:
+
+::: {.poll}
+**¿Tienes funciones de R de tu propio trabajo que quieras poner en un paquete?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no.
+:::
+
+::: {.poll}
+**¿Tu paquete necesita incluir datos?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no.
+:::
+
+Posibles temas, dependiendo de las respuestas:
+
+* **Pasar tus propias funciones a tu paquete**, agregando revisiones de sus datos de entrada, documentación y pruebas, como en el día 1.
+* **Datos en los paquetes:** `biocthis::use_bioc_data_raw()` crea un script para documentar cómo creaste tus datos, y `biocthis::use_bioc_data()` los guarda siguiendo las [guías de Bioconductor para los datos](https://contributions.bioconductor.org/data.html). Quizás sea mejor poner los conjuntos de datos más grandes en un paquete de `r Biocpkg("ExperimentHub")`.
+* **Usar las clases de Bioconductor**, como `r Biocpkg("SummarizedExperiment")`, como datos de entrada y de salida de tus funciones, para que tu paquete funcione bien con otros.
+* **Revisión de código:** los participantes revisan los paquetes de los demás abriendo issues y pull requests en GitHub.
+* **Un envío de práctica:** los participantes corren `BiocCheck::BiocCheck()`, revisan la [lista de requisitos para enviar un paquete](https://contributions.bioconductor.org/submission-overview.html) y corrigen lo que falte.
+
+# Recursos
+
+* [Guía de los scripts dev de biocthis](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html)
+* [Viñeta principal de biocthis](https://lcolladotor.github.io/biocthis/articles/biocthis_es.html)
+* [Guías para desarrolladores de paquetes de Bioconductor](https://contributions.bioconductor.org/develop-overview.html) (en inglés)
+* [Libro R Packages](https://r-pkgs.org/) (en inglés)
+* [R para Ciencia de Datos](https://es.r4ds.hadley.nz/), para empezar con R
+* [Advanced R](https://adv-r.hadley.nz/) (en inglés), para las funciones y las condiciones
+* [Happy Git and GitHub for the useR](https://happygitwithr.com/) (en inglés)
+* [The Carpentries](https://carpentries.org/), para saber cómo enseñar talleres como este
+
+# Reproducibilidad
+
+Este documento se generó el `r Sys.time()` con la siguiente sesión de R.
+
+```{r "session_info"}
+sessioninfo::session_info()
+```

@@ -6,3 +6,5 @@
 ^dev$
 ^actions$
 ^pkgdown$
+^_pkgdown\.yml$
+^vignettes/articles$

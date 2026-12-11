@@ -1,0 +1,90 @@
+## The articles are grouped by language. The Spanish translations are package
+## vignettes, at vignettes/<name>_es.Rmd. The translations into other languages
+## are only on the documentation website, at
+## vignettes/articles/<lang>/<name>_<lang>.Rmd. When you add a language,
+## uncomment its section below. Check vignettes/articles/README.md for how to
+## add a translation.
+articles:
+- title: English
+  navbar: English
+  contents:
+  - biocthis
+  - biocthis_dev_scripts
+  - biocthis_workshop
+  - biocthis_dev_notes
+- title: Español
+  navbar: Español
+  contents:
+  - ends_with("_es")
+# - title: Português (Brasil)
+#   navbar: Português (Brasil)
+#   contents:
+#   - starts_with("articles/pt_BR/")
+# - title: Català
+#   navbar: Català
+#   contents:
+#   - starts_with("articles/ca/")
+# - title: Dansk
+#   navbar: Dansk
+#   contents:
+#   - starts_with("articles/da/")
+# - title: Nederlands
+#   navbar: Nederlands
+#   contents:
+#   - starts_with("articles/nl/")
+# - title: Suomi
+#   navbar: Suomi
+#   contents:
+#   - starts_with("articles/fi/")
+# - title: Français
+#   navbar: Français
+#   contents:
+#   - starts_with("articles/fr/")
+# - title: Deutsch
+#   navbar: Deutsch
+#   contents:
+#   - starts_with("articles/de/")
+# - title: Italiano
+#   navbar: Italiano
+#   contents:
+#   - starts_with("articles/it/")
+# - title: 日本語
+#   navbar: 日本語
+#   contents:
+#   - starts_with("articles/ja/")
+# - title: 한국어
+#   navbar: 한국어
+#   contents:
+#   - starts_with("articles/ko/")
+# - title: Lietuvių
+#   navbar: Lietuvių
+#   contents:
+#   - starts_with("articles/lt/")
+# - title: Nynorsk
+#   navbar: Nynorsk
+#   contents:
+#   - starts_with("articles/nn/")
+# - title: فارسی
+#   navbar: فارسی
+#   contents:
+#   - starts_with("articles/fa/")
+# - title: Polski
+#   navbar: Polski
+#   contents:
+#   - starts_with("articles/pl/")
+# - title: Русский
+#   navbar: Русский
+#   contents:
+#   - starts_with("articles/ru/")
+# - title: 简体中文
+#   navbar: 简体中文
+#   contents:
+#   - starts_with("articles/zh_CN/")
+# - title: 繁體中文
+#   navbar: 繁體中文
+#   contents:
+#   - starts_with("articles/zh_TW/")
+# - title: Türkçe
+#   navbar: Türkçe
+#   contents:
+#   - starts_with("articles/tr/")

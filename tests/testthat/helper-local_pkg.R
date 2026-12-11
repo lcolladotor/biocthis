@@ -43,3 +43,19 @@ desc_field <- function(pkg, field) {
     desc <- read.dcf(file.path(pkg, "DESCRIPTION"))
     if (field %in% colnames(desc)) unname(desc[1, field]) else NA_character_
 }
+
+## The dev scripts link to the guide to the dev scripts in their own language
+## when there is a translation of it, and to the English guide otherwise. The
+## Spanish guide is a vignette, while the other translations are only on the
+## documentation website. See vignettes/articles/README.md.
+dev_guide_urls <- function(lang) {
+    base <- "https://lcolladotor.github.io/biocthis/articles/"
+    english <- paste0(base, "biocthis_dev_scripts.html")
+    if (lang == "en") {
+        return(english)
+    }
+    if (lang == "es") {
+        return(paste0(base, "biocthis_dev_scripts_es.html"))
+    }
+    c(english, paste0(base, lang, "/biocthis_dev_scripts_", lang, ".html"))
+}

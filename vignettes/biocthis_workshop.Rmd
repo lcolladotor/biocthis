@@ -49,6 +49,8 @@ knitr::opts_chunk$set(
 }
 ```
 
+This workshop plan is also available in: [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop_es.html).
+
 # Overview
 
 This document is a plan for a 2-day workshop that teaches the basics of R/Bioconductor package development, with an optional third day. It is for instructors who want to teach the workshop and for participants who want to follow along or study on their own. It follows the [Carpentries](https://carpentries.org/) style of teaching: each session, or *episode*, has learning objectives, live coding that participants type along with the instructor, short exercises, and quick questions that let the instructor check how everyone is doing.

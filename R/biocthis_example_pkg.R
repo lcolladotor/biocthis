@@ -11,6 +11,10 @@
 #' other words, if you are running R interactively, `usethis` will set the
 #' directory for you.
 #'
+#' If an example package with the same `name` already exists, such as one
+#' created by another vignette or example in the same R session, this function
+#' removes it first, so that you always start from a new package.
+#'
 #' Check
 #' <https://github.com/lcolladotor/biocthis/commit/dc387807623f0e945432d15f0d0f899de1b1dd9d#r39102094>
 #' for more details that motivated this function.
@@ -31,6 +35,13 @@
 biocthis_example_pkg <- function(name = "biocthisexample", use_git = FALSE) {
     ## Set the package name on a temporary directory
     pkgdir <- file.path(tempdir(), name)
+
+    ## Start from a new package. R CMD build renders all the vignettes in the
+    ## same R session, so a vignette could otherwise find the files that
+    ## another one created, such as data/example_data.rda.
+    if (dir.exists(pkgdir)) {
+        unlink(pkgdir, recursive = TRUE)
+    }
 
     ## Create the example package in a temporary location
     usethis::create_package(pkgdir)

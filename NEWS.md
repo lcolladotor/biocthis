@@ -1,3 +1,27 @@
+# biocthis 1.25.16
+
+SIGNIFICANT USER-VISIBLE CHANGES
+
+* `biocthis_example_pkg()` now removes an existing example package with the
+same name before creating a new one. This way, vignettes and examples that run
+in the same R session always start from a new package, which `R CMD build`
+needs to build the vignettes that use the same example package.
+
+DOCUMENTATION
+
+* Added Spanish translations of the "Introduction to biocthis", "Guide to the
+biocthis dev scripts", and "Workshop: R/Bioconductor package development with
+biocthis" vignettes: `vignette("biocthis_es", package = "biocthis")`,
+`vignette("biocthis_dev_scripts_es", package = "biocthis")`, and
+`vignette("biocthis_workshop_es", package = "biocthis")`. The Spanish `dev`
+scripts from `use_bioc_pkg_templates(lang = "es")` now link to the Spanish
+guide. The English vignettes link to their translations, and the documentation
+website groups the vignettes by language.
+* Translations into the other languages of the `dev` scripts can be added as
+articles of the documentation website, without making the package larger. The
+`vignettes/articles/README.md` file explains how, and a new test checks that
+the translations have the same code as the English vignettes.
+
 # biocthis 1.25.15
 
 DOCUMENTATION
