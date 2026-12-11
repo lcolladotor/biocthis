@@ -1,3 +1,16 @@
+# biocthis 1.24.13
+
+NEW FEATURES
+
+* Added `use_bioc_runiverse_action()`, which creates the
+`.github/workflows/r-universe.yml` GitHub Actions workflow. It runs on your
+GitHub repository the same build, `R CMD check`, and `BiocCheck` process that
+R-universe runs for Bioconductor packages, as suggested by the Bioconductor
+contributions guide. It can be used together with the workflow from
+`use_bioc_github_action()`. Thanks to Francesc Català-Moll for the idea and the
+code at <https://github.com/lcolladotor/biocthis/issues/62> and
+<https://github.com/lcolladotor/biocthis/pull/63>.
+
 # biocthis 1.24.12
 
 NEW FEATURES

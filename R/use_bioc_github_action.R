@@ -138,6 +138,8 @@
 #' @return This function adds and/or replaces the
 #' `.github/workflows/check-bioc.yml` file in your R package.
 #'
+#' @seealso [use_bioc_runiverse_action()] for a workflow that runs the same
+#' checks as R-universe does for Bioconductor packages.
 #' @export
 #'
 #' @import usethis
