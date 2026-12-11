@@ -20,7 +20,7 @@ guidelines described at https://contributions.bioconductor.org/data.html:"><!-- 
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.5</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.6</span>
       </span>
     </div>
 
@@ -160,7 +160,7 @@ sessions, this template is also copied to your clipboard.</p></li>
 <span class="r-in"><span><span class="co">## Create an example package for illustrative purposes.</span></span></span>
 <span class="r-in"><span><span class="co">## Note: you do not need to run this for your own package!</span></span></span>
 <span class="r-in"><span><span class="va">pkgdir</span> <span class="op">&lt;-</span> <span class="fu"><a href="biocthis_example_pkg.html">biocthis_example_pkg</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmp2j9zPn/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmppuFDMb/biocthisexample"</span>.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Package</span>: biocthisexample</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Title</span>: What the Package Does (One Line, Title Case)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Version</span>: 0.0.0.9000</span>
@@ -172,29 +172,29 @@ sessions, this template is also copied to your clipboard.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Config/roxygen2/version</span>: 8.1.2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Encoding</span>: UTF-8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Roxygen</span>: list(markdown = TRUE)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmp2j9zPn/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmppuFDMb/biocthisexample"</span>.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Save some example data</span></span></span>
 <span class="r-in"><span><span class="va">my_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">biocthis</span><span class="fu">::</span><span class="fu">use_bioc_data</span><span class="op">(</span><span class="va">my_data</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Adding <span style="color: #0000BB;">"false"</span> to <span style="color: #00BB00;">LazyData</span>.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">ℹ</span> Bioconductor discourages <span style="color: #00BB00;">LazyData</span>: true.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Bioconductor discourages <span style="color: #00BB00;">LazyData</span>: true.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Adding <span style="color: #0000BB;">R</span> to <span style="color: #00BB00;">Depends</span> field in DESCRIPTION.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">data/</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Saving <span style="color: #0000BB;">"my_data"</span> to <span style="color: #0000BB;">"data/my_data.rda"</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BB0000;">☐</span> Document your data (see <span style="color: #0000BB; font-style: italic;">&lt;https://r-pkgs.org/data.html&gt;</span>).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BB0000;">•</span> Document your data at <span style="color: #0000BB;">'R/data.R'</span>. For example:</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #555555;">  #' TITLE OF my_data</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #555555;">  #'</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #555555;">  #' DESCRIPTION OF my_data. Created with the code at inst/scripts/my_data.R.</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #555555;">  #'</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #555555;">  #' @format DESCRIBE THE FORMAT, SUCH AS THE CLASS, DIMENSIONS, AND COLUMNS</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #555555;">  #' @source DESCRIBE WHERE THE DATA CAME FROM</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #555555;">  #' @usage data("my_data")</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #555555;">  #' @examples</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #555555;">  #' data("my_data", package = "biocthisexample")</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #555555;">  #' my_data</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #555555;">  "my_data"</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Document your data at <span style="color: #0000BB;">R/data.R</span>. For example:</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #8787AF;">#' TITLE OF my_data</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #8787AF;">#'</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #8787AF;">#' DESCRIPTION OF my_data. Created with the code at inst/scripts/my_data.R.</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #8787AF;">#'</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #8787AF;">#' @format DESCRIBE THE FORMAT, SUCH AS THE CLASS, DIMENSIONS, AND COLUMNS</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #8787AF;">#' @source DESCRIBE WHERE THE DATA CAME FROM</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #8787AF;">#' @usage data("my_data")</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #8787AF;">#' @examples</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #8787AF;">#' data("my_data", package = "biocthisexample")</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #8787AF;">#' my_data</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00AFAF;">"my_data"</span></span>
 </code></pre></div>
     </div>
   </div>
