@@ -60,6 +60,8 @@ bib <- c(
 
 Ceci est la traduction française de la [vignette en anglais](https://lcolladotor.github.io/biocthis/articles/biocthis.html). Cette traduction a été rédigée avec l'aide de l'IA et n'a pas encore été relue par un locuteur natif. Si vous trouvez une erreur dans la traduction, signalez-la-nous dans une [issue GitHub](https://github.com/lcolladotor/biocthis/issues).
 
+Cette vignette est également disponible en : [English](https://lcolladotor.github.io/biocthis/articles/biocthis.html), [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_es.html).
+
 Notez que `r Biocpkg("biocthis")` n'est pas un package du cœur de Bioconductor et n'est donc pas un package officiel de Bioconductor. Il a été créé par et pour Leonardo Collado-Torres afin de pouvoir maintenir et créer plus facilement des packages Bioconductor, comme ceux listés sur [lcolladotor.github.io/pkgs/](https://lcolladotor.github.io/pkgs/). Nous espérons que `r Biocpkg("biocthis")` vous sera également utile.
 
 # Notions de base
