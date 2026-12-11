@@ -1,3 +1,18 @@
+# biocthis 1.24.1
+
+SIGNIFICANT USER-VISIBLE CHANGES
+
+* `use_bioc_github_action()` now uses GitHub Actions versions that run on
+Node.js 24, since Node.js 20 is deprecated on GitHub Actions runners
+<https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/>.
+Specifically: `actions/checkout@v7` (was `v3`), `actions/cache@v6` (was `v4`),
+`actions/upload-artifact@v7` (was `master`, which still used Node.js 12),
+`JamesIves/github-pages-deploy-action@v4` (was `releases/v4`),
+`docker/setup-qemu-action@v4`, `docker/setup-buildx-action@v4`,
+`docker/login-action@v4` (were `v2`), and `docker/build-push-action@v7` (was
+`v4`). Re-run `use_bioc_github_action()` to update your
+`.github/workflows/check-bioc.yml` file.
+
 # biocthis 1.23.1
 
 BUG FIXES
