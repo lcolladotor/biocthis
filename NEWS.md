@@ -1,3 +1,15 @@
+# biocthis 1.24.21
+
+NEW FEATURES
+
+* The `biocthis`, `biocthis_dev_scripts`, and `biocthis_workshop` vignettes
+are now available in French on the documentation website, at
+`articles/fr/`. They are only on the website and are not part of the
+package. These translations were drafted with AI assistance and have not yet
+been reviewed by a native speaker; please report any errors on GitHub. The
+French `dev` scripts from `use_bioc_pkg_templates(lang = "fr")` now link to
+the French guide.
+
 # biocthis 1.24.20
 
 SIGNIFICANT USER-VISIBLE CHANGES

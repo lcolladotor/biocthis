@@ -29,7 +29,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-This guide is also available in: [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html).
+This guide is also available in: [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html), [Français](https://lcolladotor.github.io/biocthis/articles/fr/biocthis_dev_scripts_fr.html).
 
 # Overview
 

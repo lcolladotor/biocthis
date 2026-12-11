@@ -58,7 +58,7 @@ bib <- c(
 )
 ```
 
-This vignette is also available in: [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_es.html).
+This vignette is also available in: [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_es.html), [Français](https://lcolladotor.github.io/biocthis/articles/fr/biocthis_fr.html).
 
 Note that `r Biocpkg("biocthis")` is not a Bioconductor-core package and as such it is not a Bioconductor official package. It was made by and for Leonardo Collado-Torres so he could more easily maintain and create Bioconductor packages as listed at [lcolladotor.github.io/pkgs/](https://lcolladotor.github.io/pkgs/). Hopefully `r Biocpkg("biocthis")`  will be helpful for you too.
 
