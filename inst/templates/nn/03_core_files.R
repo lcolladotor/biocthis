@@ -64,6 +64,8 @@ biocthis::use_bioc_badges()
 ## MERK: Om Bioconductor-pakken din er ein eksperimentdata-, annotasjons- eller
 ## workflow-pakke, må du redigere merket som blir laga!
 usethis::use_github_actions_badge("check-bioc.yml")
+biocthis::use_bioc_runiverse_action()
+usethis::use_github_actions_badge("r-universe.yml")
 
 ## Slå på bruk av testar
 usethis::use_testthat()

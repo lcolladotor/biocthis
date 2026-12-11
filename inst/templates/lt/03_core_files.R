@@ -64,6 +64,8 @@ biocthis::use_bioc_badges()
 ## PASTABA: jei jūsų Bioconductor paketas yra eksperimentinių duomenų,
 ## anotacijų arba workflow paketas, turėsite redaguoti gautus ženkliukus!
 usethis::use_github_actions_badge("check-bioc.yml")
+biocthis::use_bioc_runiverse_action()
+usethis::use_github_actions_badge("r-universe.yml")
 
 ## Įjunkite testus
 usethis::use_testthat()

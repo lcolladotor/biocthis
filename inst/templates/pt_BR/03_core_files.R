@@ -64,6 +64,8 @@ biocthis::use_bioc_badges()
 ## OBSERVAÇÃO: se o seu pacote do Bioconductor for de dados experimentais, de
 ## anotação ou um workflow, você vai precisar editar os selos resultantes!
 usethis::use_github_actions_badge("check-bioc.yml")
+biocthis::use_bioc_runiverse_action()
+usethis::use_github_actions_badge("r-universe.yml")
 
 ## Habilite o uso de testes
 usethis::use_testthat()

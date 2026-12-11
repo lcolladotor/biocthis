@@ -64,6 +64,8 @@ biocthis::use_bioc_badges()
 ## 注意：Bioconductor パッケージが実験データ、アノテーション、または workflow の
 ## パッケージの場合は、作成されたバッジを編集する必要があります！
 usethis::use_github_actions_badge("check-bioc.yml")
+biocthis::use_bioc_runiverse_action()
+usethis::use_github_actions_badge("r-universe.yml")
 
 ## テストを使えるようにします
 usethis::use_testthat()

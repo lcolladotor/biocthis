@@ -1,3 +1,13 @@
+# biocthis 1.25.20
+
+SIGNIFICANT USER-VISIBLE CHANGES
+
+* The `dev/03_core_files.R` template script from `use_bioc_pkg_templates()`
+now also runs `use_bioc_runiverse_action()` and adds its badge with
+`usethis::use_github_actions_badge("r-universe.yml")`, for all languages. The
+dev scripts vignettes (English and Spanish) explain how this badge differs from
+the R-universe badge from `use_bioc_badges()`.
+
 # biocthis 1.25.19
 
 SIGNIFICANT USER-VISIBLE CHANGES

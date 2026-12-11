@@ -62,6 +62,8 @@ biocthis::use_bioc_badges()
 ## 注意：如果你的 Bioconductor 套件是實驗資料套件、註解套件或 workflow 套件，
 ## 你需要編輯產生的徽章！
 usethis::use_github_actions_badge("check-bioc.yml")
+biocthis::use_bioc_runiverse_action()
+usethis::use_github_actions_badge("r-universe.yml")
 
 ## 啟用測試
 usethis::use_testthat()
