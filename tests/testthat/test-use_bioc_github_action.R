@@ -75,6 +75,54 @@ test_that("use_bioc_github_action(docker = TRUE) creates a Dockerfile", {
         "  run_docker: 'true'" %in%
             readLines(file.path(pkg, ".github", "workflows", "check-bioc.yml"))
     )
+    ## The Bioconductor docker images have no 'release' tag
+    expect_identical(
+        readLines(file.path(pkg, "Dockerfile"))[[1]],
+        "FROM bioconductor/bioconductor_docker:latest"
+    )
+
+    unlink(file.path(pkg, "Dockerfile"))
+    suppressMessages(
+        use_bioc_github_action(biocdocker = "devel", docker = TRUE)
+    )
+    expect_identical(
+        readLines(file.path(pkg, "Dockerfile"))[[1]],
+        "FROM bioconductor/bioconductor_docker:devel"
+    )
+})
+
+test_that("use_bioc_github_action(docker_shiny = TRUE) is for shiny apps", {
+    pkg <- local_bioc_pkg("shinypkg")
+    suppressMessages(
+        use_bioc_github_action(docker = TRUE, docker_shiny = TRUE)
+    )
+    dockerfile <- file.path(pkg, "Dockerfile")
+    expect_template_file(dockerfile, "shinypkg")
+    contents <- readLines(dockerfile)
+    expect_identical(contents[[1]], "FROM bioconductor/shiny:latest")
+    expect_true(any(grepl(
+        'system.file("shiny", package = "shinypkg")',
+        contents,
+        fixed = TRUE
+    )))
+    ## The shiny image has no rstudio user
+    expect_false(any(grepl("rstudio", contents)))
+
+    expect_error(
+        use_bioc_github_action(docker_shiny = TRUE),
+        "docker = TRUE",
+        class = "rlang_error"
+    )
+    expect_error(
+        use_bioc_github_action(docker = TRUE, docker_shiny = "yes"),
+        class = "rlang_error"
+    )
+
+    ## The biocthis.docker_shiny option only matters with docker = TRUE
+    unlink(dockerfile)
+    rlang::local_options(biocthis.docker_shiny = TRUE)
+    expect_no_error(suppressMessages(use_bioc_github_action()))
+    expect_false(file.exists(dockerfile))
 })
 
 test_that("use_bioc_github_action(pkgdown = TRUE) explains the permissions", {
