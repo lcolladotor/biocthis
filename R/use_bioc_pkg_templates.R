@@ -6,7 +6,8 @@
 #' The commands are designed to be run on the order given, though we also
 #' encourage you to check the latest utility functions in the `usethis`
 #' package. The `dev` directory will not be version controlled as requested by
-#' Bioconductor package reviewers at
+#' Bioconductor package reviewers, such as
+#' [Mireia Ramos-Rodríguez (`@mireia-bioinfo`)](https://github.com/mireia-bioinfo), at
 #' <https://github.com/Bioconductor/Contributions/issues/3503> and
 #' recommendations from
 #' <https://contributions.bioconductor.org/general.html?q=unnec#undesirable-files>.

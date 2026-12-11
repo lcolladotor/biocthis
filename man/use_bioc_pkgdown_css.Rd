@@ -25,7 +25,8 @@ Bootstrap 3 template of \code{pkgdown}, so if you use Bootstrap 5
 not apply. The \code{pkgdown} directory is added to your \code{.Rbuildignore} file.
 
 For more details on how this function came to be, check
-\url{https://github.com/lcolladotor/biocthis/issues/34}.
+\url{https://github.com/lcolladotor/biocthis/issues/34} by
+\href{https://github.com/kevinrue}{Kevin Rue-Albrecht (\verb{@kevinrue})}.
 }
 \examples{
 \dontrun{

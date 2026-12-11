@@ -13,7 +13,8 @@
 #' not apply. The `pkgdown` directory is added to your `.Rbuildignore` file.
 #'
 #' For more details on how this function came to be, check
-#' <https://github.com/lcolladotor/biocthis/issues/34>.
+#' <https://github.com/lcolladotor/biocthis/issues/34> by
+#' [Kevin Rue-Albrecht (`@kevinrue`)](https://github.com/kevinrue).
 #'
 #' @return This function adds and/or replaces the `pkgdown/extra.css` file in
 #' your R package.

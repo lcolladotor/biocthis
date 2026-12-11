@@ -1,4 +1,5 @@
-## By Marcel Ramos in https://github.com/lcolladotor/biocthis/pull/11
+## By Marcel Ramos (@LiNk-NY) in
+## https://github.com/lcolladotor/biocthis/pull/11
 .normalizeVersion <- function() {
     if (BiocManager:::isDevel()) {
         "devel"

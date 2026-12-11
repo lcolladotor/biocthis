@@ -12,7 +12,8 @@
 #' package. Use [use_bioc_issue_template()] for the bug report template.
 #'
 #' For more details on how this function came to be, check
-#' <https://github.com/lcolladotor/biocthis/pull/33>.
+#' <https://github.com/lcolladotor/biocthis/pull/33> by
+#' [Marcel Ramos (`@LiNk-NY`)](https://github.com/LiNk-NY).
 #'
 #' @return This function adds and/or replaces the
 #' `.github/ISSUE_TEMPLATE/feature_request_template.md` file in your R package.

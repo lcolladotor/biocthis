@@ -187,7 +187,7 @@ This function was contributed by [Milan Malfait (`@milanmlft`)](https://github.c
 styler::style_pkg(pkgdir, transformers = biocthis::bioc_style())
 ```
 
-By default, `bioc_style()` keeps the Tidyverse spaces around `=` in named arguments, as in `f(a = 1)`. The Bioconductor coding style asks for no spaces there, as in `f(a=1)`, which you can get with `biocthis::bioc_style(spaces_around_eq = FALSE)`. If you switch an existing package, every named argument will change the next time you style it.
+By default, `bioc_style()` keeps the Tidyverse spaces around `=` in named arguments, as in `f(a = 1)`. The Bioconductor coding style asks for no spaces there, as in `f(a=1)`, which you can get with `biocthis::bioc_style(spaces_around_eq = FALSE)`. If you switch an existing package, every named argument will change the next time you style it. This option was added after a contribution by [Adityarup Laha (`@adityaruplaha`)](https://github.com/adityaruplaha) at [pull request 65](https://github.com/lcolladotor/biocthis/pull/65).
 
 ## `use_bioc_citation()`
 
@@ -372,7 +372,7 @@ This function was already described in detail in the previous main section. Chec
 biocthis::use_bioc_pkgdown_css()
 ```
 
-This function was created after [issue 34](https://github.com/lcolladotor/biocthis/issues/34) contributed by [Kevin Rue-Albrecht `@kevinrue`](https://github.com/kevinrue).
+This function was created after [issue 34](https://github.com/lcolladotor/biocthis/issues/34) contributed by [Kevin Rue-Albrecht (`@kevinrue`)](https://github.com/kevinrue).
 
 ## `use_bioc_readme_rmd()`
 
@@ -389,7 +389,7 @@ biocthis::use_bioc_readme_rmd()
 
 `use_bioc_runiverse_action()` creates the `.github/workflows/r-universe.yml` GitHub Actions workflow. It runs on your GitHub repository the same build, `R CMD check`, and `r Biocpkg("BiocCheck")` process that [R-universe](https://bioc.r-universe.dev) runs for Bioconductor packages, without publishing your package to R-universe. The [Bioconductor contributions guide](https://contributions.bioconductor.org/build-check-bioccheck.html) suggests this workflow for checking your package in an environment that mimics the one used for reviewing new package submissions.
 
-This workflow runs every time you push to GitHub and on pull requests, using the Bioconductor devel dependencies. It's complementary to the one from `use_bioc_github_action()`, which you can configure in more ways, and both can be used in the same repository. Check the [R-universe documentation](https://docs.r-universe.dev/bioconductor/index.html#testing-the-build-in-your-own-ci) for more details. This function was added after a contribution by [Francesc Català-Moll](https://github.com/xec-cm).
+This workflow runs every time you push to GitHub and on pull requests, using the Bioconductor devel dependencies. It's complementary to the one from `use_bioc_github_action()`, which you can configure in more ways, and both can be used in the same repository. Check the [R-universe documentation](https://docs.r-universe.dev/bioconductor/index.html#testing-the-build-in-your-own-ci) for more details. This function was added after a contribution by [Francesc Català-Moll (`@xec-cm`)](https://github.com/xec-cm) at [pull request 63](https://github.com/lcolladotor/biocthis/pull/63).
 
 ```{r 'bioc_runiverse_action'}
 ## Create a GitHub Actions workflow that runs the R-universe checks

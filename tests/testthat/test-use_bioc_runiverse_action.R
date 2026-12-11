@@ -1,4 +1,5 @@
-## Based on the tests from https://github.com/lcolladotor/biocthis/pull/63
+## Based on the tests by @xec-cm from
+## https://github.com/lcolladotor/biocthis/pull/63
 test_that("use_bioc_runiverse_action() creates the R-universe workflow", {
     pkg <- local_bioc_pkg()
     workflows <- file.path(pkg, ".github", "workflows")

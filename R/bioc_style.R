@@ -65,9 +65,10 @@ bioc_style <- function(indent_by = 4, spaces_around_eq = TRUE, ...) {
     bioc_style <- styler::tidyverse_style(indent_by = indent_by, ...)
     ## Assigning to a rule name that styler no longer uses silently adds a new
     ## rule instead of replacing the existing one, which is what caused
-    ## https://github.com/lcolladotor/biocthis/issues/59. So check that the
-    ## rules we override still exist. There are no indention rules at all
-    ## when the 'scope' argument excludes indention.
+    ## https://github.com/lcolladotor/biocthis/issues/59, reported by
+    ## @adityaruplaha. So check that the rules we override still exist. There
+    ## are no indention rules at all when the 'scope' argument excludes
+    ## indention.
     overridden_rules <- c(
         "update_indention_reference_function_declaration",
         "unindent_function_declaration"
@@ -104,9 +105,9 @@ bioc_style <- function(indent_by = 4, spaces_around_eq = TRUE, ...) {
     ## Bioconductor uses no spaces around '=' in named arguments and in
     ## function declarations: f(a=1) and function(x=1). This is optional, since
     ## it changes every named argument of packages styled before
-    ## (https://github.com/lcolladotor/biocthis/pull/65). Run after the
-    ## tidyverse rules, which add the spaces. There are no space rules at all
-    ## when the 'scope' argument excludes spaces.
+    ## (https://github.com/lcolladotor/biocthis/pull/65 by @adityaruplaha).
+    ## Run after the tidyverse rules, which add the spaces. There are no space
+    ## rules at all when the 'scope' argument excludes spaces.
     if (!spaces_around_eq && length(bioc_style$space) > 0) {
         bioc_style$space$remove_space_around_eq_sub <- function(pd) {
             idx <- which(pd$token %in% c("EQ_SUB", "EQ_FORMALS"))

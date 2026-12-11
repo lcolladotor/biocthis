@@ -24,7 +24,8 @@ points them to the Bioconductor Support Site
 package. Use \code{\link[=use_bioc_issue_template]{use_bioc_issue_template()}} for the bug report template.
 
 For more details on how this function came to be, check
-\url{https://github.com/lcolladotor/biocthis/pull/33}.
+\url{https://github.com/lcolladotor/biocthis/pull/33} by
+\href{https://github.com/LiNk-NY}{Marcel Ramos (\verb{@LiNk-NY})}.
 }
 \examples{
 \dontrun{

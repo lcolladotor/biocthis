@@ -34,7 +34,8 @@ your documentation website, and build a Docker image. Both workflows can be
 used in the same repository since they are saved in different files. Make
 sure that GitHub Actions are enabled in the settings of your repository.
 
-This function was added after a contribution by Francesc Català-Moll at
+This function was added after a contribution by
+\href{https://github.com/xec-cm}{Francesc Català-Moll (\verb{@xec-cm})} at
 \url{https://github.com/lcolladotor/biocthis/pull/63}.
 }
 \examples{
