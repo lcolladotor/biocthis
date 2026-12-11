@@ -29,6 +29,8 @@ knitr::opts_chunk$set(
 )
 ```
 
+This guide is also available in: [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html).
+
 # Overview
 
 `biocthis::use_bioc_pkg_templates()` creates four R scripts in the `dev` directory of your package. Run in order, they take you from an empty directory to a Bioconductor-friendly R package with a GitHub repository, documentation website, and automatic checks. Each script is a series of steps with short comments. This guide is the long version of those comments: for every step, it explains what the functions do, why the step is there, and what to watch out for. Each script links to its section of this guide.
@@ -53,7 +55,7 @@ list.files(file.path(pkgdir, "dev"))
 
 A few things to know before you start:
 
-* **The scripts are available in several languages.** Use for example `use_bioc_pkg_templates(lang = "es")` for comments in Spanish. The other languages are Brazilian Portuguese (`"pt_BR"`), Catalan (`"ca"`), Danish (`"da"`), Dutch (`"nl"`), Finnish (`"fi"`), French (`"fr"`), German (`"de"`), Italian (`"it"`), Japanese (`"ja"`), Korean (`"ko"`), Lithuanian (`"lt"`), Norwegian Nynorsk (`"nn"`), Persian (`"fa"`), Polish (`"pl"`), Russian (`"ru"`), Simplified Chinese (`"zh_CN"`), Traditional Chinese (`"zh_TW"`), and Turkish (`"tr"`). These are the same codes R uses for its own translations. The R code is the same in every language, and Git terms such as commit, branch, push, and pull request stay in English, as they appear in RStudio and on GitHub. This guide is only available in English.
+* **The scripts are available in several languages.** Use for example `use_bioc_pkg_templates(lang = "es")` for comments in Spanish. The other languages are Brazilian Portuguese (`"pt_BR"`), Catalan (`"ca"`), Danish (`"da"`), Dutch (`"nl"`), Finnish (`"fi"`), French (`"fr"`), German (`"de"`), Italian (`"it"`), Japanese (`"ja"`), Korean (`"ko"`), Lithuanian (`"lt"`), Norwegian Nynorsk (`"nn"`), Persian (`"fa"`), Polish (`"pl"`), Russian (`"ru"`), Simplified Chinese (`"zh_CN"`), Traditional Chinese (`"zh_TW"`), and Turkish (`"tr"`). These are the same codes R uses for its own translations. The R code is the same in every language, and Git terms such as commit, branch, push, and pull request stay in English, as they appear in RStudio and on GitHub. Each script links to this guide in its language when there is a translation of it, and to this English version otherwise.
 * **Run the scripts one line at a time**, not with `source()`. Many steps open a browser, ask you a question, or restart R. Some steps are only for some packages.
 * **The scripts are for you, not for your package.** `use_bioc_pkg_templates()` adds the `dev` directory to both `.Rbuildignore` and `.gitignore`, so the scripts are not part of your package and git does not track them. If you want to keep your edits to them under version control, remove the `dev` line from `.gitignore`.
 * **The scripts use [RStudio](https://posit.co/download/rstudio-desktop/) features**, such as `rstudioapi::navigateToFile()` to open the next script. [Positron](https://positron.posit.co/) supports many of these functions too. With other editors, open the files yourself.

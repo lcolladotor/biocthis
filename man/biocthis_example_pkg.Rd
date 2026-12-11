@@ -29,6 +29,10 @@ do not need to rely on \code{usethis::proj_set()} under typical scenarios. In
 other words, if you are running R interactively, \code{usethis} will set the
 directory for you.
 
+If an example package with the same \code{name} already exists, such as one
+created by another vignette or example in the same R session, this function
+removes it first, so that you always start from a new package.
+
 Check
 \url{https://github.com/lcolladotor/biocthis/commit/dc387807623f0e945432d15f0d0f899de1b1dd9d#r39102094}
 for more details that motivated this function.
