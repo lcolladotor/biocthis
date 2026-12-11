@@ -1,0 +1,21 @@
+FROM bioconductor/shiny:{{dockerversion}}
+
+## Install your package and its dependencies
+COPY . /tmp/{{Package}}
+
+ENV R_REMOTES_NO_ERRORS_FROM_WARNINGS=true
+
+RUN Rscript -e "BiocManager::install(update = TRUE, ask=FALSE)"
+RUN Rscript -e "devtools::install('/tmp/{{Package}}', dependencies=TRUE, build_vignettes=TRUE, repos = BiocManager::repositories())" \
+    && rm -rf /tmp/{{Package}}
+
+## Replace the example apps from Shiny Server with the shiny app from your
+## package. Shiny Server shows it at http://localhost:3838/ when you run:
+##   docker run --rm -p 3838:3838 your_image_name
+##
+## The app.R file below assumes that your shiny app is in the inst/shiny
+## directory of your package. If your package instead has a function that
+## returns a shiny::shinyApp() object, such as run_app(), then replace the
+## code in quotes with: {{Package}}::run_app()
+RUN rm -rf /srv/shiny-server/* \
+    && echo 'shiny::shinyAppDir(system.file("shiny", package = "{{Package}}"))' > /srv/shiny-server/app.R

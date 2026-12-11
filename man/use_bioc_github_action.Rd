@@ -13,7 +13,8 @@ use_bioc_github_action(
   RUnit = getOption("biocthis.RUnit", FALSE),
   pkgdown_covr_branch = getOption("biocthis.pkgdown_covr_branch", "devel"),
   docker = getOption("biocthis.docker", FALSE),
-  os = getOption("biocthis.os", c("linux", "macOS", "windows"))
+  os = getOption("biocthis.os", c("linux", "macOS", "windows")),
+  docker_shiny = getOption("biocthis.docker_shiny", FALSE)
 )
 }
 \arguments{
@@ -55,7 +56,10 @@ Since biocthis version 1.9.3 this changed from "master" to "devel" by default
 to match \url{https://twitter.com/Bioconductor/status/1631234299423850497}.}
 
 \item{docker}{A \code{logical(1)} specifying whether to build a docker image
-with the resulting package. This will also create a \code{Dockerfile}. You can
+with the resulting package. This will also create a \code{Dockerfile} based on
+the \code{bioconductor/bioconductor_docker} image that matches \code{biocdocker}.
+To push the image to Docker Hub, the workflow needs the \code{DOCKERHUB_USERNAME}
+and \code{DOCKERHUB_TOKEN} secrets in your GitHub repository. You can
 alternatively try using this excellent template:
 \url{https://github.com/seandavi/BuildABiocWorkshop}.}
 
@@ -67,6 +71,13 @@ environment variable at the top of the GitHub Actions workflow, which you
 can also edit directly later on, for example to only test on Linux most
 of the time and on all three operating systems once in a while. Note that
 \code{pkgdown} and \code{covr} only run on Linux.}
+
+\item{docker_shiny}{A \code{logical(1)} specifying whether the \code{Dockerfile}
+created with \code{docker = TRUE} should be for a shiny app. If \code{TRUE}, the
+\code{Dockerfile} is based on the \code{bioconductor/shiny} image and uses Shiny
+Server to show the shiny app from your package on port 3838. By default,
+it assumes that your app is in the \code{inst/shiny} directory of your package:
+check the comments in the resulting \code{Dockerfile} if it is not.}
 }
 \value{
 This function adds and/or replaces the
@@ -98,4 +109,7 @@ options("biocthis.testthat" = TRUE)
 
 ## You can also control which operating systems to test on by default
 # options("biocthis.os" = c("linux", "macOS"))
+
+## To build a docker image that runs the shiny app from your package
+# biocthis::use_bioc_github_action(docker = TRUE, docker_shiny = TRUE)
 }

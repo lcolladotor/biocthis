@@ -1,3 +1,22 @@
+# biocthis 1.25.9
+
+NEW FEATURES
+
+* `use_bioc_github_action()` has a new `docker_shiny` argument. With
+`use_bioc_github_action(docker = TRUE, docker_shiny = TRUE)`, the `Dockerfile`
+is based on the `bioconductor/shiny` image and uses Shiny Server to show the
+shiny app from your package on port 3838. You can also set it with the
+`biocthis.docker_shiny` option. This addresses
+<https://github.com/lcolladotor/biocthis/issues/44>.
+
+BUG FIXES
+
+* The `Dockerfile` created by `use_bioc_github_action(docker = TRUE)` now uses
+the `latest` tag of the Bioconductor docker image for the current Bioconductor
+release. Before, it used a `release` tag that does not exist, so the docker
+image could not be built unless you used `biocdocker = "devel"` or
+`biocdocker = "RELEASE_X_Y"`.
+
 # biocthis 1.25.8
 
 NEW FEATURES

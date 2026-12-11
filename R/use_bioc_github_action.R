@@ -114,7 +114,10 @@
 #' Since biocthis version 1.9.3 this changed from "master" to "devel" by default
 #' to match <https://twitter.com/Bioconductor/status/1631234299423850497>.
 #' @param docker A `logical(1)` specifying whether to build a docker image
-#' with the resulting package. This will also create a `Dockerfile`. You can
+#' with the resulting package. This will also create a `Dockerfile` based on
+#' the `bioconductor/bioconductor_docker` image that matches `biocdocker`.
+#' To push the image to Docker Hub, the workflow needs the `DOCKERHUB_USERNAME`
+#' and `DOCKERHUB_TOKEN` secrets in your GitHub repository. You can
 #' alternatively try using this excellent template:
 #' <https://github.com/seandavi/BuildABiocWorkshop>.
 #' @param os A `character()` vector specifying the operating systems where
@@ -125,6 +128,12 @@
 #' can also edit directly later on, for example to only test on Linux most
 #' of the time and on all three operating systems once in a while. Note that
 #' `pkgdown` and `covr` only run on Linux.
+#' @param docker_shiny A `logical(1)` specifying whether the `Dockerfile`
+#' created with `docker = TRUE` should be for a shiny app. If `TRUE`, the
+#' `Dockerfile` is based on the `bioconductor/shiny` image and uses Shiny
+#' Server to show the shiny app from your package on port 3838. By default,
+#' it assumes that your app is in the `inst/shiny` directory of your package:
+#' check the comments in the resulting `Dockerfile` if it is not.
 #'
 #' @return This function adds and/or replaces the
 #' `.github/workflows/check-bioc.yml` file in your R package.
@@ -149,6 +158,9 @@
 #'
 #' ## You can also control which operating systems to test on by default
 #' # options("biocthis.os" = c("linux", "macOS"))
+#'
+#' ## To build a docker image that runs the shiny app from your package
+#' # biocthis::use_bioc_github_action(docker = TRUE, docker_shiny = TRUE)
 use_bioc_github_action <- function(
     biocdocker = "release",
     pkgdown = getOption("biocthis.pkgdown", FALSE),
@@ -158,7 +170,8 @@ use_bioc_github_action <- function(
     RUnit = getOption("biocthis.RUnit", FALSE),
     pkgdown_covr_branch = getOption("biocthis.pkgdown_covr_branch", "devel"),
     docker = getOption("biocthis.docker", FALSE),
-    os = getOption("biocthis.os", c("linux", "macOS", "windows"))
+    os = getOption("biocthis.os", c("linux", "macOS", "windows")),
+    docker_shiny = getOption("biocthis.docker_shiny", FALSE)
 ) {
     if (!missing(biocdocker)) {
         if (!grepl("^devel$|^RELEASE_|^release$", biocdocker[[1]])) {
@@ -180,6 +193,21 @@ use_bioc_github_action <- function(
     }
 
     os <- .check_os(os)
+    if (!rlang::is_bool(docker_shiny)) {
+        cli::cli_abort(c(
+            "{.arg docker_shiny} must be {.val {TRUE}} or {.val {FALSE}}.",
+            "x" = "You supplied {.obj_type_friendly {docker_shiny}}."
+        ))
+    }
+    ## Ignore the biocthis.docker_shiny option when not building a docker image
+    if (docker_shiny && !isTRUE(docker) && !missing(docker_shiny)) {
+        cli::cli_abort(c(
+            "{.arg docker_shiny} only works with {.code docker = TRUE}.",
+            "i" = "Use {.code use_bioc_github_action(docker = TRUE,
+            docker_shiny = TRUE)} to build a docker image for your shiny
+            app."
+        ))
+    }
     if (!"linux" %in% os && (pkgdown || covr)) {
         cli::cli_warn(c(
             "{.arg pkgdown} and {.arg covr} only run on Linux.",
@@ -200,7 +228,10 @@ use_bioc_github_action <- function(
                 .GHARversion(biocdocker)[["Bioc"]]
             )
         ),
-        dockerversion = biocdocker,
+        ## The Bioconductor docker images use 'latest' for the current
+        ## Bioconductor release, and have no 'release' tag
+        dockerversion = ifelse(biocdocker == "release", "latest", biocdocker),
+        Package = usethis:::project_name(),
         has_testthat = ifelse(testthat, "true", "false"),
         run_covr = ifelse(covr, "true", "false"),
         covr_coverage_type = covr_coverage_type,
@@ -245,7 +276,7 @@ use_bioc_github_action <- function(
     if (docker) {
         new_docker <-
             use_template(
-                "Dockerfile",
+                ifelse(docker_shiny, "Dockerfile-shiny", "Dockerfile"),
                 "Dockerfile",
                 data = datalist,
                 open = TRUE,
