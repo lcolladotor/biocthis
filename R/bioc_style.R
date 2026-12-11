@@ -83,5 +83,19 @@ bioc_style <- function(indent_by = 4, ...) {
             }
             pd
         }
+    ## Bioconductor uses no spaces around '=' in named arguments and in
+    ## function declarations: f(a=1) and function(x=1). Run after the tidyverse
+    ## rules, which add the spaces. There are no space rules at all when the
+    ## 'scope' argument excludes spaces.
+    if (length(bioc_style$space) > 0) {
+        bioc_style$space$remove_space_around_eq_sub <- function(pd) {
+            idx <- which(pd$token %in% c("EQ_SUB", "EQ_FORMALS"))
+            pd$spaces[idx - 1L] <- 0L
+            ## Keep the space before a comment that follows the '='
+            idx <- idx[pd$token[idx + 1L] != "COMMENT"]
+            pd$spaces[idx] <- 0L
+            pd
+        }
+    }
     return(bioc_style)
 }
