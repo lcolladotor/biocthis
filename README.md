@@ -88,9 +88,9 @@ library("biocthis")
 ## Note: you do not need to run this for your own package!
 pkgdir <- biocthis_example_pkg()
 #> ✔ Creating
-#>   '/var/folders/_2/hqcmhc1d1bl3lqxgcrkpv8_00000gn/T/RtmpPJ7g56/biocthisexample/'.
+#>   '/var/folders/2l/fhzm3ck94dzff8b9d20r9wh80000gn/T/RtmpOkmeM0/biocthisexample/'.
 #> ✔ Setting active project to
-#>   "/private/var/folders/_2/hqcmhc1d1bl3lqxgcrkpv8_00000gn/T/RtmpPJ7g56/biocthisexample".
+#>   "/private/var/folders/2l/fhzm3ck94dzff8b9d20r9wh80000gn/T/RtmpOkmeM0/biocthisexample".
 #> ✔ Creating 'R/'.
 #> ✔ Writing 'DESCRIPTION'.
 #> Package: biocthisexample
@@ -101,13 +101,13 @@ pkgdir <- biocthis_example_pkg()
 #> Description: What the package does (one paragraph).
 #> License: `use_mit_license()`, `use_gpl3_license()` or friends to pick a
 #>     license
+#> Config/roxygen2/version: 8.1.2
 #> Encoding: UTF-8
 #> Roxygen: list(markdown = TRUE)
-#> RoxygenNote: 7.3.2
 #> ✔ Writing 'NAMESPACE'.
 #> ✔ Setting active project to "<no active project>".
 #> ✔ Setting active project to
-#>   "/private/var/folders/_2/hqcmhc1d1bl3lqxgcrkpv8_00000gn/T/RtmpPJ7g56/biocthisexample".
+#>   "/private/var/folders/2l/fhzm3ck94dzff8b9d20r9wh80000gn/T/RtmpOkmeM0/biocthisexample".
 
 ## Create the bioc templates
 biocthis::use_bioc_pkg_templates()
@@ -149,26 +149,26 @@ Please run this yourself to check for any updates on how to cite
 print(citation("biocthis"), bibtex = TRUE)
 #> To cite package 'biocthis' in publications use:
 #> 
-#>   Collado-Torres L (2025). _Automate package and project setup for
+#>   Collado-Torres L (2026). _Automate package and project setup for
 #>   Bioconductor packages_. doi:10.18129/B9.bioc.biocthis
-#>   <https://doi.org/10.18129/B9.bioc.biocthis>,
-#>   https://github.com/lcolladotor/biocthisbiocthis - R package version
-#>   1.17.2, <http://www.bioconductor.org/packages/biocthis>.
+#>   <https://doi.org/10.18129/B9.bioc.biocthis>.
+#>   https://github.com/lcolladotor/biocthis - R package version 1.25.12,
+#>   <http://www.bioconductor.org/packages/biocthis>.
 #> 
 #> A BibTeX entry for LaTeX users is
 #> 
 #>   @Manual{,
 #>     title = {Automate package and project setup for Bioconductor packages},
 #>     author = {Leonardo Collado-Torres},
-#>     year = {2025},
+#>     year = {2026},
 #>     url = {http://www.bioconductor.org/packages/biocthis},
-#>     note = {https://github.com/lcolladotor/biocthisbiocthis - R package version 1.17.2},
+#>     note = {https://github.com/lcolladotor/biocthis - R package version 1.25.12},
 #>     doi = {10.18129/B9.bioc.biocthis},
 #>   }
 #> 
-#>   Collado-Torres L (2025). "Automate package and project setup for
+#>   Collado-Torres L (2026). "Automate package and project setup for
 #>   Bioconductor packages." _bioRxiv_. doi:10.1101/TODO
-#>   <https://doi.org/10.1101/TODO>,
+#>   <https://doi.org/10.1101/TODO>.
 #>   <https://www.biorxiv.org/content/10.1101/TODO>.
 #> 
 #> A BibTeX entry for LaTeX users is
@@ -176,7 +176,7 @@ print(citation("biocthis"), bibtex = TRUE)
 #>   @Article{,
 #>     title = {Automate package and project setup for Bioconductor packages},
 #>     author = {Leonardo Collado-Torres},
-#>     year = {2025},
+#>     year = {2026},
 #>     journal = {bioRxiv},
 #>     doi = {10.1101/TODO},
 #>     url = {https://www.biorxiv.org/content/10.1101/TODO},
@@ -202,7 +202,7 @@ contributing to this project, you agree to abide by its terms.
   *[rcmdcheck](https://CRAN.R-project.org/package=rcmdcheck)* customized
   to use [Bioconductor’s docker
   containers](https://www.bioconductor.org/help/docker/) and
-  *[BiocCheck](https://bioconductor.org/packages/3.20/BiocCheck)*.
+  *[BiocCheck](https://bioconductor.org/packages/3.24/BiocCheck)*.
 - Code coverage assessment is possible thanks to
   [codecov](https://codecov.io/gh) and
   *[covr](https://CRAN.R-project.org/package=covr)*.
@@ -218,4 +218,4 @@ contributing to this project, you agree to abide by its terms.
 For more details, check the `dev` directory.
 
 This package was developed using
-*[biocthis](https://bioconductor.org/packages/3.20/biocthis)*.
+*[biocthis](https://bioconductor.org/packages/3.24/biocthis)*.

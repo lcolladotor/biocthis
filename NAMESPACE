@@ -26,11 +26,15 @@ export(use_bioc_vignette)
 export(use_tiny_test)
 export(use_tinytest)
 import(usethis)
-importFrom(fs,path)
-importFrom(fs,path_join)
+importFrom(fs,
+  path,
+  path_join
+)
 importFrom(glue,glue)
-importFrom(rlang,check_installed)
-importFrom(rlang,is_interactive)
-importFrom(rlang,is_string)
+importFrom(rlang,
+  check_installed,
+  is_interactive,
+  is_string
+)
 importFrom(styler,tidyverse_style)
 importFrom(utils,browseURL)
