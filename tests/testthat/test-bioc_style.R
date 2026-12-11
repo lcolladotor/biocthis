@@ -73,21 +73,54 @@ test_that("bioc_style() errors if styler renames the rules it overrides", {
     )
 })
 
-test_that("bioc_style() removes spaces around = in named arguments", {
-    expect_identical(style_with("f(a = 1, b=2)"), "f(a=1, b=2)")
+test_that("bioc_style() keeps spaces around = in named arguments by default", {
+    expect_identical(style_with("f(a=1, b = 2)"), "f(a = 1, b = 2)")
     expect_identical(
-        style_with("g <- function(x = 1, y = 2) x"),
-        "g <- function(x=1, y=2) x"
-    )
-    ## Other operators keep their spaces
-    expect_identical(style_with("f(a = b == c)"), "f(a=b == c)")
-    ## A comment after the = keeps its space
-    expect_identical(
-        style_with("f(a = # comment\n    1)"),
-        c("f(", "    a= # comment", "        1", ")")
+        style_with("g <- function(x=1) x"),
+        "g <- function(x = 1) x"
     )
 })
 
-test_that("bioc_style() leaves spaces alone when the scope excludes them", {
-    expect_identical(style_with("f(a = 1)", scope = "none"), "f(a = 1)")
+test_that("bioc_style(spaces_around_eq = FALSE) removes spaces around =", {
+    no_eq_spaces <- function(text, ...) {
+        style_with(text, spaces_around_eq = FALSE, ...)
+    }
+    expect_identical(no_eq_spaces("f(a = 1, b=2)"), "f(a=1, b=2)")
+    expect_identical(
+        no_eq_spaces("g <- function(x = 1, y = 2) x"),
+        "g <- function(x=1, y=2) x"
+    )
+    ## Other operators keep their spaces
+    expect_identical(no_eq_spaces("f(a = b == c)"), "f(a=b == c)")
+    ## An argument without a value
+    expect_identical(
+        no_eq_spaces("switch(x, a = , b = 2)"),
+        c("switch(x,", "    a=,", "    b=2", ")")
+    )
+    ## A comment after the = keeps its space
+    expect_identical(
+        no_eq_spaces("f(a = # comment\n    1)"),
+        c("f(", "    a= # comment", "        1", ")")
+    )
+    ## Nothing changes when the scope excludes spaces
+    expect_identical(no_eq_spaces("f(a = 1)", scope = "none"), "f(a = 1)")
+})
+
+test_that("bioc_style() has its own identity in the styler cache", {
+    ## Otherwise styler skips code it already styled with tidyverse_style()
+    ## or with the other spaces_around_eq value
+    key <- function(x) {
+        x[c("style_guide_name", "style_guide_version", "more_specs_style_guide")]
+    }
+    tidy <- styler::tidyverse_style(indent_by = 4)
+    expect_false(identical(key(bioc_style()), key(tidy)))
+    expect_false(identical(
+        key(bioc_style()),
+        key(bioc_style(spaces_around_eq = FALSE))
+    ))
+})
+
+test_that("bioc_style() checks spaces_around_eq", {
+    expect_error(bioc_style(spaces_around_eq = "no"), class = "rlang_error")
+    expect_error(bioc_style(spaces_around_eq = NA), class = "rlang_error")
 })
