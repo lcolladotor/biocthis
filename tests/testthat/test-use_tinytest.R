@@ -1,17 +1,5 @@
-## Create an empty package in a temporary directory, which R removes at the
-## end of the session, and make it the active project for the calling test
-local_tiny_pkg <- function(env = parent.frame()) {
-    pkg <- file.path(tempfile("biocthistiny"), "tinypkg")
-    dir.create(dirname(pkg))
-    suppressMessages(
-        usethis::create_package(pkg, open = FALSE, rstudio = FALSE)
-    )
-    usethis::local_project(pkg, quiet = TRUE, .local_envir = env)
-    pkg
-}
-
 test_that("use_tiny_test() creates test files at inst/tinytest", {
-    pkg <- local_tiny_pkg()
+    pkg <- local_bioc_pkg()
     suppressMessages(use_tiny_test("foo", open = FALSE))
     expect_true(file.exists(file.path(pkg, "tests", "tinytest.R")))
     expect_true(file.exists(file.path(pkg, "inst", "tinytest", "test_foo.R")))
@@ -25,7 +13,7 @@ test_that("use_tiny_test() creates test files at inst/tinytest", {
 })
 
 test_that("use_tiny_test() needs a name outside of RStudio or Positron", {
-    local_tiny_pkg()
+    local_bioc_pkg()
     local_mocked_bindings(isAvailable = function(...) FALSE,
         .package = "rstudioapi")
     err <- tryCatch(use_tiny_test(open = FALSE), error = function(e) e)
@@ -35,7 +23,7 @@ test_that("use_tiny_test() needs a name outside of RStudio or Positron", {
 })
 
 test_that("use_tiny_test() uses the file open in RStudio or Positron", {
-    pkg <- local_tiny_pkg()
+    pkg <- local_bioc_pkg()
     open_file <- NULL
     local_mocked_bindings(
         isAvailable = function(...) TRUE,

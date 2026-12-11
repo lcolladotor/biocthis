@@ -1,3 +1,21 @@
+# biocthis 1.24.7
+
+SIGNIFICANT USER-VISIBLE CHANGES
+
+* Added unit tests for all the exported `biocthis` functions, including the
+ones that are Bioconductor-friendly versions of `usethis` functions, following
+the recommendations at <https://github.com/r-lib/usethis/issues/1856>. A new
+test also checks that all the unexported `usethis` and `BiocManager` functions
+that `biocthis` uses still exist, and a new GitHub Actions workflow runs the
+tests every week with the development version of `usethis`. This addresses
+<https://github.com/lcolladotor/biocthis/issues/48>.
+
+BUG FIXES
+
+* `use_bioc_description()` no longer creates empty `URL` and `BugReports`
+fields when your package is not on GitHub, and the `BugReports` URL no longer
+has a double slash before `issues/`.
+
 # biocthis 1.24.6
 
 SIGNIFICANT USER-VISIBLE CHANGES
