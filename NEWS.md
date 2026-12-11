@@ -1,3 +1,22 @@
+# biocthis 1.24.3
+
+NEW FEATURES
+
+* `use_bioc_github_action()` gained the `os` argument for choosing which
+operating systems to run `R CMD check` on. By default, these are `"linux"`,
+`"macOS"`, and `"windows"`. This sets the new `check_os` environment variable
+at the top of the `.github/workflows/check-bioc.yml` file, which you can also
+edit directly, such as `check_os: 'linux'` to only test on Linux. You can set
+your default with `options("biocthis.os" = c("linux", "macOS"))`. This
+addresses <https://github.com/lcolladotor/biocthis/issues/57>.
+* The `.github/workflows/check-bioc.yml` file created by
+`use_bioc_github_action()` can now be run manually with the "Run workflow"
+button in the "Actions" tab of your GitHub repository. You can then choose the
+operating systems to test on for that run only, which by default are Linux,
+macOS, and Windows. This is useful if you only test on Linux most of the time
+and want to test on all operating systems once in a while. GitHub only shows
+this button once the workflow file is in the default branch of your repository.
+
 # biocthis 1.24.2
 
 BUG FIXES
