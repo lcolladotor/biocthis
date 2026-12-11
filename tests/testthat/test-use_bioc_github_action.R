@@ -32,6 +32,7 @@ test_that("use_bioc_github_action() sets check_os from the 'os' argument", {
         ". If you have a newer"
     )
     expect_true(version_line %in% readLines(gha))
+    expect_false(file.exists(file.path(dirname(gha), "r-universe.yml")))
 
     ## usethis::write_over() does not overwrite files in non-interactive
     ## sessions, so remove the workflow before creating it again
@@ -48,4 +49,42 @@ test_that("use_bioc_github_action() sets check_os from the 'os' argument", {
         "only run on Linux"
     )
     expect_true("  check_os: 'macOS'" %in% readLines(gha))
+})
+
+test_that("use_bioc_github_action() can generate the R-universe workflow", {
+    pkg <- file.path(tempfile("biocthisruniverse"), "testpkg")
+    dir.create(dirname(pkg))
+    on.exit(unlink(dirname(pkg), recursive = TRUE), add = TRUE)
+    suppressMessages(
+        usethis::create_package(pkg, open = FALSE, rstudio = FALSE)
+    )
+    usethis::local_project(pkg, quiet = TRUE)
+    workflows <- file.path(pkg, ".github", "workflows")
+    legacy <- file.path(workflows, "check-bioc.yml")
+    runiverse <- file.path(workflows, "r-universe.yml")
+
+    expect_error(
+        use_bioc_github_action(workflow = "r-universe", pkgdown = TRUE),
+        "does not use these arguments: pkgdown"
+    )
+    expect_false(file.exists(runiverse))
+
+    old_options <- options(biocthis.pkgdown = TRUE, biocthis.docker = TRUE)
+    on.exit(options(old_options), add = TRUE)
+    suppressMessages(use_bioc_github_action(workflow = "r-universe"))
+    expect_true(all(c(
+        "  push:",
+        "  pull_request:",
+        "    uses: r-universe-org/workflows/.github/workflows/build.yml@v3",
+        "      universe: bioc",
+        "      organization: bioconductor"
+    ) %in% readLines(runiverse)))
+    expect_false(file.exists(legacy))
+    expect_false(file.exists(file.path(pkg, "Dockerfile")))
+
+    options(biocthis.pkgdown = FALSE, biocthis.docker = FALSE)
+    suppressMessages(use_bioc_github_action())
+    legacy_contents <- readLines(legacy)
+    suppressMessages(use_bioc_github_action(workflow = "r-universe"))
+    expect_identical(readLines(legacy), legacy_contents)
 })

@@ -13,7 +13,8 @@ use_bioc_github_action(
   RUnit = getOption("biocthis.RUnit", FALSE),
   pkgdown_covr_branch = getOption("biocthis.pkgdown_covr_branch", "devel"),
   docker = getOption("biocthis.docker", FALSE),
-  os = getOption("biocthis.os", c("linux", "macOS", "windows"))
+  os = getOption("biocthis.os", c("linux", "macOS", "windows")),
+  workflow = c("biocthis", "r-universe")
 )
 }
 \arguments{
@@ -67,10 +68,14 @@ environment variable at the top of the GitHub Actions workflow, which you
 can also edit directly later on, for example to only test on Linux most
 of the time and on all three operating systems once in a while. Note that
 \code{pkgdown} and \code{covr} only run on Linux.}
+
+\item{workflow}{A \code{character(1)} selecting \code{"biocthis"} (the default) or
+\code{"r-universe"}. The other arguments configure the \code{"biocthis"} workflow.
+With \code{"r-universe"}, supply only \code{workflow}.}
 }
 \value{
-This function adds and/or replaces the
-\code{.github/workflows/check-bioc.yml} file in your R package.
+This function adds and/or replaces \code{.github/workflows/check-bioc.yml}
+for \code{"biocthis"} or \code{.github/workflows/r-universe.yml} for \code{"r-universe"}.
 }
 \description{
 This function is very similar to \code{usethis::use_github_action()} except
@@ -82,11 +87,16 @@ Actions workflow by executing \code{usethis::use_github_action()}.
 For the full history on how this GitHub Actions workflow came to be, check
 the "biocthis developer notes" vignette
 \url{https://lcolladotor.github.io/biocthis/articles/biocthis_dev_notes.html}.
+
+The \code{"r-universe"} workflow uses Bioconductor devel dependencies
+and runs the R-universe build, \verb{R CMD check}, and \code{BiocCheck} on pushes and
+pull requests. See the \href{https://docs.r-universe.dev/bioconductor/index.html#testing-the-build-in-your-own-ci}{R-universe documentation for Bioconductor developers}.
 }
 \examples{
 \dontrun{
 ## Run this function in your package
 biocthis::use_bioc_github_action()
+biocthis::use_bioc_github_action(workflow = "r-universe")
 }
 
 ## I have the following options on my ~/.Rprofile set

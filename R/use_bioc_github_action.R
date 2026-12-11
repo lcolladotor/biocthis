@@ -120,9 +120,17 @@
 #' can also edit directly later on, for example to only test on Linux most
 #' of the time and on all three operating systems once in a while. Note that
 #' `pkgdown` and `covr` only run on Linux.
+#' @param workflow A `character(1)` selecting `"biocthis"` (the default) or
+#' `"r-universe"`. The other arguments configure the `"biocthis"` workflow.
+#' With `"r-universe"`, supply only `workflow`.
 #'
-#' @return This function adds and/or replaces the
-#' `.github/workflows/check-bioc.yml` file in your R package.
+#' @details The `"r-universe"` workflow uses Bioconductor devel dependencies
+#' and runs the R-universe build, `R CMD check`, and `BiocCheck` on pushes and
+#' pull requests. See the [R-universe documentation for Bioconductor
+#' developers](https://docs.r-universe.dev/bioconductor/index.html#testing-the-build-in-your-own-ci).
+#'
+#' @return This function adds and/or replaces `.github/workflows/check-bioc.yml`
+#' for `"biocthis"` or `.github/workflows/r-universe.yml` for `"r-universe"`.
 #'
 #' @export
 #'
@@ -133,6 +141,7 @@
 #' \dontrun{
 #' ## Run this function in your package
 #' biocthis::use_bioc_github_action()
+#' biocthis::use_bioc_github_action(workflow = "r-universe")
 #' }
 #'
 #' ## I have the following options on my ~/.Rprofile set
@@ -153,8 +162,29 @@ use_bioc_github_action <- function(
     RUnit = getOption("biocthis.RUnit", FALSE),
     pkgdown_covr_branch = getOption("biocthis.pkgdown_covr_branch", "devel"),
     docker = getOption("biocthis.docker", FALSE),
-    os = getOption("biocthis.os", c("linux", "macOS", "windows"))
+    os = getOption("biocthis.os", c("linux", "macOS", "windows")),
+    workflow = c("biocthis", "r-universe")
 ) {
+    workflow <- match.arg(workflow)
+    if (workflow == "r-universe") {
+        other_args <- setdiff(names(match.call()[-1L]), "workflow")
+        if (length(other_args) > 0) {
+            stop(
+                "The 'r-universe' workflow does not use these arguments: ",
+                paste(other_args, collapse = ", "),
+                call. = FALSE
+            )
+        }
+
+        usethis:::use_dot_github(ignore = TRUE)
+        usethis::use_directory(fs::path(".github", "workflows"))
+        return(invisible(usethis::use_template(
+            "r-universe.yml",
+            save_as = fs::path(".github", "workflows", "r-universe.yml"),
+            package = "biocthis"
+        )))
+    }
+
     if (!missing(biocdocker)) {
         if (!grepl("^devel$|^RELEASE_|^release$", biocdocker[[1]])) {
             stop(
