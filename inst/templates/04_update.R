@@ -6,6 +6,9 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "03_core_files.R"))
 ## Update your package code before a git commit
 ## ********************************************
 
+## For a detailed explanation of each step in this script, check
+## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#update
+
 ## Automatically re-style the code in your package to a Bioconductor-friendly
 ## format
 ## Note that you can pair this function with the RStudio "Reformat code"

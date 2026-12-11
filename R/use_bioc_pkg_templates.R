@@ -11,6 +11,11 @@
 #' recommendations from
 #' <https://contributions.bioconductor.org/general.html?q=unnec#undesirable-files>.
 #'
+#' The "Guide to the biocthis dev scripts" vignette explains each step of
+#' these scripts in detail, along with caveats and things to be aware of. Each
+#' script links to its section of the guide at
+#' <https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html>.
+#'
 #' For more details on how this function came to be, check:
 #' <https://github.com/r-lib/actions/issues/84>
 #' <https://github.com/r-lib/styler/issues/636>

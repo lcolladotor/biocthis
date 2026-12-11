@@ -189,3 +189,75 @@ test_that("biocthis_example_pkg() creates and activates an example package", {
         normalizePath(pkgdir)
     )
 })
+
+test_that("the dev scripts link to their section of the guide vignette", {
+    ## The vignette source is in vignettes/ when testing from the source
+    ## directory, and in doc/ when the package is installed with its vignettes.
+    ## Find it before local_bioc_pkg() changes the working directory.
+    rmd <- c(
+        test_path("..", "..", "vignettes", "biocthis_dev_scripts.Rmd"),
+        system.file("doc", "biocthis_dev_scripts.Rmd", package = "biocthis")
+    )
+    rmd <- normalizePath(rmd[nzchar(rmd) & file.exists(rmd)])
+
+    pkg <- local_bioc_pkg()
+    suppressMessages(use_bioc_pkg_templates(open = FALSE))
+    scripts <- c(
+        "01_create_pkg.R" = "create-pkg",
+        "02_git_github_setup.R" = "git-github-setup",
+        "03_core_files.R" = "core-files",
+        "04_update.R" = "update"
+    )
+    guide <- paste0(
+        "https://lcolladotor.github.io/biocthis/articles/",
+        "biocthis_dev_scripts.html"
+    )
+    for (f in names(scripts)) {
+        expect_true(
+            paste0("## ", guide, "#", scripts[[f]]) %in%
+                readLines(file.path(pkg, "dev", f)),
+            info = f
+        )
+    }
+
+    skip_if(length(rmd) == 0, "The guide vignette source is not available")
+    vignette <- readLines(rmd[[1]])
+    for (anchor in scripts) {
+        expect_true(
+            any(grepl(paste0("{#", anchor, "}"), vignette, fixed = TRUE)),
+            info = anchor
+        )
+    }
+})
+
+test_that("the functions used in the dev scripts exist", {
+    pkg <- local_bioc_pkg()
+    suppressMessages(use_bioc_pkg_templates(open = FALSE))
+    calls <- unique(unlist(lapply(
+        list.files(file.path(pkg, "dev"), full.names = TRUE),
+        function(f) {
+            pd <- utils::getParseData(parse(f, keep.source = TRUE))
+            pd <- pd[pd$terminal, ]
+            idx <- which(pd$token == "NS_GET")
+            paste0(pd$text[idx - 1], "::", pd$text[idx + 1])
+        }
+    )))
+    ## Make sure that the search works
+    expect_true("usethis::use_git" %in% calls)
+
+    parts <- strsplit(calls, "::", fixed = TRUE)
+    installed <- vapply(parts, function(x) {
+        requireNamespace(x[[1]], quietly = TRUE)
+    }, logical(1))
+    missing <- calls[installed][!vapply(parts[installed], function(x) {
+        exists(x[[2]], envir = asNamespace(x[[1]]), inherits = FALSE)
+    }, logical(1))]
+    expect_identical(
+        missing,
+        character(0),
+        info = paste(
+            "The dev scripts use functions that no longer exist:",
+            paste(missing, collapse = ", ")
+        )
+    )
+})

@@ -5,8 +5,11 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "02_git_github_setup.R"))
 ## Setup the core files for your Bioconductor-friendly package
 ## ***********************************************************
 
+## For a detailed explanation of each step in this script, check
+## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#core-files
+
 ## Edit your package DESCRIPTION file
-## Check http://r-pkgs.had.co.nz/description.html for details
+## Check https://r-pkgs.org/description.html for details
 ## as well as http://contributions.bioconductor.org/description.html
 
 ## Check https://github.com/lcolladotor/biocthis/blob/devel/DESCRIPTION
@@ -80,8 +83,9 @@ biocthis::use_bioc_vignette(pkg, paste("Introduction to", pkg))
 ## it at data/ without setting LazyData: true in your DESCRIPTION file:
 # biocthis::use_bioc_data_raw("my_data")
 
-## Add a Bioconductor-friendly GitHub actions workflow to check your package
-biocthis::use_bioc_github_action()
+## Add a Bioconductor-friendly GitHub actions workflow to check your package.
+## This enables the pkgdown and testthat steps that match the rest of this script.
+biocthis::use_bioc_github_action(pkgdown = TRUE, testthat = TRUE)
 ## You will need to go to https://github.com/{{github_spec_lowercase}}/settings/actions
 ## to and enable:
 ## > Workflow permissions > Read and write permissions
