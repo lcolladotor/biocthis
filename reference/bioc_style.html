@@ -23,7 +23,7 @@ styler::style_pkg()."><!-- mathjax --><script src="https://cdnjs.cloudflare.com/
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.11</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.12</span>
       </span>
     </div>
 
@@ -81,7 +81,7 @@ that you can then use with other <code>styler</code> functions such as
     </div>
 
     <div id="ref-usage">
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">bioc_style</span><span class="op">(</span>indent_by <span class="op">=</span> <span class="fl">4</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">bioc_style</span><span class="op">(</span>indent_by <span class="op">=</span> <span class="fl">4</span>, spaces_around_eq <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div id="arguments">
@@ -92,6 +92,16 @@ that you can then use with other <code>styler</code> functions such as
 <dd><p>How many spaces of indention should be inserted after
 operators such as <code>'('</code>. Unlike <code><a href="https://styler.r-lib.org/reference/tidyverse_style.html" class="external-link">styler::tidyverse_style()</a></code>, the default is
 4 to conform with the Bioconductor coding style.</p></dd>
+
+
+<dt id="arg-spaces-around-eq">spaces_around_eq<a class="anchor" aria-label="anchor" href="#arg-spaces-around-eq"></a></dt>
+<dd><p>A <code>logical(1)</code>. If <code>TRUE</code> (the default), keep one
+space on each side of <code>=</code> in named arguments and function definitions, as
+in the Tidyverse style: <code>f(a = 1)</code> and <code>function(x = 1)</code>. If <code>FALSE</code>,
+remove those spaces as the Bioconductor coding style asks for at
+<a href="https://contributions.bioconductor.org/r-code.html#use-of-space" class="external-link">https://contributions.bioconductor.org/r-code.html#use-of-space</a>:
+<code>f(a=1)</code> and <code>function(x=1)</code>. Note that switching an existing package to
+<code>FALSE</code> changes every named argument the next time you style it.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -127,8 +137,8 @@ you close enough! =)</p>
 <span class="r-in"><span><span class="co">## Create an example package for illustrative purposes.</span></span></span>
 <span class="r-in"><span><span class="co">## Note: you do not need to run this for your own package!</span></span></span>
 <span class="r-in"><span><span class="va">pkgdir</span> <span class="op">&lt;-</span> <span class="fu"><a href="biocthis_example_pkg.html">biocthis_example_pkg</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">/tmp/RtmpjBk7j5/biocthisexample/</span>.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpjBk7j5/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">/tmp/RtmpxJYiFC/biocthisexample/</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpxJYiFC/biocthisexample"</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">R/</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">DESCRIPTION</span>.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Package</span>: biocthisexample</span>
@@ -144,7 +154,7 @@ you close enough! =)</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Roxygen</span>: list(markdown = TRUE)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">NAMESPACE</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"&lt;no active project&gt;"</span>.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpjBk7j5/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpxJYiFC/biocthisexample"</span>.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Automatically style the example package</span></span></span>
 <span class="r-in"><span><span class="fu">styler</span><span class="fu">::</span><span class="fu"><a href="https://styler.r-lib.org/reference/style_pkg.html" class="external-link">style_pkg</a></span><span class="op">(</span><span class="va">pkgdir</span>, transformers <span class="op">=</span> <span class="fu">biocthis</span><span class="fu">::</span><span class="fu">bioc_style</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
@@ -154,6 +164,16 @@ you close enough! =)</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 	0	File changed.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BB0000;">✖</span> 	0	Styling threw an error.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ────────────────────────────────────────</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">## Use no spaces around = in named arguments, as in f(a=1)</span></span></span>
+<span class="r-in"><span><span class="fu">styler</span><span class="fu">::</span><span class="fu"><a href="https://styler.r-lib.org/reference/style_text.html" class="external-link">style_text</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"f(a = 1, b = 2)"</span>,</span></span>
+<span class="r-in"><span>    transformers <span class="op">=</span> <span class="fu">biocthis</span><span class="fu">::</span><span class="fu">bioc_style</span><span class="op">(</span>spaces_around_eq <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Could not use `colored = TRUE`, as the package prettycode is not installed.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> Please install it if you want to see colored output or see</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> `?styler::print.vertical()` for more information.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> f(a=1, b=2)</span>
 </code></pre></div>
     </div>
   </div>

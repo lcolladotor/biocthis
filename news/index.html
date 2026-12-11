@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.11</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.12</span>
       </span>
     </div>
 
@@ -63,6 +63,15 @@
       <small>Source: <a href="https://github.com/lcolladotor/biocthis/blob/devel/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="1.25.12" id="biocthis-12512">biocthis 1.25.12<a class="anchor" aria-label="anchor" href="#biocthis-12512"></a></h2>
+<p>NEW FEATURES</p>
+<ul><li>
+<code><a href="../reference/bioc_style.html">bioc_style()</a></code> has a new <code>spaces_around_eq</code> argument. Use <code>bioc_style(spaces_around_eq = FALSE)</code> to remove the spaces around <code>=</code> in named arguments and function definitions, as in <code>f(a=1)</code>, following the Bioconductor coding style. The default, <code>TRUE</code>, keeps the current Tidyverse spacing, <code>f(a = 1)</code>, so packages styled before don’t change. Thanks to Adityarup Laha for reporting this and for the code at <a href="https://github.com/lcolladotor/biocthis/issues/64" class="external-link uri">https://github.com/lcolladotor/biocthis/issues/64</a> and <a href="https://github.com/lcolladotor/biocthis/pull/65" class="external-link uri">https://github.com/lcolladotor/biocthis/pull/65</a>.</li>
+</ul><p>BUG FIXES</p>
+<ul><li>
+<code><a href="../reference/bioc_style.html">bioc_style()</a></code> now has its own name and version in the <code>styler</code> cache. Before, <code>styler</code> treated it as <code><a href="https://styler.r-lib.org/reference/tidyverse_style.html" class="external-link">styler::tidyverse_style()</a></code>, so it could skip code that had already been styled with that function or with other <code><a href="../reference/bioc_style.html">bioc_style()</a></code> options, without applying the Bioconductor rules.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="page-header" data-toc-text="1.25.11" id="biocthis-12511">biocthis 1.25.11<a class="anchor" aria-label="anchor" href="#biocthis-12511"></a></h2>
 <p>NEW FEATURES</p>
