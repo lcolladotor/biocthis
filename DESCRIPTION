@@ -1,6 +1,6 @@
 Package: biocthis
 Title: Automate package and project setup for Bioconductor packages
-Version: 1.24.13
+Version: 1.24.14
 Date: 2026-12-11
 Authors@R: 
     c(
@@ -15,6 +15,7 @@ Description: This package expands the usethis package with the goal of
 License: Artistic-2.0
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.2
 URL: https://github.com/lcolladotor/biocthis
 BugReports: https://github.com/lcolladotor/biocthis/issues
 biocViews: Software, ReportWriting
@@ -41,4 +42,3 @@ Suggests:
     testthat,
     utils
 VignetteBuilder: knitr
-Config/roxygen2/version: 8.1.2

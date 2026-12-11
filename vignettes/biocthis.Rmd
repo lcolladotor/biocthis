@@ -159,7 +159,7 @@ If you run `use_bioc_pkg_templates()` inside RStudio Desktop, then all the scrip
   - Automatically styles the R code in your package using `r CRANpkg("styler")` `r Citep(bib[["styler"]])`
   - Update the documentation file using `r CRANpkg("devtools")` `r Citep(bib[["devtools"]])`
   
-Many of these steps are powered by `r CRANpkg("usethis")` `r Citep(bib[["usethis"]])` with some of them utilizing `r Biocpkg("biocthis")` `r Citep(bib[["biocthis"]])`. The [`Guide to the biocthis dev scripts` vignette](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html) explains each step of these scripts in detail, including caveats and things to be aware of. Each script links to its section of that guide.
+Many of these steps are powered by `r CRANpkg("usethis")` `r Citep(bib[["usethis"]])` with some of them utilizing `r Biocpkg("biocthis")` `r Citep(bib[["biocthis"]])`. The [`Guide to the biocthis dev scripts` vignette](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html) explains each step of these scripts in detail, including caveats and things to be aware of. Each script links to its section of that guide. If you want to teach R/Bioconductor package development with these scripts, the [`Workshop: R/Bioconductor package development with biocthis` vignette](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop.html) has a plan for a 2-day workshop.
 
 # `biocthis` functions overview
 

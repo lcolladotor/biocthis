@@ -1,3 +1,21 @@
+# biocthis 1.24.14
+
+NEW FEATURES
+
+* Added the "Workshop: R/Bioconductor package development with biocthis"
+vignette, a plan for teaching a 2-day workshop, with an optional third day,
+based on the `dev` scripts from `use_bioc_pkg_templates()`. It follows the
+Carpentries style, with learning objectives, live coding, exercises, and show
+of hands questions for checking how participants are doing. It also covers
+writing R functions with informative errors, warnings, and messages, and
+GitHub Actions. This addresses
+<https://github.com/lcolladotor/biocthis/issues/51>.
+
+BUG FIXES
+
+* Restored the `RoxygenNote` field of the `DESCRIPTION` file, which was
+replaced by mistake in version 1.24.13.
+
 # biocthis 1.24.13
 
 NEW FEATURES
