@@ -1,15 +1,25 @@
 #' Create a Bioconductor-styled code of conduct
 #'
-#' This function is very similar to `usethis::use_tidy_cov()` except
-#' that it uses a template from `biocthis`. This template links to the
-#' Bioconductor Code of Conduct available at
-#' <http://bioconductor.org/about/code-of-conduct/>. The function adds by
-#' default the file `.github/CODE_OF_CONDUCT.md` with a brief overview of
-#' the Bioconductor Code of Conduct and links to the latest version.
+#' This function is very similar to `usethis::use_tidy_coc()` and
+#' `usethis::use_code_of_conduct()` except that it uses a template from
+#' `biocthis`. This template links to the Bioconductor Code of Conduct
+#' available at <https://bioconductor.org/about/code-of-conduct/>. The
+#' function adds by default the file `.github/CODE_OF_CONDUCT.md` with a brief
+#' overview of the Bioconductor Code of Conduct and links to the latest
+#' version.
+#'
+#' A code of conduct describes how people are expected to behave when they
+#' interact with your project, such as in GitHub issues and pull requests.
+#' GitHub shows it to people who contribute to your repository when it is
+#' saved in the `.github` directory. The function also prints a short
+#' paragraph that you can add to your `README.Rmd` file. The `README.Rmd`
+#' template from [use_bioc_readme_rmd()] already includes it.
 #'
 #' @param path A `character(1)` specifying the location where the
 #' `CODE_OF_CONDUCT.md` will be saved at in relation to the root of your
-#' R package.
+#' R package. The default is `".github"`. The directory is added to your
+#' `.Rbuildignore` file, so the code of conduct is not part of your built
+#' package.
 #'
 #' @return This function adds and/or replaces the `.github/CODE_OF_CONDUCT.md`
 #' file in your R package.

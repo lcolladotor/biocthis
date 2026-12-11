@@ -29,3 +29,19 @@ get_github_spec <- function() {
     }
     invisible()
 }
+
+## Read a field from the DESCRIPTION file of the active project
+.proj_desc_field <- function(field, default = NA_character_) {
+    desc_file <- usethis::proj_path("DESCRIPTION")
+    if (!file.exists(desc_file)) {
+        return(default)
+    }
+    value <- read.dcf(desc_file, fields = field)[1, field]
+    if (is.na(value) || !nzchar(value)) default else unname(value)
+}
+
+## Escape backslashes and double quotes for use inside an R string in a
+## template, such as title = "{{{Title}}}"
+.escape_r_string <- function(x) {
+    gsub('(["\\])', "\\\\\\1", x)
+}

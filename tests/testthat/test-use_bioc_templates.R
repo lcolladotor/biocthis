@@ -10,6 +10,29 @@ test_that("use_bioc_citation() creates inst/CITATION", {
     expect_no_error(parse(file.path(pkg, "inst", "CITATION")))
 })
 
+test_that("the CITATION file from use_bioc_citation() works", {
+    pkg <- local_bioc_pkg("citepkg")
+    local_mocked_bindings(get_github_spec = function() "someone/citepkg")
+    ## Use a title with characters that need escaping
+    title <- "Analyze \"Spatial\" Data & More"
+    desc <- read.dcf(file.path(pkg, "DESCRIPTION"))
+    desc[1, "Title"] <- title
+    write.dcf(desc, file.path(pkg, "DESCRIPTION"))
+    suppressMessages(use_bioc_citation())
+
+    meta <- as.list(read.dcf(file.path(pkg, "DESCRIPTION"))[1, ])
+    cit <- expect_no_warning(
+        utils::readCitationFile(file.path(pkg, "inst", "CITATION"), meta)
+    )
+    expect_length(cit, 2)
+    expect_identical(cit[[1]]$title, title)
+    expect_identical(cit[[1]]$doi, "10.18129/B9.bioc.citepkg")
+    expect_match(
+        cit[[1]]$note,
+        "^https://github.com/someone/citepkg - R package version"
+    )
+})
+
 test_that("use_bioc_coc() creates the code of conduct", {
     pkg <- local_bioc_pkg()
     suppressMessages(use_bioc_coc())
@@ -45,6 +68,7 @@ test_that("use_bioc_pkgdown_css() creates pkgdown/extra.css", {
     pkg <- local_bioc_pkg()
     suppressMessages(use_bioc_pkgdown_css())
     expect_template_file(file.path(pkg, "pkgdown", "extra.css"))
+    expect_true("^pkgdown$" %in% readLines(file.path(pkg, ".Rbuildignore")))
 })
 
 test_that("use_bioc_support() creates .github/SUPPORT.md", {
@@ -175,6 +199,8 @@ test_that("use_tinytest() sets up tinytest", {
     suppressMessages(use_tinytest())
     expect_template_file(file.path(pkg, "tests", "tinytest.R"), "tinypkg")
     expect_true(dir.exists(file.path(pkg, "inst", "tinytest")))
+    ## R CMD check needs tinytest to be declared since tests/tinytest.R uses it
+    expect_match(desc_field(pkg, "Suggests"), "tinytest")
 })
 
 test_that("biocthis_example_pkg() creates and activates an example package", {

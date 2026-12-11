@@ -3,6 +3,16 @@
 #' This function is very similar to `usethis::use_tidy_issue_template()` except
 #' that it uses a template from `biocthis`.
 #'
+#' GitHub issue templates are shown to people when they open a new issue in
+#' your GitHub repository, and help them give you the information you need.
+#' This bug report template asks users for a minimal reproducible example
+#' (reprex), the behavior they expected, their R session information, and
+#' whether `BiocManager::valid()` is `TRUE`, which tells you if they have a
+#' valid Bioconductor installation. It also points them to the Bioconductor
+#' Support Site (<https://support.bioconductor.org/>) for questions about how
+#' to use your package. Use [use_bioc_feature_request_template()] for the
+#' feature request template.
+#'
 #' For more details on how this function came to be, check
 #' <https://github.com/r-lib/usethis/issues/1108>.
 #'

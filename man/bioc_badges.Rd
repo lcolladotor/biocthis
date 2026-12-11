@@ -48,6 +48,19 @@ released Bioconductor version (or if it is in devel only)
 \item \code{use_bioc_dependencies_badge()}: number of recursive dependencies needed to
 install the package
 }
+
+The badges are added between the \verb{<!-- badges: start -->} and
+\verb{<!-- badges: end -->} lines of your \code{README.Rmd} (or \code{README.md}) file,
+such as the one created by \code{\link[=use_bioc_readme_rmd]{use_bioc_readme_rmd()}}. If your file doesn't
+have these lines, \code{usethis} prints the badge code so you can add it
+yourself. Remember to update your \code{README.md} file with
+\code{devtools::build_readme()} afterwards.
+
+The badge images come from Bioconductor, so they only work once
+Bioconductor accepts your package. Before then, they appear as broken
+images. Also, their URLs are for \emph{software} packages: for annotation,
+experiment data, or workflow packages, edit them to match the badges shown
+on the Bioconductor landing page of your package.
 }
 \examples{
 \dontrun{

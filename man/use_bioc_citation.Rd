@@ -17,6 +17,28 @@ started with a citation file for your Bioconductor package. You can
 compare the template produced with the one from \code{usethis::use_citation()}
 to pick and choose the parts you like best from each.
 }
+\details{
+The \code{inst/CITATION} file controls what \code{citation("yourpackage")} shows,
+which is also displayed on the Bioconductor landing page of your package.
+See \url{https://contributions.bioconductor.org/citation.html} for the
+Bioconductor guidelines. The template has two entries:
+\itemize{
+\item A \code{manual} entry for the package itself, which uses the title from your
+\code{DESCRIPTION} file, the Bioconductor DOI of your package
+(\code{10.18129/B9.bioc.yourpackage}, which Bioconductor creates once your
+package is accepted), and a note with the GitHub URL and the version of
+your package.
+\item An \code{article} entry for a paper describing your package, such as a
+pre-print on bioRxiv. Its DOI and URL are placeholders (\code{TODO}) for you to
+update once you have a paper, or to remove until then.
+}
+
+Both entries use the owner of your GitHub repository as the author. Replace
+it with the actual authors using \code{person()}, for example
+\code{c(person("Jane", "Doe"), person("John", "Smith"))}. You can check the
+result with \code{citation("yourpackage")} after installing your package, or
+with \code{utils::readCitationFile("inst/CITATION")}.
+}
 \examples{
 \dontrun{
 ## Run this function in your package

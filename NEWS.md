@@ -1,3 +1,30 @@
+# biocthis 1.24.10
+
+SIGNIFICANT USER-VISIBLE CHANGES
+
+* Expanded the documentation of `use_bioc_badges()`, `use_bioc_citation()`,
+`use_bioc_coc()`, `use_bioc_feature_request_template()`,
+`use_bioc_issue_template()`, `use_bioc_news_md()`, `use_bioc_pkgdown_css()`,
+`use_bioc_readme_rmd()`, `use_bioc_support()`, `use_bioc_vignette()`, and
+`use_tinytest()`, as well as their sections in the main vignette, which now
+also covers `use_bioc_coc()` and `use_tinytest()`. The documentation now
+explains what each function creates, what is in each template, and what to do
+next, without requiring users to read the `usethis` documentation. This
+addresses <https://github.com/lcolladotor/biocthis/issues/46>.
+
+BUG FIXES
+
+* The `inst/CITATION` file created by `use_bioc_citation()` now includes the
+title of your package. Before, the title was empty, so `citation()` failed
+for your package. Its note also no longer repeats the package name at the end
+of the GitHub URL, which also affected the `biocthis` citation.
+* `use_tinytest()` now adds `tinytest` to the `Suggests` field of your
+`DESCRIPTION` file, which `R CMD check` requires since `tests/tinytest.R` uses
+it.
+* `use_bioc_pkgdown_css()` now adds the `pkgdown` directory to your
+`.Rbuildignore` file, which avoids a `R CMD check` NOTE about a non-standard
+top-level directory.
+
 # biocthis 1.24.9
 
 NEW FEATURES

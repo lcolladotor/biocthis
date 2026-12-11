@@ -9,10 +9,10 @@ use_bioc_vignette(name, title = name)
 \arguments{
 \item{name}{Just like in \code{usethis::use_vignette()}: base for file name to
 use for new vignette. Should consist only of numbers, letters, _ and -.
-Lower case is recommended.}
+Lower case is recommended. A common choice is the name of your package.}
 
 \item{title}{Just like in \code{usethis::use_vignette()}: the title of the
-vignette.}
+vignette, such as \code{"Introduction to yourpackage"}.}
 }
 \value{
 This function adds and/or replaces the
@@ -26,6 +26,28 @@ instructions for citing other packages using \code{RefManageR}, uses
 it includes GitHub installation information and other useful details. The
 template also includes a section on how to ask for help and required
 knowledge.
+}
+\details{
+Vignettes are long-form guides that show how to use your package with real
+code, and Bioconductor requires at least one. See
+\url{https://contributions.bioconductor.org/docs.html#vignettes} for the
+Bioconductor guidelines. The template uses \code{BiocStyle} to format the
+vignette like other Bioconductor vignettes, and has sections for:
+\itemize{
+\item installing your package from Bioconductor,
+\item the knowledge users need and where they can ask for help,
+\item citing your package,
+\item a quick start showing how to use your package, which is the part you
+will spend the most time on,
+\item reproducibility information, such as the session information, and
+\item the bibliography, using \code{RefManageR} to cite other packages.
+}
+
+Besides creating \verb{vignettes/<name>.Rmd}, this function adds the packages
+that the template uses (\code{BiocStyle}, \code{knitr}, \code{RefManageR}, \code{rmarkdown},
+\code{sessioninfo}, and \code{testthat}) to the \code{Suggests} field of your
+\code{DESCRIPTION} file, sets \code{VignetteBuilder: knitr}, and adds the files
+created when rendering the vignette to your \code{.gitignore} file.
 }
 \examples{
 \dontrun{

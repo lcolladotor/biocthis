@@ -3,6 +3,13 @@
 #' This function is very similar to `usethis::use_tidy_support()` except that it
 #' uses a template from `biocthis`.
 #'
+#' GitHub links to the `.github/SUPPORT.md` file when people open an issue in
+#' your GitHub repository. This template explains how to ask for help with
+#' your package: how to make a minimal reproducible example (reprex), to ask
+#' questions about how to use your package on the Bioconductor Support Site
+#' (<https://support.bioconductor.org/>) with the tag of your package so that
+#' you get notified, and to report bugs and request features on GitHub.
+#'
 #' For more details on how this function came to be, check
 #' <https://github.com/r-lib/usethis/issues/1108>.
 #'
