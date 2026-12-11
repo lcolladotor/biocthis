@@ -32,7 +32,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.20</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.21</span>
       </span>
     </div>
 
@@ -72,6 +72,17 @@
     </li>
     <li>
       <a href="../articles/biocthis_workshop_es.html">Taller: desarrollo de paquetes de R/Bioconductor con biocthis</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Français</li>
+    <li>
+      <a href="../articles/fr/biocthis_dev_scripts_fr.html">Guide des scripts dev de biocthis</a>
+    </li>
+    <li>
+      <a href="../articles/fr/biocthis_fr.html">Introduction à biocthis</a>
+    </li>
+    <li>
+      <a href="../articles/fr/biocthis_workshop_fr.html">Atelier : développement de packages R/Bioconductor avec biocthis</a>
     </li>
   </ul>
 </li>
@@ -137,7 +148,8 @@ University<br><a class="author_email" href="mailto:#"></a><a href="mailto:lcolla
     background-color: #f5f5f5;
 }
 </style>
-<p>This workshop plan is also available in: <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_workshop_es.html" class="external-link">Español</a>.</p>
+<p>This workshop plan is also available in: <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_workshop_es.html">Español</a>,
+<a href="https://lcolladotor.github.io/biocthis/articles/fr/biocthis_workshop_fr.html">Français</a>.</p>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
@@ -162,9 +174,9 @@ workflow that checks it automatically,</li>
 </ul>
 <p>The workshop uses the <code>dev</code> scripts from
 <code><a href="../reference/use_bioc_pkg_templates.html">biocthis::use_bioc_pkg_templates()</a></code>, which guide you step by
-step. The <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html" class="external-link">Guide
+step. The <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html">Guide
 to the biocthis dev scripts</a> explains each step of these scripts in
-detail, and the <a href="https://lcolladotor.github.io/biocthis/articles/biocthis.html" class="external-link">main
+detail, and the <a href="https://lcolladotor.github.io/biocthis/articles/biocthis.html">main
 biocthis vignette</a> explains each <em><a href="https://bioconductor.org/packages/3.24/biocthis" class="external-link">biocthis</a></em>
 function. This workshop doesn’t replace them: it orders the material
 into sessions, adds the basics of writing R functions, and adds
@@ -717,7 +729,7 @@ turn off.</p>
 </div>
 <p>Each participant creates their own package. The examples below use
 <code>gcDemo</code> as the package name: each participant should pick
-their own. Follow <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#create-pkg" class="external-link">the
+their own. Follow <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#create-pkg">the
 first <code>dev</code> script</a>, <code>01_create_pkg.R</code>, which
 you can get by running <code><a href="../reference/use_bioc_pkg_templates.html">biocthis::use_bioc_pkg_templates()</a></code>
 from any RStudio project. It shows how to:</p>
@@ -748,7 +760,7 @@ Bioconductor fields and declare the packages that
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/load_all.html" class="external-link">load_all</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu">gc_content</span><span class="op">(</span><span class="st">"ATGC"</span><span class="op">)</span></span></code></pre></div>
 <p>The <code><a href="../reference/use_bioc_description.html">biocthis::use_bioc_description()</a></code> step is from the
-third <code>dev</code> script, <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#core-files" class="external-link"><code>03_core_files.R</code></a>.
+third <code>dev</code> script, <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#core-files"><code>03_core_files.R</code></a>.
 We do it now so that your package is ready for the next episodes. Open
 the <code>DESCRIPTION</code> file and go over each field with the
 participants: the <a href="https://r-pkgs.org/description.html" class="external-link">DESCRIPTION chapter of R
@@ -995,7 +1007,7 @@ requests.</li>
 <em>push</em> your changes to the Bioconductor git server, and you can
 keep GitHub in sync with it.</li>
 </ul>
-<p>Follow <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#git-github-setup" class="external-link">the
+<p>Follow <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#git-github-setup">the
 second <code>dev</code> script</a>, <code>02_git_github_setup.R</code>.
 It ignores the <code>*.Rproj</code> files, which Bioconductor doesn’t
 allow, makes your first commit, renames your main <em>branch</em> to
@@ -1050,7 +1062,7 @@ citation, and information for contributors.</p>
 <p>🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Raise your hand if yes.</p>
 <p>🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cross your arms if not.</p>
 </div>
-<p>Follow <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#core-files" class="external-link">the
+<p>Follow <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#core-files">the
 third <code>dev</code> script</a>, <code>03_core_files.R</code>, up to
 the GitHub Actions step, which is the topic of a later episode. Spend
 most of the time on the vignette:</p>
@@ -1139,7 +1151,7 @@ and show how to fix the most common problems: a missing package in the
 <code>DESCRIPTION</code> file, an example that doesn’t run, and lines
 longer than 80 characters. For the code style, show
 <code>styler::style_pkg(transformers = biocthis::bioc_style())</code>
-from <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#update" class="external-link">the
+from <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#update">the
 fourth <code>dev</code> script</a>.</p>
 <div class="challenge">
 <p><strong>Exercise (25 minutes).</strong> Run
@@ -1201,7 +1213,7 @@ guidelines</a>. You can use both.</p>
 <span><span class="co">## The R-universe workflow</span></span>
 <span><span class="fu">biocthis</span><span class="fu">::</span><span class="fu"><a href="../reference/use_bioc_runiverse_action.html">use_bioc_runiverse_action</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>Open <code>check-bioc.yml</code> and explain the options at the top,
-such as <code>check_os</code>, which you can edit later. The <a href="https://lcolladotor.github.io/biocthis/articles/biocthis.html#use_bioc_github_action" class="external-link">GitHub
+such as <code>check_os</code>, which you can edit later. The <a href="https://lcolladotor.github.io/biocthis/articles/biocthis.html#use_bioc_github_action">GitHub
 Actions section of the main vignette</a> explains every feature of this
 workflow. Then follow the steps of the <code>dev</code> script: enable
 <em>Read and write permissions</em> in the <em>Actions</em> settings of
@@ -1238,7 +1250,7 @@ creates workflows that follow the Bioconductor setup.</p>
 learn the routine to follow before each commit.</p>
 <div class="poll">
 <p><strong>Have you visited the documentation website of an R package,
-such as <a href="https://lcolladotor.github.io/biocthis/" class="external-link uri">https://lcolladotor.github.io/biocthis/</a>?</strong></p>
+such as <a href="https://lcolladotor.github.io/biocthis/" class="uri">https://lcolladotor.github.io/biocthis/</a>?</strong></p>
 <p>🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Raise your hand if yes.</p>
 <p>🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cross your arms if not.</p>
 </div>
@@ -1253,7 +1265,7 @@ then on the GitHub Actions workflow updates it on every push to your
 <span><span class="co">## Install your package and deploy the website once. Commit your changes first!</span></span>
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/install.html" class="external-link">install</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu">pkgdown</span><span class="fu">::</span><span class="fu"><a href="https://pkgdown.r-lib.org/reference/deploy_to_branch.html" class="external-link">deploy_to_branch</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>Then show <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#update" class="external-link">the
+<p>Then show <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#update">the
 fourth <code>dev</code> script</a>, <code>04_update.R</code>, which
 participants will use many times: style your code, update your
 documentation, and check your package before you commit. The <a href="https://r-pkgs.org/website.html" class="external-link">website chapter of R Packages</a>
@@ -1366,9 +1378,9 @@ checklist</a>, and fix what’s missing.</li>
 <h2 id="resources">Resources<a class="anchor" aria-label="anchor" href="#resources"></a>
 </h2>
 <ul>
-<li><a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html" class="external-link">Guide
+<li><a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html">Guide
 to the biocthis dev scripts</a></li>
-<li><a href="https://lcolladotor.github.io/biocthis/articles/biocthis.html" class="external-link">Main
+<li><a href="https://lcolladotor.github.io/biocthis/articles/biocthis.html">Main
 biocthis vignette</a></li>
 <li><a href="https://contributions.bioconductor.org/develop-overview.html" class="external-link">Bioconductor
 package developer guidelines</a></li>
@@ -1386,7 +1398,7 @@ teach workshops like this one</li>
 <div class="section level2">
 <h2 id="reproducibility">Reproducibility<a class="anchor" aria-label="anchor" href="#reproducibility"></a>
 </h2>
-<p>This document was generated on 2026-12-11 21:37:14.187002 with the
+<p>This document was generated on 2026-12-11 22:34:44.865715 with the
 following R session.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">sessioninfo</span><span class="fu">::</span><span class="fu"><a href="https://sessioninfo.r-lib.org/reference/session_info.html" class="external-link">session_info</a></span><span class="op">(</span><span class="op">)</span></span>

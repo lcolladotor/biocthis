@@ -32,7 +32,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.20</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.21</span>
       </span>
     </div>
 
@@ -72,6 +72,17 @@
     </li>
     <li>
       <a href="../articles/biocthis_workshop_es.html">Taller: desarrollo de paquetes de R/Bioconductor con biocthis</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Français</li>
+    <li>
+      <a href="../articles/fr/biocthis_dev_scripts_fr.html">Guide des scripts dev de biocthis</a>
+    </li>
+    <li>
+      <a href="../articles/fr/biocthis_fr.html">Introduction à biocthis</a>
+    </li>
+    <li>
+      <a href="../articles/fr/biocthis_workshop_fr.html">Atelier : développement de packages R/Bioconductor avec biocthis</a>
     </li>
   </ul>
 </li>
@@ -137,7 +148,7 @@ University<br><a class="author_email" href="mailto:#"></a><a href="mailto:lcolla
     background-color: #f5f5f5;
 }
 </style>
-<p>Esta es la traducción al español del <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_workshop.html" class="external-link">plan
+<p>Esta es la traducción al español del <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_workshop.html">plan
 del taller en inglés</a>. Si encuentras algún error en la traducción,
 avísanos en un <a href="https://github.com/lcolladotor/biocthis/issues" class="external-link">issue de
 GitHub</a>.</p>
@@ -167,9 +178,9 @@ Actions compatible con Bioconductor que lo revisa automáticamente,</li>
 </ul>
 <p>El taller usa los scripts <code>dev</code> de
 <code><a href="../reference/use_bioc_pkg_templates.html">biocthis::use_bioc_pkg_templates()</a></code>, que te guían paso a
-paso. La <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html" class="external-link">Guía
+paso. La <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html">Guía
 de los scripts dev de biocthis</a> explica en detalle cada paso de estos
-scripts, y la <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_es.html" class="external-link">viñeta
+scripts, y la <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_es.html">viñeta
 principal de biocthis</a> explica cada función de <em><a href="https://bioconductor.org/packages/3.24/biocthis" class="external-link">biocthis</a></em>.
 Este taller no las reemplaza: organiza el material en sesiones, agrega
 las bases para escribir funciones de R y agrega ejercicios y preguntas.
@@ -731,7 +742,7 @@ la información que los usuarios pueden desactivar.</p>
 </div>
 <p>Cada participante crea su propio paquete. Los ejemplos de abajo usan
 <code>gcDemo</code> como nombre del paquete: cada participante debería
-elegir el suyo. Sigue <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html#create-pkg" class="external-link">el
+elegir el suyo. Sigue <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html#create-pkg">el
 primer script <code>dev</code></a>, <code>01_create_pkg.R</code>, que
 puedes obtener corriendo <code><a href="../reference/use_bioc_pkg_templates.html">biocthis::use_bioc_pkg_templates()</a></code>
 desde cualquier proyecto de RStudio. Muestra cómo:</p>
@@ -762,7 +773,7 @@ campos de Bioconductor y declara los paquetes que usa
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/load_all.html" class="external-link">load_all</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu">gc_content</span><span class="op">(</span><span class="st">"ATGC"</span><span class="op">)</span></span></code></pre></div>
 <p>El paso de <code><a href="../reference/use_bioc_description.html">biocthis::use_bioc_description()</a></code> es del
-tercer script <code>dev</code>, <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html#core-files" class="external-link"><code>03_core_files.R</code></a>.
+tercer script <code>dev</code>, <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html#core-files"><code>03_core_files.R</code></a>.
 Lo hacemos ahora para que tu paquete esté listo para los siguientes
 episodios. Abre el archivo <code>DESCRIPTION</code> y revisa cada campo
 con los participantes: el <a href="https://r-pkgs.org/description.html" class="external-link">capítulo de DESCRIPTION de R
@@ -1013,7 +1024,7 @@ por medio de issues y pull requests.</li>
 haces <em>push</em> de tus cambios al servidor de git de Bioconductor, y
 puedes mantener GitHub sincronizado con él.</li>
 </ul>
-<p>Sigue <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html#git-github-setup" class="external-link">el
+<p>Sigue <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html#git-github-setup">el
 segundo script <code>dev</code></a>, <code>02_git_github_setup.R</code>.
 Ignora los archivos <code>*.Rproj</code>, que Bioconductor no permite,
 hace tu primer commit, cambia el nombre de tu <em>branch</em> principal
@@ -1069,7 +1080,7 @@ viñeta, una cita e información para colaboradores.</p>
 <p>🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.</p>
 <p>🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no.</p>
 </div>
-<p>Sigue <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html#core-files" class="external-link">el
+<p>Sigue <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html#core-files">el
 tercer script <code>dev</code></a>, <code>03_core_files.R</code>, hasta
 el paso de GitHub Actions, que es el tema de un episodio posterior.
 Dedica la mayor parte del tiempo a la viñeta:</p>
@@ -1159,7 +1170,7 @@ y muestra cómo corregir los problemas más comunes: un paquete que falta
 en el archivo <code>DESCRIPTION</code>, un ejemplo que no corre y líneas
 de más de 80 caracteres. Para el estilo del código, muestra
 <code>styler::style_pkg(transformers = biocthis::bioc_style())</code>
-del <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html#update" class="external-link">cuarto
+del <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html#update">cuarto
 script <code>dev</code></a>.</p>
 <div class="challenge">
 <p><strong>Ejercicio (25 minutos).</strong> Corre
@@ -1223,7 +1234,7 @@ de Bioconductor</a>. Puedes usar ambos.</p>
 <span><span class="co">## El flujo de trabajo de R-universe</span></span>
 <span><span class="fu">biocthis</span><span class="fu">::</span><span class="fu"><a href="../reference/use_bioc_runiverse_action.html">use_bioc_runiverse_action</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>Abre <code>check-bioc.yml</code> y explica las opciones del
-principio, como <code>check_os</code>, que puedes editar después. La <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_es.html#use_bioc_github_action" class="external-link">sección
+principio, como <code>check_os</code>, que puedes editar después. La <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_es.html#use_bioc_github_action">sección
 de GitHub Actions de la viñeta principal</a> explica todas las funciones
 de este flujo de trabajo. Luego sigue los pasos del script
 <code>dev</code>: activa <em>Read and write permissions</em> en la
@@ -1262,7 +1273,7 @@ crea flujos de trabajo que siguen la configuración de Bioconductor.</p>
 aprender la rutina que hay que seguir antes de cada commit.</p>
 <div class="poll">
 <p><strong>¿Has visitado el sitio web de documentación de un paquete de
-R, como <a href="https://lcolladotor.github.io/biocthis/" class="external-link uri">https://lcolladotor.github.io/biocthis/</a>?</strong></p>
+R, como <a href="https://lcolladotor.github.io/biocthis/" class="uri">https://lcolladotor.github.io/biocthis/</a>?</strong></p>
 <p>🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Levanta la mano si es así.</p>
 <p>🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cruza los brazos si no.</p>
 </div>
@@ -1277,7 +1288,7 @@ actualiza en cada push a tu branch <code>devel</code>:</p>
 <span><span class="co">## Instala tu paquete y publica el sitio web una vez. ¡Primero haz commit de tus cambios!</span></span>
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/install.html" class="external-link">install</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu">pkgdown</span><span class="fu">::</span><span class="fu"><a href="https://pkgdown.r-lib.org/reference/deploy_to_branch.html" class="external-link">deploy_to_branch</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>Luego muestra <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html#update" class="external-link">el
+<p>Luego muestra <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html#update">el
 cuarto script <code>dev</code></a>, <code>04_update.R</code>, que los
 participantes van a usar muchas veces: dale estilo a tu código,
 actualiza tu documentación y revisa tu paquete antes de hacer commit. El
@@ -1394,9 +1405,9 @@ de requisitos para enviar un paquete</a> y corrigen lo que falte.</li>
 <h2 id="recursos">Recursos<a class="anchor" aria-label="anchor" href="#recursos"></a>
 </h2>
 <ul>
-<li><a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html" class="external-link">Guía
+<li><a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html">Guía
 de los scripts dev de biocthis</a></li>
-<li><a href="https://lcolladotor.github.io/biocthis/articles/biocthis_es.html" class="external-link">Viñeta
+<li><a href="https://lcolladotor.github.io/biocthis/articles/biocthis_es.html">Viñeta
 principal de biocthis</a></li>
 <li>
 <a href="https://contributions.bioconductor.org/develop-overview.html" class="external-link">Guías
@@ -1420,7 +1431,7 @@ cómo enseñar talleres como este</li>
 <div class="section level2">
 <h2 id="reproducibilidad">Reproducibilidad<a class="anchor" aria-label="anchor" href="#reproducibilidad"></a>
 </h2>
-<p>Este documento se generó el 2026-12-11 21:37:09.130931 con la
+<p>Este documento se generó el 2026-12-11 22:34:36.243814 con la
 siguiente sesión de R.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">sessioninfo</span><span class="fu">::</span><span class="fu"><a href="https://sessioninfo.r-lib.org/reference/session_info.html" class="external-link">session_info</a></span><span class="op">(</span><span class="op">)</span></span>

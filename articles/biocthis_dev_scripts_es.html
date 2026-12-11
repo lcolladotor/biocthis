@@ -32,7 +32,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.20</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.21</span>
       </span>
     </div>
 
@@ -72,6 +72,17 @@
     </li>
     <li>
       <a href="../articles/biocthis_workshop_es.html">Taller: desarrollo de paquetes de R/Bioconductor con biocthis</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Français</li>
+    <li>
+      <a href="../articles/fr/biocthis_dev_scripts_fr.html">Guide des scripts dev de biocthis</a>
+    </li>
+    <li>
+      <a href="../articles/fr/biocthis_fr.html">Introduction à biocthis</a>
+    </li>
+    <li>
+      <a href="../articles/fr/biocthis_workshop_fr.html">Atelier : développement de packages R/Bioconductor avec biocthis</a>
     </li>
   </ul>
 </li>
@@ -117,7 +128,7 @@ University<br><a class="author_email" href="mailto:#"></a><a href="mailto:lcolla
 
     
     
-<p>Esta es la traducción al español de la <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html" class="external-link">guía
+<p>Esta es la traducción al español de la <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html">guía
 en inglés</a>. Si encuentras algún error en la traducción, avísanos en
 un <a href="https://github.com/lcolladotor/biocthis/issues" class="external-link">issue de
 GitHub</a>.</p>
@@ -139,7 +150,7 @@ necesita un paquete de Bioconductor, ni al <a href="https://r-pkgs.org/" class="
 funcionan los paquetes de R. Más bien, explica las herramientas que usan
 los scripts <code>dev</code> y te dirige a esos recursos cuando
 necesites más detalles. Si quieres enseñar estos scripts en un curso,
-revisa el <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_workshop_es.html" class="external-link">plan
+revisa el <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_workshop_es.html">plan
 del taller</a>, que usa esta guía.</p>
 <p>Así es como creas los scripts <code>dev</code>. En esta guía, usamos
 un paquete de ejemplo en un directorio temporal. Para tu propio paquete,
@@ -536,7 +547,7 @@ GitHub, corre <code>R CMD check</code> y
 misma versión de Bioconductor que usan las compilaciones de
 Bioconductor. En tu branch <code>devel</code>, también puede calcular la
 cobertura de tus pruebas, generar tu sitio web de documentación y
-construir una imagen de Docker. La <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_es.html#use_bioc_github_action" class="external-link">sección
+construir una imagen de Docker. La <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_es.html#use_bioc_github_action">sección
 de <code>use_bioc_github_action()</code> de la viñeta principal</a>
 explica todas las funciones de este flujo de trabajo.</p>
 <p>El script llama a
@@ -580,7 +591,7 @@ y haz clic en <em>Save</em>. El script tiene el enlace directo a esta
 página para tu repositorio.</p>
 <p>Si prefieres usar siempre algunas de estas opciones, puedes
 definirlas en tu archivo <code>.Rprofile</code>, como se muestra en la
-<a href="https://lcolladotor.github.io/biocthis/articles/biocthis_es.html#configure-options" class="external-link">viñeta
+<a href="https://lcolladotor.github.io/biocthis/articles/biocthis_es.html#configure-options">viñeta
 principal</a>.</p>
 </div>
 <div class="section level3">
@@ -665,14 +676,14 @@ sobre todo antes de enviar tu paquete a Bioconductor.</p>
 <h3 id="después-de-una-nueva-versión-de-bioconductor">Después de una nueva versión de Bioconductor<a class="anchor" aria-label="anchor" href="#despu%C3%A9s-de-una-nueva-versi%C3%B3n-de-bioconductor"></a>
 </h3>
 <p>Bioconductor publica una nueva versión dos veces al año, normalmente
-en abril y en octubre. Por lo general no tienes que cambiar nada. La <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_es.html#after-a-new-bioconductor-release" class="external-link">viñeta
+en abril y en octubre. Por lo general no tienes que cambiar nada. La <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_es.html#after-a-new-bioconductor-release">viñeta
 principal</a> explica qué revisar.</p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="reproducibilidad">Reproducibilidad<a class="anchor" aria-label="anchor" href="#reproducibilidad"></a>
 </h2>
-<p>Esta guía se generó el 2026-12-11 21:36:57.595017 con la siguiente
+<p>Esta guía se generó el 2026-12-11 22:34:16.198362 con la siguiente
 sesión de R.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">sessioninfo</span><span class="fu">::</span><span class="fu"><a href="https://sessioninfo.r-lib.org/reference/session_info.html" class="external-link">session_info</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -695,7 +706,7 @@ sesión de R.</p>
 <span><span class="co">#&gt;  askpass       1.2.1   <span style="color: #555555;">2024-10-04</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  BiocManager   1.30.27 <span style="color: #555555;">2025-11-14</span> <span style="color: #555555;">[2]</span> <span style="color: #555555;">CRAN (R 4.6.2)</span></span></span>
 <span><span class="co">#&gt;  BiocStyle   * 2.42.0  <span style="color: #555555;">2026-11-23</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor 3.24 (R 4.6.2)</span></span></span>
-<span><span class="co">#&gt;  biocthis    * 1.25.20 <span style="color: #555555;">2026-12-11</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor</span></span></span>
+<span><span class="co">#&gt;  biocthis    * 1.25.21 <span style="color: #555555;">2026-12-11</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor</span></span></span>
 <span><span class="co">#&gt;  bookdown      0.48    <span style="color: #555555;">2026-08-28</span> <span style="color: #555555;">[1]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  bslib         0.12.0  <span style="color: #555555;">2026-08-04</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  cachem        1.1.0   <span style="color: #555555;">2024-05-16</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>

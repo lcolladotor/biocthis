@@ -32,7 +32,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.20</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.21</span>
       </span>
     </div>
 
@@ -72,6 +72,17 @@
     </li>
     <li>
       <a href="../articles/biocthis_workshop_es.html">Taller: desarrollo de paquetes de R/Bioconductor con biocthis</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Français</li>
+    <li>
+      <a href="../articles/fr/biocthis_dev_scripts_fr.html">Guide des scripts dev de biocthis</a>
+    </li>
+    <li>
+      <a href="../articles/fr/biocthis_fr.html">Introduction à biocthis</a>
+    </li>
+    <li>
+      <a href="../articles/fr/biocthis_workshop_fr.html">Atelier : développement de packages R/Bioconductor avec biocthis</a>
     </li>
   </ul>
 </li>
@@ -117,7 +128,7 @@ University<br><a class="author_email" href="mailto:#"></a><a href="mailto:lcolla
 
     
     
-<p>Esta es la traducción al español de la <a href="https://lcolladotor.github.io/biocthis/articles/biocthis.html" class="external-link">viñeta
+<p>Esta es la traducción al español de la <a href="https://lcolladotor.github.io/biocthis/articles/biocthis.html">viñeta
 en inglés</a>. Si encuentras algún error en la traducción, avísanos en
 un <a href="https://github.com/lcolladotor/biocthis/issues" class="external-link">issue de
 GitHub</a>.</p>
@@ -204,7 +215,7 @@ para citar el paquete y el enfoque general. ¡Gracias!</p>
 <span><span class="co">#&gt;   Collado-Torres L (2026). _Automate package and project setup for</span></span>
 <span><span class="co">#&gt;   Bioconductor packages_. doi:10.18129/B9.bioc.biocthis</span></span>
 <span><span class="co">#&gt;   &lt;https://doi.org/10.18129/B9.bioc.biocthis&gt;.</span></span>
-<span><span class="co">#&gt;   https://github.com/lcolladotor/biocthis - R package version 1.25.20,</span></span>
+<span><span class="co">#&gt;   https://github.com/lcolladotor/biocthis - R package version 1.25.21,</span></span>
 <span><span class="co">#&gt;   &lt;http://www.bioconductor.org/packages/biocthis&gt;.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Collado-Torres L (2026). "Automate package and project setup for</span></span>
@@ -255,8 +266,8 @@ práctica, estarías trabajando dentro de tu paquete de R y no correrías
 <code class="sourceCode R"><span><span class="co">## Crea un paquete de ejemplo para ilustrar cómo funciona.</span></span>
 <span><span class="co">## Nota: ¡no necesitas correr esto para tu propio paquete!</span></span>
 <span><span class="va">pkgdir</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/biocthis_example_pkg.html">biocthis_example_pkg</a></span><span class="op">(</span><span class="st">"biocthispkg"</span>, use_git <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">/tmp/Rtmpnv3xGc/biocthispkg/</span>.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmpnv3xGc/biocthispkg"</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">/tmp/RtmpafWhCj/biocthispkg/</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpafWhCj/biocthispkg"</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">R/</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">DESCRIPTION</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">Package</span>: biocthispkg</span></span>
@@ -272,8 +283,8 @@ práctica, estarías trabajando dentro de tu paquete de R y no correrías
 <span><span class="co">#&gt; <span style="color: #0000BB;">Roxygen</span>: list(markdown = TRUE)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">NAMESPACE</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"&lt;no active project&gt;"</span>.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmpnv3xGc/biocthispkg"</span>.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Initialising Git repo at <span style="color: #0000BB;">/tmp/Rtmpnv3xGc/biocthispkg</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpafWhCj/biocthispkg"</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Initialising Git repo at <span style="color: #0000BB;">/tmp/RtmpafWhCj/biocthispkg</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Adding <span style="color: #0000BB;">".Rproj.user"</span>, <span style="color: #0000BB;">".Rhistory"</span>, <span style="color: #0000BB;">".RData"</span>, <span style="color: #0000BB;">".httr-oauth"</span>, <span style="color: #0000BB;">".DS_Store"</span>, and</span></span>
 <span><span class="co">#&gt;   <span style="color: #0000BB;">".quarto"</span> to <span style="color: #0000BB;">.gitignore</span>.</span></span></code></pre></div>
 <p>Una vez que creaste un paquete, puedes usar
@@ -360,11 +371,11 @@ colores oficiales de Bioconductor</li>
 </ul>
 <p>Muchos de estos pasos usan <em><a href="https://CRAN.R-project.org/package=usethis" class="external-link">usethis</a></em>
 (Wickham, Bryan, Barrett et al., 2026), y algunos usan <em><a href="https://bioconductor.org/packages/3.24/biocthis" class="external-link">biocthis</a></em>
-(Collado-Torres, 2026). La viñeta <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html" class="external-link"><code>Guía de los scripts dev de biocthis</code></a>
+(Collado-Torres, 2026). La viñeta <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html"><code>Guía de los scripts dev de biocthis</code></a>
 explica en detalle cada paso de estos scripts, incluyendo advertencias y
 cosas que hay que tomar en cuenta. Cada script tiene un enlace a su
 sección de esa guía. Si quieres enseñar a desarrollar paquetes de
-R/Bioconductor con estos scripts, la viñeta <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_workshop_es.html" class="external-link"><code>Taller: desarrollo de paquetes de R/Bioconductor con biocthis</code></a>
+R/Bioconductor con estos scripts, la viñeta <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_workshop_es.html"><code>Taller: desarrollo de paquetes de R/Bioconductor con biocthis</code></a>
 tiene un plan para un taller de 2 días.</p>
 </div>
 </div>
@@ -885,7 +896,7 @@ obtener mejoras, no por una nueva versión.</strong> El principio de tu
 archivo del flujo de trabajo dice qué versión de <em><a href="https://bioconductor.org/packages/3.24/biocthis" class="external-link">biocthis</a></em>
 lo creó. Los flujos de trabajo creados antes de la versión 1.17.4 (no
 tienen una línea <strong><code>bioc_version</code></strong>) sí tienen
-que volver a crearse una vez. Después de eso, revisa las <a href="https://lcolladotor.github.io/biocthis/news/index.html" class="external-link">noticias
+que volver a crearse una vez. Después de eso, revisa las <a href="https://lcolladotor.github.io/biocthis/news/index.html">noticias
 de
 <em>[biocthis](https://bioconductor.org/packages/3.24/biocthis)</em></a>
 para ver si hay cambios en el flujo de trabajo, como versiones más
@@ -950,7 +961,7 @@ atom</a> de los commits de su repositorio procesado con <a href="https://feeds.f
 FeedBurner</a>, al que te puedes <a href="https://feedburner.google.com/fb/a/mailverify?uri=RecentCommitsToActionsv2" class="external-link">suscribir
 por correo electrónico</a>.</p>
 <p>Si te interesa saber más detalles de cómo surgió este flujo de
-trabajo de GHA, revisa la viñeta <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_notes.html" class="external-link"><code>biocthis developer notes</code></a>
+trabajo de GHA, revisa la viñeta <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_notes.html"><code>biocthis developer notes</code></a>
 (en inglés).</p>
 </div>
 </div>
@@ -1005,7 +1016,7 @@ Bioconductor para el archivo <code>NEWS</code></a>.</p>
 <code>use_bioc_pkg_templates()</code><a class="anchor" aria-label="anchor" href="#use_bioc_pkg_templates"></a>
 </h3>
 <p>Esta función ya se describió en detalle en la sección principal
-anterior. Revisa la viñeta <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html" class="external-link"><code>Guía de los scripts dev de biocthis</code></a>
+anterior. Revisa la viñeta <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html"><code>Guía de los scripts dev de biocthis</code></a>
 para una explicación detallada de cada paso de los scripts que crea.</p>
 </div>
 <div class="section level3">
@@ -1223,7 +1234,7 @@ tienes abierto. Esta función fue una contribución de <a href="https://github.c
 </h2>
 <p><em><a href="https://bioconductor.org/packages/3.24/biocthis" class="external-link">biocthis</a></em>
 no habría sido posible sin la ayuda de muchos otros desarrolladores de
-paquetes de R. Lee la historia completa en la viñeta <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_notes.html" class="external-link"><code>biocthis developer notes</code></a>
+paquetes de R. Lee la historia completa en la viñeta <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_notes.html"><code>biocthis developer notes</code></a>
 (en inglés).</p>
 <p>¡Muchas gracias! 🙌🏽😊</p>
 </div>
@@ -1289,9 +1300,9 @@ Cheng, Chang, and Iannone, 2026)</li>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://yihui.org/knitr/" class="external-link">"knitr"</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/knit.html" class="external-link">knit</a></span><span class="op">(</span><span class="st">"biocthis.Rmd"</span>, tangle <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>Fecha en la que se generó la viñeta.</p>
-<pre><code><span><span class="co">#&gt; [1] "2026-12-11 21:37:05 UTC"</span></span></code></pre>
+<pre><code><span><span class="co">#&gt; [1] "2026-12-11 22:34:26 UTC"</span></span></code></pre>
 <p>Tiempo que tomó generar la viñeta.</p>
-<pre><code><span><span class="co">#&gt; Time difference of 3.541 secs</span></span></code></pre>
+<pre><code><span><span class="co">#&gt; Time difference of 3.57 secs</span></span></code></pre>
 <p>Información de la sesión de <code>R</code>.</p>
 <pre><code><span><span class="co">#&gt; <span style="color: #00BBBB; font-weight: bold;">─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt;  <span style="color: #555555; font-style: italic;">setting </span> <span style="color: #555555; font-style: italic;">value</span></span></span>
@@ -1313,7 +1324,7 @@ Cheng, Chang, and Iannone, 2026)</li>
 <span><span class="co">#&gt;  bibtex        0.5.3   <span style="color: #555555;">2026-09-22</span> <span style="color: #555555;">[1]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  BiocManager   1.30.27 <span style="color: #555555;">2025-11-14</span> <span style="color: #555555;">[2]</span> <span style="color: #555555;">CRAN (R 4.6.2)</span></span></span>
 <span><span class="co">#&gt;  BiocStyle   * 2.42.0  <span style="color: #555555;">2026-11-23</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor 3.24 (R 4.6.2)</span></span></span>
-<span><span class="co">#&gt;  biocthis    * 1.25.20 <span style="color: #555555;">2026-12-11</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor</span></span></span>
+<span><span class="co">#&gt;  biocthis    * 1.25.21 <span style="color: #555555;">2026-12-11</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor</span></span></span>
 <span><span class="co">#&gt;  bookdown      0.48    <span style="color: #555555;">2026-08-28</span> <span style="color: #555555;">[1]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  brio          1.1.5   <span style="color: #555555;">2024-04-24</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  bslib         0.12.0  <span style="color: #555555;">2026-08-04</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
@@ -1402,7 +1413,7 @@ for R</em>. R package version 2.32. 2026. URL:
 <a id="bib-colladotorres2026automate"></a><a href="#cite-colladotorres2026automate">[2]</a><cite>
 L. Collado-Torres. <em>Automate package and project setup for
 Bioconductor packages</em>. <a href="https://github.com/lcolladotor/biocthis" class="external-link uri">https://github.com/lcolladotor/biocthis</a> - R package
-version 1.25.20. 2026. DOI:
+version 1.25.21. 2026. DOI:
 <a href="https://doi.org/10.18129/B9.bioc.biocthis" class="external-link">10.18129/B9.bioc.biocthis</a>.
 URL:
 <a href="http://www.bioconductor.org/packages/biocthis" class="external-link">http://www.bioconductor.org/packages/biocthis</a>.</cite>
