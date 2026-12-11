@@ -28,6 +28,14 @@
 #' GitHub repository with the _Run workflow_ button, once the workflow file is
 #' in the default branch of your repository.
 #'
+#' To show the status of the latest run of this workflow in your `README`
+#' file, add its badge with
+#' `usethis::use_github_actions_badge("r-universe.yml")`, which this function
+#' reminds you about. The badge links to the results of this workflow on
+#' GitHub, which are for the latest version of your code, unlike the badge from
+#' [use_bioc_runiverse_badge()] that shows the results of R-universe for the
+#' version that Bioconductor has.
+#'
 #' This function was added after a contribution by
 #' [Francesc Català-Moll (`@xec-cm`)](https://github.com/xec-cm) at
 #' <https://github.com/lcolladotor/biocthis/pull/63>.
@@ -46,7 +54,7 @@
 #' @return This function adds and/or replaces the
 #' `.github/workflows/r-universe.yml` file in your R package.
 #' @export
-#' @seealso [use_bioc_github_action()]
+#' @seealso [use_bioc_github_action()], [use_bioc_runiverse_badge()]
 #'
 #' @examples
 #' \dontrun{
@@ -91,7 +99,7 @@ use_bioc_runiverse_action <- function(
 
     usethis:::use_dot_github(ignore = TRUE)
     usethis::use_directory(fs::path(".github", "workflows"))
-    usethis::use_template(
+    new <- usethis::use_template(
         "r-universe.yml",
         save_as = fs::path(".github", "workflows", "r-universe.yml"),
         data = list(
@@ -104,4 +112,11 @@ use_bioc_runiverse_action <- function(
         ),
         package = "biocthis"
     )
+
+    .ui_bullets(c(
+        "*" = "To show the status of this workflow in your README, add its
+        badge with:"
+    ))
+    .ui_code_block('usethis::use_github_actions_badge("r-universe.yml")')
+    invisible(new)
 }

@@ -5,7 +5,22 @@ test_that("use_bioc_runiverse_action() creates the R-universe workflow", {
     workflows <- file.path(pkg, ".github", "workflows")
     runiverse <- file.path(workflows, "r-universe.yml")
 
-    suppressMessages(use_bioc_runiverse_action())
+    ## It explains how to add a badge for the results of this workflow.
+    ## local_bioc_pkg() hides the usethis messages, so show them again.
+    rlang::local_options(usethis.quiet = FALSE)
+    messages <- character()
+    withCallingHandlers(
+        use_bioc_runiverse_action(),
+        message = function(m) {
+            messages <<- c(messages, conditionMessage(m))
+            invokeRestart("muffleMessage")
+        }
+    )
+    expect_true(any(grepl(
+        'usethis::use_github_actions_badge("r-universe.yml")',
+        messages,
+        fixed = TRUE
+    )))
     contents <- readLines(runiverse)
     expect_true(all(c(
         "  push:",
