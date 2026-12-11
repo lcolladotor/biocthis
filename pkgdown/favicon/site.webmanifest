@@ -1,0 +1,10 @@
+{
+  "name": "biocthis",
+  "icons": [
+    {
+      "src": "icon_192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
