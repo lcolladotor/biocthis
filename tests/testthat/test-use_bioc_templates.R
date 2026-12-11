@@ -287,3 +287,89 @@ test_that("the functions used in the dev scripts exist", {
         )
     )
 })
+
+test_that("the translated dev scripts have the same code as the English ones", {
+    ## Only the comments should differ between languages, so that the
+    ## translations don't fall behind when the English scripts change
+    code_tokens <- function(file) {
+        pd <- utils::getParseData(
+            parse(file, keep.source = TRUE, encoding = "UTF-8")
+        )
+        pd[pd$terminal & pd$token != "COMMENT", "text"]
+    }
+    templates <- system.file("templates", package = "biocthis")
+    scripts <- c(
+        "01_create_pkg.R", "02_git_github_setup.R", "03_core_files.R",
+        "04_update.R"
+    )
+    ## Every language has its own directory, and there are no extra ones
+    langs <- setdiff(names(.dev_langs), "en")
+    expect_setequal(
+        list.dirs(templates, full.names = FALSE, recursive = FALSE),
+        langs
+    )
+    for (lang in langs) {
+        for (script in scripts) {
+            expect_identical(
+                code_tokens(file.path(templates, lang, script)),
+                code_tokens(file.path(templates, script)),
+                info = paste(
+                    "inst/templates", lang, script,
+                    "has different code than the English version"
+                )
+            )
+        }
+    }
+})
+
+test_that("use_bioc_pkg_templates() creates the dev scripts in each language", {
+    guide <- paste0(
+        "https://lcolladotor.github.io/biocthis/articles/",
+        "biocthis_dev_scripts.html#create-pkg"
+    )
+    for (lang in names(.dev_langs)) {
+        ## Package names can't have underscores, as in "pt_BR"
+        pkg <- local_bioc_pkg(paste0("langpkg", gsub("_", "", lang)))
+        suppressMessages(use_bioc_pkg_templates(open = FALSE, lang = lang))
+        script <- readLines(
+            file.path(pkg, "dev", "01_create_pkg.R"),
+            encoding = "UTF-8"
+        )
+        expect_template_file(
+            file.path(pkg, "dev", "01_create_pkg.R"),
+            paste0("langpkg", gsub("_", "", lang))
+        )
+        expect_true(paste("##", guide) %in% script, info = lang)
+        ## 01_create_pkg.R re-creates the scripts in the same language
+        expected_call <- if (lang == "en") {
+            "biocthis::use_bioc_pkg_templates()"
+        } else {
+            paste0('biocthis::use_bioc_pkg_templates(lang = "', lang, '")')
+        }
+        expect_true(expected_call %in% script, info = lang)
+    }
+
+    ## The biocthis.lang option sets the default language
+    pkg <- local_bioc_pkg("langpkgopt")
+    rlang::local_options(biocthis.lang = "es")
+    suppressMessages(use_bioc_pkg_templates(open = FALSE))
+    expect_true(any(grepl(
+        "Crea el paquete de R",
+        readLines(file.path(pkg, "dev", "01_create_pkg.R"), encoding = "UTF-8"),
+        fixed = TRUE
+    )))
+
+    err <- tryCatch(
+        use_bioc_pkg_templates(open = FALSE, lang = "xx"),
+        error = function(e) e
+    )
+    expect_s3_class(err, "rlang_error")
+    expect_match(conditionMessage(err), "must be one of")
+    expect_identical(as.character(err$call[[1]]), "use_bioc_pkg_templates")
+
+    ## Language codes ignore case and accept "-" instead of "_"
+    expect_identical(.check_lang("ES"), "es")
+    expect_identical(.check_lang("pt-br"), "pt_BR")
+    expect_error(.check_lang(c("es", "fr")), class = "rlang_error")
+    expect_error(.check_lang(NA_character_), class = "rlang_error")
+})

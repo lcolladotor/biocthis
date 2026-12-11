@@ -39,7 +39,7 @@ devtools::build_readme()
 
 ## Edit accordingly. You might want to install your package also using
 ## devtools::build() or the RStudio keyboard shortcut:
-## macoS: command + shift + B
+## macOS: command + shift + B
 ## Windows: control + shift + B
 
 ## Click on the `knit` button on your README.Rmd file to create the README.md

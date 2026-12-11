@@ -135,7 +135,7 @@ Once you have created a package, you can use `use_bioc_pkg_templates()` to creat
 biocthis::use_bioc_pkg_templates()
 ```
 
-If you run `use_bioc_pkg_templates()` inside RStudio Desktop, then all the scripts will open on your RStudio window. Each script contains comments that will guide you on the steps you need to do to create your Bioconductor-friendly R package. These scripts are:
+If you run `use_bioc_pkg_templates()` inside RStudio Desktop, then all the scripts will open on your RStudio window. The comments in these scripts are also available in Brazilian Portuguese, Catalan, Danish, Dutch, Finnish, French, German, Italian, Japanese, Korean, Lithuanian, Norwegian Nynorsk, Persian, Polish, Russian, Simplified Chinese, Spanish, Traditional Chinese, and Turkish (see `?use_bioc_pkg_templates` for their codes): use for example `use_bioc_pkg_templates(lang = "es")`, or set `options(biocthis.lang = "es")` in your `.Rprofile` file. Each script contains comments that will guide you on the steps you need to do to create your Bioconductor-friendly R package. These scripts are:
 
 * `01_create_pkg.R`
   - Helps you install R packages needed for developing R packages with these template scripts.
