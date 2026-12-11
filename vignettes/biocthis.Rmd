@@ -194,6 +194,25 @@ styler::style_pkg(pkgdir, transformers = biocthis::bioc_style())
 biocthis::use_bioc_citation()
 ```
 
+## `use_bioc_data()`
+
+`use_bioc_data()` saves R objects in your package as `data/<object name>.rda` files, like `usethis::use_data()`, but following the [Bioconductor package data guidelines](https://contributions.bioconductor.org/data.html). Unlike `usethis::use_data()`, it does not set `LazyData: true` in your `DESCRIPTION` file, which Bioconductor discourages and `r Biocpkg("BiocCheck")` flags. It also uses `"xz"` compression by default, and prints a template for documenting each dataset at `R/data.R` that includes `@usage data("<object name>")`, since your users will need to load your data with `data()`.
+
+```{r 'bioc_data'}
+## Save an example dataset following the Bioconductor guidelines
+example_data <- data.frame(gene = c("A", "B", "C"), count = c(10L, 25L, 7L))
+biocthis::use_bioc_data(example_data)
+```
+
+## `use_bioc_data_raw()`
+
+`use_bioc_data_raw()` creates a template R script for documenting how you created the data in your package, like `usethis::use_data_raw()`. Bioconductor requires this information, and prefers this script to be at `inst/scripts/` instead of `data-raw/`, so that it is included in your package. The template also explains how to include any raw data files at `inst/extdata/` and ends by calling `use_bioc_data()`.
+
+```{r 'bioc_data_raw'}
+## Create a template script for preparing your data
+biocthis::use_bioc_data_raw("example_data")
+```
+
 ## `use_bioc_description()`
 
 `use_bioc_description()` creates an R package `DESCRIPTION` file that is pre-populated with information you might want to use for your (future) Bioconductor package such as links to the Bioconductor Support Website and `biocViews`. You will still need to manually edit the file. Alternatively, use `usethis::use_description()`.
