@@ -1,3 +1,5 @@
+url: https://lcolladotor.github.io/biocthis/
+
 ## The articles are grouped by language. The Spanish translations are package
 ## vignettes, at vignettes/<name>_es.Rmd. The translations into other languages
 ## are only on the documentation website, at
