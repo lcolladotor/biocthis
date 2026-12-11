@@ -73,6 +73,23 @@
     unique(unname(valid[key]))
 }
 
+## Validate the 'cancel_outdated' argument of use_bioc_github_action() and
+## use_bioc_runiverse_action(), and return the prefix for the 'concurrency'
+## lines of the GHA workflow: nothing to use them, or a comment to skip them
+.cancel_prefix <- function(cancel_outdated, call = rlang::caller_env()) {
+    if (!rlang::is_bool(cancel_outdated)) {
+        cli::cli_abort(
+            c(
+                "{.arg cancel_outdated} must be {.val {TRUE}} or
+                {.val {FALSE}}.",
+                "x" = "You supplied {.obj_type_friendly {cancel_outdated}}."
+            ),
+            call = call
+        )
+    }
+    if (cancel_outdated) "" else "# "
+}
+
 #' Create a biocthis-style GitHub Actions workflow
 #'
 #' This function is very similar to `usethis::use_github_action()` except
@@ -135,6 +152,12 @@
 #' Server to show the shiny app from your package on port 3838. By default,
 #' it assumes that your app is in the `inst/shiny` directory of your package:
 #' check the comments in the resulting `Dockerfile` if it is not.
+#' @param cancel_outdated A `logical(1)` specifying whether to cancel the runs
+#' of the workflow that are still in progress for the same branch or pull
+#' request when you push new commits, since their results would be outdated.
+#' This saves time and GitHub Actions minutes, which matters most when you push
+#' several commits in a row. If `FALSE`, the `concurrency` lines of the
+#' workflow that do this are commented out, so every run finishes.
 #'
 #' @return This function adds and/or replaces the
 #' `.github/workflows/check-bioc.yml` file in your R package.
@@ -162,6 +185,9 @@
 #' ## You can also control which operating systems to test on by default
 #' # options("biocthis.os" = c("linux", "macOS"))
 #'
+#' ## or keep the runs that become outdated when you push new commits
+#' # options("biocthis.cancel_outdated" = FALSE)
+#'
 #' ## To build a docker image that runs the shiny app from your package
 #' # biocthis::use_bioc_github_action(docker = TRUE, docker_shiny = TRUE)
 use_bioc_github_action <- function(
@@ -174,7 +200,8 @@ use_bioc_github_action <- function(
     pkgdown_covr_branch = getOption("biocthis.pkgdown_covr_branch", "devel"),
     docker = getOption("biocthis.docker", FALSE),
     os = getOption("biocthis.os", c("linux", "macOS", "windows")),
-    docker_shiny = getOption("biocthis.docker_shiny", FALSE)
+    docker_shiny = getOption("biocthis.docker_shiny", FALSE),
+    cancel_outdated = getOption("biocthis.cancel_outdated", TRUE)
 ) {
     if (!missing(biocdocker)) {
         if (!grepl("^devel$|^RELEASE_|^release$", biocdocker[[1]])) {
@@ -196,6 +223,7 @@ use_bioc_github_action <- function(
     }
 
     os <- .check_os(os)
+    cancel_prefix <- .cancel_prefix(cancel_outdated)
     if (!rlang::is_bool(docker_shiny)) {
         cli::cli_abort(c(
             "{.arg docker_shiny} must be {.val {TRUE}} or {.val {FALSE}}.",
@@ -248,6 +276,7 @@ use_bioc_github_action <- function(
         ),
         run_docker = ifelse(docker, "true", "false"),
         check_os = paste(os, collapse = ", "),
+        cancel_prefix = cancel_prefix,
         biocthis_version = as.character(utils::packageVersion("biocthis"))
     )
 
@@ -297,9 +326,10 @@ use_bioc_github_action <- function(
     )
     contents <- readLines(template)
 
-    ## The code below is similar in results to whisker::whisker.render()
-    idx <- grep("[^$]\\{\\{", contents)
-    parts <- grep("[^$]\\{\\{", contents, value = TRUE)
+    ## The code below is similar in results to whisker::whisker.render(). It
+    ## skips the GitHub Actions expressions such as ${{ github.ref }}.
+    idx <- grep("(^|[^$])\\{\\{", contents)
+    parts <- contents[idx]
     pco <- vector("character", length(parts))
     for (i in seq_along(parts)) {
         pco[[i]] <- mapply(

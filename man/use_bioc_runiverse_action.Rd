@@ -4,7 +4,28 @@
 \alias{use_bioc_runiverse_action}
 \title{Create a GitHub Actions workflow that runs the R-universe checks}
 \usage{
-use_bioc_runiverse_action()
+use_bioc_runiverse_action(
+  skip = getOption("biocthis.runiverse_skip", "wasm"),
+  cancel_outdated = getOption("biocthis.cancel_outdated", TRUE)
+)
+}
+\arguments{
+\item{skip}{A \code{character()} vector with the platforms that R-universe
+should not build and check your package on. Valid options are \code{"linux"},
+\code{"macos"}, \code{"windows"}, and \code{"wasm"} (case insensitive). \code{"wasm"} is the
+WebAssembly build for running R in a web browser, which Bioconductor does
+not build. Skipping \code{"macos"} or \code{"windows"} saves time and GitHub Actions
+minutes, for example if you already test on them with
+\code{\link[=use_bioc_github_action]{use_bioc_github_action()}}. Use \code{character(0)} to build and check on all
+of them. The \code{BiocCheck::BiocCheck()} checks always run. This sets the
+\code{skip} line of the workflow, which you can also edit directly later on.}
+
+\item{cancel_outdated}{A \code{logical(1)} specifying whether to cancel the runs
+of the workflow that are still in progress for the same branch or pull
+request when you push new commits, since their results would be outdated.
+This saves time and GitHub Actions minutes, which matters most when you push
+several commits in a row. If \code{FALSE}, the \code{concurrency} lines of the
+workflow that do this are commented out, so every run finishes.}
 }
 \value{
 This function adds and/or replaces the
@@ -34,6 +55,12 @@ your documentation website, and build a Docker image. Both workflows can be
 used in the same repository since they are saved in different files. Make
 sure that GitHub Actions are enabled in the settings of your repository.
 
+By default, the workflow skips the WebAssembly build that R-universe makes
+for running R in a web browser, since Bioconductor does not build for it.
+You can also run the workflow manually from the \emph{Actions} tab of your
+GitHub repository with the \emph{Run workflow} button, once the workflow file is
+in the default branch of your repository.
+
 This function was added after a contribution by
 \href{https://github.com/xec-cm}{Francesc Català-Moll (\verb{@xec-cm})} at
 \url{https://github.com/lcolladotor/biocthis/pull/63}.
@@ -50,6 +77,9 @@ pkgdir <- biocthis_example_pkg()
 
 ## Create a GitHub Actions workflow that runs the R-universe checks
 biocthis::use_bioc_runiverse_action()
+
+## Or only check on Linux and run the BiocCheck checks
+biocthis::use_bioc_runiverse_action(skip = c("macos", "windows", "wasm"))
 }
 \seealso{
 \code{\link[=use_bioc_github_action]{use_bioc_github_action()}}

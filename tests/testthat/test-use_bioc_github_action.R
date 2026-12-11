@@ -38,7 +38,7 @@ test_that("use_bioc_github_action() sets check_os from the 'os' argument", {
     contents <- readLines(gha)
     expect_true("  check_os: 'linux, macOS'" %in% contents)
     ## All template placeholders should be filled in
-    expect_false(any(grepl("[^$]\\{\\{", contents)))
+    expect_identical(unfilled_placeholders(gha), character(0))
 
     unlink(gha)
     expect_warning(
@@ -134,5 +134,34 @@ test_that("use_bioc_github_action(pkgdown = TRUE) explains the permissions", {
         use_bioc_github_action(pkgdown = TRUE),
         "https://github.com/someone/ghpkg/settings/actions",
         fixed = TRUE
+    )
+})
+
+test_that("use_bioc_github_action() can cancel outdated runs", {
+    pkg <- local_bioc_pkg()
+    gha <- file.path(pkg, ".github", "workflows", "check-bioc.yml")
+    concurrency <- c(
+        "concurrency:",
+        "  group: ${{ github.workflow }}-${{ github.ref }}",
+        "  cancel-in-progress: true"
+    )
+
+    suppressMessages(use_bioc_github_action())
+    contents <- readLines(gha)
+    expect_true(all(concurrency %in% contents))
+    expect_identical(unfilled_placeholders(gha), character(0))
+
+    ## With cancel_outdated = FALSE, the same lines are commented out
+    unlink(gha)
+    rlang::local_options(biocthis.cancel_outdated = FALSE)
+    suppressMessages(use_bioc_github_action())
+    contents <- readLines(gha)
+    expect_false(any(concurrency %in% contents))
+    expect_true(all(paste("#", concurrency) %in% contents))
+
+    expect_error(
+        use_bioc_github_action(cancel_outdated = NA),
+        "must be TRUE or FALSE",
+        class = "rlang_error"
     )
 })

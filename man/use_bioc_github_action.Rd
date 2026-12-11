@@ -14,7 +14,8 @@ use_bioc_github_action(
   pkgdown_covr_branch = getOption("biocthis.pkgdown_covr_branch", "devel"),
   docker = getOption("biocthis.docker", FALSE),
   os = getOption("biocthis.os", c("linux", "macOS", "windows")),
-  docker_shiny = getOption("biocthis.docker_shiny", FALSE)
+  docker_shiny = getOption("biocthis.docker_shiny", FALSE),
+  cancel_outdated = getOption("biocthis.cancel_outdated", TRUE)
 )
 }
 \arguments{
@@ -78,6 +79,13 @@ created with \code{docker = TRUE} should be for a shiny app. If \code{TRUE}, the
 Server to show the shiny app from your package on port 3838. By default,
 it assumes that your app is in the \code{inst/shiny} directory of your package:
 check the comments in the resulting \code{Dockerfile} if it is not.}
+
+\item{cancel_outdated}{A \code{logical(1)} specifying whether to cancel the runs
+of the workflow that are still in progress for the same branch or pull
+request when you push new commits, since their results would be outdated.
+This saves time and GitHub Actions minutes, which matters most when you push
+several commits in a row. If \code{FALSE}, the \code{concurrency} lines of the
+workflow that do this are commented out, so every run finishes.}
 }
 \value{
 This function adds and/or replaces the
@@ -109,6 +117,9 @@ options("biocthis.testthat" = TRUE)
 
 ## You can also control which operating systems to test on by default
 # options("biocthis.os" = c("linux", "macOS"))
+
+## or keep the runs that become outdated when you push new commits
+# options("biocthis.cancel_outdated" = FALSE)
 
 ## To build a docker image that runs the shiny app from your package
 # biocthis::use_bioc_github_action(docker = TRUE, docker_shiny = TRUE)
