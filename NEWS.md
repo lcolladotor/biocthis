@@ -1,3 +1,20 @@
+# biocthis 1.25.5
+
+NEW FEATURES
+
+* Added `use_bioc_data_raw()` and `use_bioc_data()`, which are similar to
+`usethis::use_data_raw()` and `usethis::use_data()` but follow the Bioconductor
+package data guidelines at <https://contributions.bioconductor.org/data.html>.
+`use_bioc_data_raw()` creates the script that documents how you created your
+data at `inst/scripts/` instead of `data-raw/`, so that it is included in your
+package, and explains how to include raw data files at `inst/extdata/`.
+`use_bioc_data()` does not set `LazyData: true` in your `DESCRIPTION` file
+(it sets it to `false` if it is missing), compresses the data with `"xz"` by
+default, and prints a template for documenting your data at `R/data.R` that
+includes `@usage data("<object name>")`. This addresses
+<https://github.com/lcolladotor/biocthis/issues/55>.
+* `biocthis` itself no longer sets `LazyData: true` in its `DESCRIPTION` file.
+
 # biocthis 1.25.4
 
 DOCUMENTATION

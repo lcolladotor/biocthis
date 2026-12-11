@@ -74,6 +74,12 @@ devtools::build_readme()
 pkg <- basename(usethis::proj_get())
 biocthis::use_bioc_vignette(pkg, paste("Introduction to", pkg))
 
+## If your package will include data, first check the Bioconductor guidelines
+## at https://contributions.bioconductor.org/data.html. Then create a script
+## at inst/scripts/ to document how you created your data, which ends by saving
+## it at data/ without setting LazyData: true in your DESCRIPTION file:
+# biocthis::use_bioc_data_raw("my_data")
+
 ## Add a Bioconductor-friendly GitHub actions workflow to check your package
 biocthis::use_bioc_github_action()
 ## You will need to go to https://github.com/{{github_spec_lowercase}}/settings/actions
