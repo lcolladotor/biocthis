@@ -26,7 +26,7 @@ https://contributions.bioconductor.org/general.html?q=unnec#undesirable-files.">
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.10</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.11</span>
       </span>
     </div>
 
@@ -87,7 +87,10 @@ recommendations from
     </div>
 
     <div id="ref-usage">
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">use_bioc_pkg_templates</span><span class="op">(</span>open <span class="op">=</span> <span class="fu">rlang</span><span class="fu">::</span><span class="fu"><a href="https://rlang.r-lib.org/reference/is_interactive.html" class="external-link">is_interactive</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">use_bioc_pkg_templates</span><span class="op">(</span></span>
+<span>  open <span class="op">=</span> <span class="fu">rlang</span><span class="fu">::</span><span class="fu"><a href="https://rlang.r-lib.org/reference/is_interactive.html" class="external-link">is_interactive</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  lang <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"biocthis.lang"</span>, <span class="st">"en"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div id="arguments">
@@ -98,6 +101,22 @@ recommendations from
 <dd><p>Open the newly created file for editing? Happens in RStudio,
 if applicable, or via <code><a href="https://rdrr.io/r/utils/file.edit.html" class="external-link">utils::file.edit()</a></code> otherwise. This argument has the
 same behavior as the <code>open</code> argument used in <code>usethis</code> functions.</p></dd>
+
+
+<dt id="arg-lang">lang<a class="anchor" aria-label="anchor" href="#arg-lang"></a></dt>
+<dd><p>A <code>character(1)</code> with the language for the comments in the
+scripts: <code>"en"</code> (English, the default), <code>"ca"</code> (Catalan), <code>"da"</code> (Danish),
+<code>"de"</code> (German), <code>"es"</code> (Spanish), <code>"fa"</code> (Persian), <code>"fi"</code> (Finnish),
+<code>"fr"</code> (French), <code>"it"</code> (Italian), <code>"ja"</code> (Japanese), <code>"ko"</code> (Korean),
+<code>"lt"</code> (Lithuanian), <code>"nl"</code> (Dutch), <code>"nn"</code> (Norwegian Nynorsk), <code>"pl"</code>
+(Polish), <code>"pt_BR"</code> (Brazilian Portuguese), <code>"ru"</code> (Russian), <code>"tr"</code>
+(Turkish), <code>"zh_CN"</code> (Simplified Chinese), or <code>"zh_TW"</code> (Traditional
+Chinese). These are the codes R uses for its own translations. The case
+doesn't matter, and <code>"pt-BR"</code> works too. Git terms such as
+commit, branch, push, and pull request are kept in English in every
+language, as they appear in RStudio and on GitHub. You can set the default
+with <code>options(biocthis.lang = "es")</code> in your <code>.Rprofile</code> file, which you
+can open with <code><a href="https://usethis.r-lib.org/reference/edit.html" class="external-link">usethis::edit_r_profile()</a></code>.</p></dd>
 
 </dl></div>
     <div id="value">
@@ -122,6 +141,13 @@ script links to its section of the guide at
 <a href="https://github.com/r-lib/usethis/issues/1108" class="external-link">https://github.com/r-lib/usethis/issues/1108</a>
 as well as the "biocthis developer notes" vignette
 <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_notes.html" class="external-link">https://lcolladotor.github.io/biocthis/articles/biocthis_dev_notes.html</a>.</p>
+<p>The comments in the scripts are available in several languages, which you
+can choose with the <code>lang</code> argument. The R code is the same in every
+language, and the links point to the guide vignette, which is in English.
+These languages include those of the translations of the Bioconductor
+Code of Conduct at <a href="https://www.bioconductor.org/about/code-of-conduct/" class="external-link">https://www.bioconductor.org/about/code-of-conduct/</a>
+and those of the R translation teams at
+<a href="https://developer.r-project.org/TranslationTeams.html" class="external-link">https://developer.r-project.org/TranslationTeams.html</a>.</p>
     </div>
 
     <div id="ref-examples">
@@ -134,7 +160,7 @@ as well as the "biocthis developer notes" vignette
 <span class="r-in"><span><span class="co">## Create an example package for illustrative purposes.</span></span></span>
 <span class="r-in"><span><span class="co">## Note: you do not need to run this for your own package!</span></span></span>
 <span class="r-in"><span><span class="va">pkgdir</span> <span class="op">&lt;-</span> <span class="fu"><a href="biocthis_example_pkg.html">biocthis_example_pkg</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmplbherM/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpjBk7j5/biocthisexample"</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">ℹ</span> Leaving <span style="color: #0000BB;">DESCRIPTION</span> unchanged.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Package</span>: biocthisexample</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Title</span>: What the Package Does (One Line, Title Case)</span>
@@ -147,10 +173,39 @@ as well as the "biocthis developer notes" vignette
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Config/roxygen2/version</span>: 8.1.2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Encoding</span>: UTF-8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Roxygen</span>: list(markdown = TRUE)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmplbherM/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpjBk7j5/biocthisexample"</span>.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Create the biocthis templates</span></span></span>
 <span class="r-in"><span><span class="fu">biocthis</span><span class="fu">::</span><span class="fu">use_bioc_pkg_templates</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">dev/</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Adding <span style="color: #0000BB;">"^dev$"</span> to <span style="color: #0000BB;">.Rbuildignore</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Adding <span style="color: #0000BB;">"dev"</span> to <span style="color: #0000BB;">.gitignore</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">dev/01_create_pkg.R</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">dev/02_git_github_setup.R</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">dev/03_core_files.R</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">dev/04_update.R</span>.</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">## Create them with comments in Spanish in another example package</span></span></span>
+<span class="r-in"><span><span class="va">pkgdir_es</span> <span class="op">&lt;-</span> <span class="fu"><a href="biocthis_example_pkg.html">biocthis_example_pkg</a></span><span class="op">(</span><span class="st">"biocthisexamplees"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">/tmp/RtmpjBk7j5/biocthisexamplees/</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpjBk7j5/biocthisexamplees"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">R/</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">DESCRIPTION</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Package</span>: biocthisexamplees</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Title</span>: What the Package Does (One Line, Title Case)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Version</span>: 0.0.0.9000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Authors@R</span> (parsed):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     * First Last &lt;first.last@example.com&gt; [aut, cre]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Description</span>: What the package does (one paragraph).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">License</span>: `use_mit_license()`, `use_gpl3_license()` or friends to</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     pick a license</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Config/roxygen2/version</span>: 8.1.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Encoding</span>: UTF-8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Roxygen</span>: list(markdown = TRUE)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">NAMESPACE</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpjBk7j5/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpjBk7j5/biocthisexamplees"</span>.</span>
+<span class="r-in"><span><span class="fu">biocthis</span><span class="fu">::</span><span class="fu">use_bioc_pkg_templates</span><span class="op">(</span>lang <span class="op">=</span> <span class="st">"es"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">dev/</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Adding <span style="color: #0000BB;">"^dev$"</span> to <span style="color: #0000BB;">.Rbuildignore</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Adding <span style="color: #0000BB;">"dev"</span> to <span style="color: #0000BB;">.gitignore</span>.</span>

@@ -32,7 +32,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.10</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.11</span>
       </span>
     </div>
 
@@ -136,6 +136,24 @@ package, as described in the <a href="#create-pkg">first script</a>.</p>
 <span><span class="co">#&gt; [4] "04_update.R"</span></span></code></pre></div>
 <p>A few things to know before you start:</p>
 <ul>
+<li>
+<strong>The scripts are available in several languages.</strong> Use
+for example <code>use_bioc_pkg_templates(lang = "es")</code> for
+comments in Spanish. The other languages are Brazilian Portuguese
+(<code>"pt_BR"</code>), Catalan (<code>"ca"</code>), Danish
+(<code>"da"</code>), Dutch (<code>"nl"</code>), Finnish
+(<code>"fi"</code>), French (<code>"fr"</code>), German
+(<code>"de"</code>), Italian (<code>"it"</code>), Japanese
+(<code>"ja"</code>), Korean (<code>"ko"</code>), Lithuanian
+(<code>"lt"</code>), Norwegian Nynorsk (<code>"nn"</code>), Persian
+(<code>"fa"</code>), Polish (<code>"pl"</code>), Russian
+(<code>"ru"</code>), Simplified Chinese (<code>"zh_CN"</code>),
+Traditional Chinese (<code>"zh_TW"</code>), and Turkish
+(<code>"tr"</code>). These are the same codes R uses for its own
+translations. The R code is the same in every language, and Git terms
+such as commit, branch, push, and pull request stay in English, as they
+appear in RStudio and on GitHub. This guide is only available in
+English.</li>
 <li>
 <strong>Run the scripts one line at a time</strong>, not with
 <code><a href="https://rdrr.io/r/base/source.html" class="external-link">source()</a></code>. Many steps open a browser, ask you a question, or
@@ -600,7 +618,7 @@ vignette</a> explains what to check.</p>
 <div class="section level2">
 <h2 id="reproducibility">Reproducibility<a class="anchor" aria-label="anchor" href="#reproducibility"></a>
 </h2>
-<p>This guide was generated on 2026-12-11 19:25:20.454049 with the
+<p>This guide was generated on 2026-12-11 19:47:43.727878 with the
 following R session.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">sessioninfo</span><span class="fu">::</span><span class="fu"><a href="https://sessioninfo.r-lib.org/reference/session_info.html" class="external-link">session_info</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -623,7 +641,7 @@ following R session.</p>
 <span><span class="co">#&gt;  askpass       1.2.1   <span style="color: #555555;">2024-10-04</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  BiocManager   1.30.27 <span style="color: #555555;">2025-11-14</span> <span style="color: #555555;">[2]</span> <span style="color: #555555;">CRAN (R 4.6.2)</span></span></span>
 <span><span class="co">#&gt;  BiocStyle   * 2.42.0  <span style="color: #555555;">2026-11-23</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor 3.24 (R 4.6.2)</span></span></span>
-<span><span class="co">#&gt;  biocthis    * 1.25.10 <span style="color: #555555;">2026-12-11</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor</span></span></span>
+<span><span class="co">#&gt;  biocthis    * 1.25.11 <span style="color: #555555;">2026-12-11</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor</span></span></span>
 <span><span class="co">#&gt;  bookdown      0.48    <span style="color: #555555;">2026-08-28</span> <span style="color: #555555;">[1]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  bslib         0.12.0  <span style="color: #555555;">2026-08-04</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  cachem        1.1.0   <span style="color: #555555;">2024-05-16</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
