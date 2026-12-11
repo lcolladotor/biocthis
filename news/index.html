@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.4</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.5</span>
       </span>
     </div>
 
@@ -60,6 +60,13 @@
       <small>Source: <a href="https://github.com/lcolladotor/biocthis/blob/devel/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="1.25.5" id="biocthis-1255">biocthis 1.25.5<a class="anchor" aria-label="anchor" href="#biocthis-1255"></a></h2>
+<p>NEW FEATURES</p>
+<ul><li>Added <code><a href="../reference/use_bioc_data_raw.html">use_bioc_data_raw()</a></code> and <code><a href="../reference/use_bioc_data.html">use_bioc_data()</a></code>, which are similar to <code><a href="https://usethis.r-lib.org/reference/use_data.html" class="external-link">usethis::use_data_raw()</a></code> and <code><a href="https://usethis.r-lib.org/reference/use_data.html" class="external-link">usethis::use_data()</a></code> but follow the Bioconductor package data guidelines at <a href="https://contributions.bioconductor.org/data.html" class="external-link uri">https://contributions.bioconductor.org/data.html</a>. <code><a href="../reference/use_bioc_data_raw.html">use_bioc_data_raw()</a></code> creates the script that documents how you created your data at <code>inst/scripts/</code> instead of <code>data-raw/</code>, so that it is included in your package, and explains how to include raw data files at <code>inst/extdata/</code>. <code><a href="../reference/use_bioc_data.html">use_bioc_data()</a></code> does not set <code>LazyData: true</code> in your <code>DESCRIPTION</code> file (it sets it to <code>false</code> if it is missing), compresses the data with <code>"xz"</code> by default, and prints a template for documenting your data at <code>R/data.R</code> that includes <code>@usage data("&lt;object name&gt;")</code>. This addresses <a href="https://github.com/lcolladotor/biocthis/issues/55" class="external-link uri">https://github.com/lcolladotor/biocthis/issues/55</a>.</li>
+<li>
+<code>biocthis</code> itself no longer sets <code>LazyData: true</code> in its <code>DESCRIPTION</code> file.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="page-header" data-toc-text="1.25.4" id="biocthis-1254">biocthis 1.25.4<a class="anchor" aria-label="anchor" href="#biocthis-1254"></a></h2>
 <p>DOCUMENTATION</p>
