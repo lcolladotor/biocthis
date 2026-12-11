@@ -4,12 +4,20 @@
 \alias{bioc_style}
 \title{Tidyverse style made Bioconductor-friendly}
 \usage{
-bioc_style(indent_by = 4, ...)
+bioc_style(indent_by = 4, spaces_around_eq = TRUE, ...)
 }
 \arguments{
 \item{indent_by}{How many spaces of indention should be inserted after
 operators such as \code{'('}. Unlike \code{styler::tidyverse_style()}, the default is
 4 to conform with the Bioconductor coding style.}
+
+\item{spaces_around_eq}{A \code{logical(1)}. If \code{TRUE} (the default), keep one
+space on each side of \code{=} in named arguments and function definitions, as
+in the Tidyverse style: \code{f(a = 1)} and \verb{function(x = 1)}. If \code{FALSE},
+remove those spaces as the Bioconductor coding style asks for at
+\url{https://contributions.bioconductor.org/r-code.html#use-of-space}:
+\code{f(a=1)} and \verb{function(x=1)}. Note that switching an existing package to
+\code{FALSE} changes every named argument the next time you style it.}
 
 \item{...}{Other arguments passed to \code{styler::tidyverse_style()}.}
 }
@@ -51,4 +59,10 @@ pkgdir <- biocthis_example_pkg()
 
 ## Automatically style the example package
 styler::style_pkg(pkgdir, transformers = biocthis::bioc_style())
+
+## Use no spaces around = in named arguments, as in f(a=1)
+styler::style_text(
+    "f(a = 1, b = 2)",
+    transformers = biocthis::bioc_style(spaces_around_eq = FALSE)
+)
 }

@@ -22,6 +22,13 @@
 #' @param indent_by How many spaces of indention should be inserted after
 #' operators such as `'('`. Unlike `styler::tidyverse_style()`, the default is
 #' 4 to conform with the Bioconductor coding style.
+#' @param spaces_around_eq A `logical(1)`. If `TRUE` (the default), keep one
+#' space on each side of `=` in named arguments and function definitions, as
+#' in the Tidyverse style: `f(a = 1)` and `function(x = 1)`. If `FALSE`,
+#' remove those spaces as the Bioconductor coding style asks for at
+#' <https://contributions.bioconductor.org/r-code.html#use-of-space>:
+#' `f(a=1)` and `function(x=1)`. Note that switching an existing package to
+#' `FALSE` changes every named argument the next time you style it.
 #' @param ... Other arguments passed to `styler::tidyverse_style()`.
 #'
 #' @return A `list()` object with the information required by functions in
@@ -43,7 +50,18 @@
 #'
 #' ## Automatically style the example package
 #' styler::style_pkg(pkgdir, transformers = biocthis::bioc_style())
-bioc_style <- function(indent_by = 4, ...) {
+#'
+#' ## Use no spaces around = in named arguments, as in f(a=1)
+#' styler::style_text(
+#'     "f(a = 1, b = 2)",
+#'     transformers = biocthis::bioc_style(spaces_around_eq = FALSE)
+#' )
+bioc_style <- function(indent_by = 4, spaces_around_eq = TRUE, ...) {
+    if (!rlang::is_bool(spaces_around_eq)) {
+        cli::cli_abort(
+            "{.arg spaces_around_eq} must be {.code TRUE} or {.code FALSE}."
+        )
+    }
     bioc_style <- styler::tidyverse_style(indent_by = indent_by, ...)
     ## Assigning to a rule name that styler no longer uses silently adds a new
     ## rule instead of replacing the existing one, which is what caused
@@ -84,10 +102,12 @@ bioc_style <- function(indent_by = 4, ...) {
             pd
         }
     ## Bioconductor uses no spaces around '=' in named arguments and in
-    ## function declarations: f(a=1) and function(x=1). Run after the tidyverse
-    ## rules, which add the spaces. There are no space rules at all when the
-    ## 'scope' argument excludes spaces.
-    if (length(bioc_style$space) > 0) {
+    ## function declarations: f(a=1) and function(x=1). This is optional, since
+    ## it changes every named argument of packages styled before
+    ## (https://github.com/lcolladotor/biocthis/pull/65). Run after the
+    ## tidyverse rules, which add the spaces. There are no space rules at all
+    ## when the 'scope' argument excludes spaces.
+    if (!spaces_around_eq && length(bioc_style$space) > 0) {
         bioc_style$space$remove_space_around_eq_sub <- function(pd) {
             idx <- which(pd$token %in% c("EQ_SUB", "EQ_FORMALS"))
             pd$spaces[idx - 1L] <- 0L
@@ -97,5 +117,15 @@ bioc_style <- function(indent_by = 4, ...) {
             pd
         }
     }
+    ## styler caches what it has already styled, keyed by the style guide's
+    ## name, version, and options. Give bioc_style() its own identity so that
+    ## code styled with styler::tidyverse_style(), or with other bioc_style()
+    ## options or versions, is styled again instead of being skipped
+    bioc_style$style_guide_name <-
+        "biocthis::bioc_style@https://github.com/lcolladotor/biocthis"
+    bioc_style$style_guide_version <- getNamespaceVersion("biocthis")[[1]]
+    bioc_style$more_specs_style_guide$spaces_around_eq <- spaces_around_eq
+    bioc_style$more_specs_style_guide$styler_version <-
+        getNamespaceVersion("styler")[[1]]
     return(bioc_style)
 }

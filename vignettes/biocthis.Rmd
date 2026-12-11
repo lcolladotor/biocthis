@@ -187,6 +187,8 @@ This function was contributed by [Milan Malfait (`@milanmlft`)](https://github.c
 styler::style_pkg(pkgdir, transformers = biocthis::bioc_style())
 ```
 
+By default, `bioc_style()` keeps the Tidyverse spaces around `=` in named arguments, as in `f(a = 1)`. The Bioconductor coding style asks for no spaces there, as in `f(a=1)`, which you can get with `biocthis::bioc_style(spaces_around_eq = FALSE)`. If you switch an existing package, every named argument will change the next time you style it.
+
 ## `use_bioc_citation()`
 
 `use_bioc_citation()` creates an R package `CITATION` file at `inst/CITATION` that is pre-populated with information you might want to use for your (future) Bioconductor package such as the Bioconductor DOIs and reference a journal article describing your package (that you might consider submitting to [bioRxiv](https://www.biorxiv.org/) as a pre-print first). Alternatively, use `usethis::use_citation()`.

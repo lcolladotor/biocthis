@@ -1,3 +1,23 @@
+# biocthis 1.24.12
+
+NEW FEATURES
+
+* `bioc_style()` has a new `spaces_around_eq` argument. Use
+`bioc_style(spaces_around_eq = FALSE)` to remove the spaces around `=` in named
+arguments and function definitions, as in `f(a=1)`, following the
+Bioconductor coding style. The default, `TRUE`, keeps the current Tidyverse
+spacing, `f(a = 1)`, so packages styled before don't change. Thanks to
+Adityarup Laha for reporting this and for the code at
+<https://github.com/lcolladotor/biocthis/issues/64> and
+<https://github.com/lcolladotor/biocthis/pull/65>.
+
+BUG FIXES
+
+* `bioc_style()` now has its own name and version in the `styler` cache.
+Before, `styler` treated it as `styler::tidyverse_style()`, so it could skip
+code that had already been styled with that function or with other
+`bioc_style()` options, without applying the Bioconductor rules.
+
 # biocthis 1.24.11
 
 NEW FEATURES
