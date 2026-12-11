@@ -262,6 +262,8 @@ This function was added after a related contribution by [Marcel Ramos (`@LiNk-NY
 biocthis::use_bioc_github_action()
 ```
 
+To also run the same checks that R-universe runs for Bioconductor packages, check `use_bioc_runiverse_action()`.
+
 ### Main GHA workflow features
 
 This [GitHub Actions](https://github.com/features/actions) (GHA) workflow is based on [r-lib/actions//examples/check-standard.yaml](https://github.com/r-lib/actions/blob/master/examples/check-standard.yaml) and others. The goal is to provide on demand `R CMD check`s on Linux, macOS and Windows using a similar setup to Bioconductor-devel and release branches. Some key features that make this GHA workflow Bioconductor-friendly are:
@@ -381,6 +383,17 @@ The `README.md` file is the first thing people see in your GitHub repository and
 ```{r 'bioc_readme_rmd'}
 ## Create a template README.Rmd file that is Bioconductor-friendly
 biocthis::use_bioc_readme_rmd()
+```
+
+## `use_bioc_runiverse_action()`
+
+`use_bioc_runiverse_action()` creates the `.github/workflows/r-universe.yml` GitHub Actions workflow. It runs on your GitHub repository the same build, `R CMD check`, and `r Biocpkg("BiocCheck")` process that [R-universe](https://bioc.r-universe.dev) runs for Bioconductor packages, without publishing your package to R-universe. The [Bioconductor contributions guide](https://contributions.bioconductor.org/build-check-bioccheck.html) suggests this workflow for checking your package in an environment that mimics the one used for reviewing new package submissions.
+
+This workflow runs every time you push to GitHub and on pull requests, using the Bioconductor devel dependencies. It's complementary to the one from `use_bioc_github_action()`, which you can configure in more ways, and both can be used in the same repository. Check the [R-universe documentation](https://docs.r-universe.dev/bioconductor/index.html#testing-the-build-in-your-own-ci) for more details. This function was added after a contribution by [Francesc Català-Moll](https://github.com/xec-cm).
+
+```{r 'bioc_runiverse_action'}
+## Create a GitHub Actions workflow that runs the R-universe checks
+biocthis::use_bioc_runiverse_action()
 ```
 
 ## `use_bioc_support()`

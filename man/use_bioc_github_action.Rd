@@ -113,3 +113,7 @@ options("biocthis.testthat" = TRUE)
 ## To build a docker image that runs the shiny app from your package
 # biocthis::use_bioc_github_action(docker = TRUE, docker_shiny = TRUE)
 }
+\seealso{
+\code{\link[=use_bioc_runiverse_action]{use_bioc_runiverse_action()}} for a workflow that runs the same
+checks as R-universe does for Bioconductor packages.
+}
