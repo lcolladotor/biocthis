@@ -32,7 +32,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.17</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.20</span>
       </span>
     </div>
 
@@ -204,7 +204,7 @@ para citar el paquete y el enfoque general. ¡Gracias!</p>
 <span><span class="co">#&gt;   Collado-Torres L (2026). _Automate package and project setup for</span></span>
 <span><span class="co">#&gt;   Bioconductor packages_. doi:10.18129/B9.bioc.biocthis</span></span>
 <span><span class="co">#&gt;   &lt;https://doi.org/10.18129/B9.bioc.biocthis&gt;.</span></span>
-<span><span class="co">#&gt;   https://github.com/lcolladotor/biocthis - R package version 1.25.17,</span></span>
+<span><span class="co">#&gt;   https://github.com/lcolladotor/biocthis - R package version 1.25.20,</span></span>
 <span><span class="co">#&gt;   &lt;http://www.bioconductor.org/packages/biocthis&gt;.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Collado-Torres L (2026). "Automate package and project setup for</span></span>
@@ -255,8 +255,8 @@ práctica, estarías trabajando dentro de tu paquete de R y no correrías
 <code class="sourceCode R"><span><span class="co">## Crea un paquete de ejemplo para ilustrar cómo funciona.</span></span>
 <span><span class="co">## Nota: ¡no necesitas correr esto para tu propio paquete!</span></span>
 <span><span class="va">pkgdir</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/biocthis_example_pkg.html">biocthis_example_pkg</a></span><span class="op">(</span><span class="st">"biocthispkg"</span>, use_git <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">/tmp/RtmpWVLvaD/biocthispkg/</span>.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpWVLvaD/biocthispkg"</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">/tmp/Rtmpnv3xGc/biocthispkg/</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmpnv3xGc/biocthispkg"</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">R/</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">DESCRIPTION</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">Package</span>: biocthispkg</span></span>
@@ -272,8 +272,8 @@ práctica, estarías trabajando dentro de tu paquete de R y no correrías
 <span><span class="co">#&gt; <span style="color: #0000BB;">Roxygen</span>: list(markdown = TRUE)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">NAMESPACE</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"&lt;no active project&gt;"</span>.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpWVLvaD/biocthispkg"</span>.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Initialising Git repo at <span style="color: #0000BB;">/tmp/RtmpWVLvaD/biocthispkg</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmpnv3xGc/biocthispkg"</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Initialising Git repo at <span style="color: #0000BB;">/tmp/Rtmpnv3xGc/biocthispkg</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Adding <span style="color: #0000BB;">".Rproj.user"</span>, <span style="color: #0000BB;">".Rhistory"</span>, <span style="color: #0000BB;">".RData"</span>, <span style="color: #0000BB;">".httr-oauth"</span>, <span style="color: #0000BB;">".DS_Store"</span>, and</span></span>
 <span><span class="co">#&gt;   <span style="color: #0000BB;">".quarto"</span> to <span style="color: #0000BB;">.gitignore</span>.</span></span></code></pre></div>
 <p>Una vez que creaste un paquete, puedes usar
@@ -386,17 +386,22 @@ en la página de cada paquete en Bioconductor: el estado de las
 compilaciones en las versiones release y devel de Bioconductor, el lugar
 en el ranking de descargas, la actividad en el sitio web de ayuda de
 Bioconductor, los años en Bioconductor, la fecha del último commit y el
-número de dependencias. También puedes agregarlos uno por uno con
-funciones como <code><a href="../reference/bioc_badges.html">use_bioc_build_badge()</a></code>, que están
-documentadas en <code><a href="../reference/bioc_badges.html">?bioc_badges</a></code>.</p>
+número de dependencias. También agrega el estado de las revisiones que
+corre el <a href="https://bioc.r-universe.dev" class="external-link">R-universe de
+Bioconductor</a> en Linux, macOS y Windows, que también puedes correr en
+GitHub con <code><a href="../reference/use_bioc_runiverse_action.html">use_bioc_runiverse_action()</a></code>. También puedes
+agregarlos uno por uno con funciones como
+<code><a href="../reference/bioc_badges.html">use_bioc_build_badge()</a></code> o
+<code><a href="../reference/bioc_badges.html">use_bioc_runiverse_badge()</a></code>, que están documentadas en
+<code><a href="../reference/bioc_badges.html">?bioc_badges</a></code>.</p>
 <p>Los badges se agregan entre las líneas
 <code>&lt;!-- badges: start --&gt;</code> y
 <code>&lt;!-- badges: end --&gt;</code> de tu archivo
 <code>README.Rmd</code>, como el que crea
 <code><a href="../reference/use_bioc_readme_rmd.html">use_bioc_readme_rmd()</a></code>, así que recuerda actualizar tu
 <code>README.md</code> con <code><a href="https://devtools.r-lib.org/reference/build_readme.html" class="external-link">devtools::build_readme()</a></code>. Como
-las imágenes de los badges vienen de Bioconductor, solo funcionan una
-vez que Bioconductor acepta tu paquete.</p>
+las imágenes de los badges vienen de Bioconductor y de su R-universe,
+solo funcionan una vez que Bioconductor acepta tu paquete.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">## Crea algunos badges de Bioconductor para paquetes de software en tus archivos README</span></span>
 <span><span class="fu">biocthis</span><span class="fu">::</span><span class="fu"><a href="../reference/bioc_badges.html">use_bioc_badges</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -415,6 +420,14 @@ vez que Bioconductor acepta tu paquete.</p>
 <span><span class="co">#&gt; <span style="color: #BB0000;">☐</span> Copy and paste the following lines into <span style="color: #0000BB;">README</span>:</span></span>
 <span><span class="co">#&gt;   &lt;!-- badges: start --&gt;</span></span>
 <span><span class="co">#&gt;   [![Bioc devel status](http://www.bioconductor.org/shields/build/devel/bioc/biocthispkg.svg)](https://bioconductor.org/checkResults/devel/bioc-LATEST/biocthispkg)</span></span>
+<span><span class="co">#&gt;   &lt;!-- badges: end --&gt;</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Can't find a README for the current project.</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">ℹ</span> See `usethis::use_readme_qmd()` or `usethis::use_readme_rmd()` for help</span></span>
+<span><span class="co">#&gt;   creating this file.</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">ℹ</span> Badge link will only be printed to screen.</span></span>
+<span><span class="co">#&gt; <span style="color: #BB0000;">☐</span> Copy and paste the following lines into <span style="color: #0000BB;">README</span>:</span></span>
+<span><span class="co">#&gt;   &lt;!-- badges: start --&gt;</span></span>
+<span><span class="co">#&gt;   [![R-universe checks](https://bioc.r-universe.dev/biocthispkg/badges/checks)](https://bioc.r-universe.dev/biocthispkg)</span></span>
 <span><span class="co">#&gt;   &lt;!-- badges: end --&gt;</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Can't find a README for the current project.</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">ℹ</span> See `usethis::use_readme_qmd()` or `usethis::use_readme_rmd()` for help</span></span>
@@ -1083,11 +1096,19 @@ argumento <code>skip</code> puedes elegir cuáles de
 <code>"wasm"</code> omitir, por ejemplo para ahorrar tiempo si ya
 pruebas en macOS y Windows con <code><a href="../reference/use_bioc_github_action.html">use_bioc_github_action()</a></code>.
 Las revisiones de <em><a href="https://bioconductor.org/packages/3.24/BiocCheck" class="external-link">BiocCheck</a></em>
-siempre corren.</p>
+siempre corren. Para mostrar el resultado de la última corrida de este
+flujo de trabajo en tu archivo <code>README</code>, agrega su badge con
+<code>usethis::use_github_actions_badge("r-universe.yml")</code>. Este
+badge es para la versión más reciente de tu código en GitHub, mientras
+que el de <code><a href="../reference/bioc_badges.html">use_bioc_runiverse_badge()</a></code> muestra los resultados
+del R-universe de Bioconductor para la versión que tiene
+Bioconductor.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">## Crea un flujo de trabajo de GitHub Actions que corre las revisiones de R-universe</span></span>
 <span><span class="fu">biocthis</span><span class="fu">::</span><span class="fu"><a href="../reference/use_bioc_runiverse_action.html">use_bioc_runiverse_action</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">.github/workflows/r-universe.yml</span>.</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">.github/workflows/r-universe.yml</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> To show the status of this workflow in your README, add its badge with:</span></span>
+<span><span class="co">#&gt; usethis::<span style="font-weight: bold;">use_github_actions_badge</span><span style="color: #D7AF00;">(</span><span style="color: #00AFAF;">"r-universe.yml"</span><span style="color: #D7AF00;">)</span></span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="use_bioc_support">
@@ -1268,9 +1289,9 @@ Cheng, Chang, and Iannone, 2026)</li>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://yihui.org/knitr/" class="external-link">"knitr"</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/knit.html" class="external-link">knit</a></span><span class="op">(</span><span class="st">"biocthis.Rmd"</span>, tangle <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>Fecha en la que se generó la viñeta.</p>
-<pre><code><span><span class="co">#&gt; [1] "2026-12-11 21:16:24 UTC"</span></span></code></pre>
+<pre><code><span><span class="co">#&gt; [1] "2026-12-11 21:37:05 UTC"</span></span></code></pre>
 <p>Tiempo que tomó generar la viñeta.</p>
-<pre><code><span><span class="co">#&gt; Time difference of 4.676 secs</span></span></code></pre>
+<pre><code><span><span class="co">#&gt; Time difference of 3.541 secs</span></span></code></pre>
 <p>Información de la sesión de <code>R</code>.</p>
 <pre><code><span><span class="co">#&gt; <span style="color: #00BBBB; font-weight: bold;">─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt;  <span style="color: #555555; font-style: italic;">setting </span> <span style="color: #555555; font-style: italic;">value</span></span></span>
@@ -1292,7 +1313,7 @@ Cheng, Chang, and Iannone, 2026)</li>
 <span><span class="co">#&gt;  bibtex        0.5.3   <span style="color: #555555;">2026-09-22</span> <span style="color: #555555;">[1]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  BiocManager   1.30.27 <span style="color: #555555;">2025-11-14</span> <span style="color: #555555;">[2]</span> <span style="color: #555555;">CRAN (R 4.6.2)</span></span></span>
 <span><span class="co">#&gt;  BiocStyle   * 2.42.0  <span style="color: #555555;">2026-11-23</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor 3.24 (R 4.6.2)</span></span></span>
-<span><span class="co">#&gt;  biocthis    * 1.25.17 <span style="color: #555555;">2026-12-11</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor</span></span></span>
+<span><span class="co">#&gt;  biocthis    * 1.25.20 <span style="color: #555555;">2026-12-11</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor</span></span></span>
 <span><span class="co">#&gt;  bookdown      0.48    <span style="color: #555555;">2026-08-28</span> <span style="color: #555555;">[1]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  brio          1.1.5   <span style="color: #555555;">2024-04-24</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  bslib         0.12.0  <span style="color: #555555;">2026-08-04</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
@@ -1381,7 +1402,7 @@ for R</em>. R package version 2.32. 2026. URL:
 <a id="bib-colladotorres2026automate"></a><a href="#cite-colladotorres2026automate">[2]</a><cite>
 L. Collado-Torres. <em>Automate package and project setup for
 Bioconductor packages</em>. <a href="https://github.com/lcolladotor/biocthis" class="external-link uri">https://github.com/lcolladotor/biocthis</a> - R package
-version 1.25.17. 2026. DOI:
+version 1.25.20. 2026. DOI:
 <a href="https://doi.org/10.18129/B9.bioc.biocthis" class="external-link">10.18129/B9.bioc.biocthis</a>.
 URL:
 <a href="http://www.bioconductor.org/packages/biocthis" class="external-link">http://www.bioconductor.org/packages/biocthis</a>.</cite>

@@ -32,7 +32,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.17</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.20</span>
       </span>
     </div>
 
@@ -446,13 +446,22 @@ file. <code>usethis::use_lifecycle_badge("Experimental")</code> shows
 the <a href="https://lifecycle.r-lib.org/articles/stages.html" class="external-link">life
 cycle stage</a> of your package.
 <code><a href="../reference/bioc_badges.html">biocthis::use_bioc_badges()</a></code> adds the Bioconductor badges
-for build status, downloads, support questions, years in Bioconductor,
-last commit, and dependencies. These Bioconductor badges only work after
-Bioconductor accepts your package, and they are made for
-<em>software</em> packages: for annotation, experiment, or workflow
-packages, edit their URLs.
+for build status, R-universe checks, downloads, support questions, years
+in Bioconductor, last commit, and dependencies. These Bioconductor
+badges only work after Bioconductor accepts your package, and they are
+made for <em>software</em> packages: for annotation, experiment, or
+workflow packages, edit their URLs.
 <code>usethis::use_github_actions_badge("check-bioc.yml")</code> shows
-whether the latest GitHub Actions checks passed.</p>
+whether the latest GitHub Actions checks passed.
+<code><a href="../reference/use_bioc_runiverse_action.html">biocthis::use_bioc_runiverse_action()</a></code> adds a GitHub Actions
+workflow that runs the same checks that R-universe runs for Bioconductor
+packages, and
+<code>usethis::use_github_actions_badge("r-universe.yml")</code> shows
+its latest result. Unlike the R-universe badge from
+<code><a href="../reference/bioc_badges.html">biocthis::use_bioc_badges()</a></code>, which shows the results of the
+Bioconductor R-universe for the version that Bioconductor has, this
+badge is for the latest version of your code on GitHub, so it works
+before Bioconductor accepts your package.</p>
 </div>
 <div class="section level3">
 <h3 id="unit-tests">Unit tests<a class="anchor" aria-label="anchor" href="#unit-tests"></a>
@@ -637,7 +646,7 @@ vignette</a> explains what to check.</p>
 <div class="section level2">
 <h2 id="reproducibility">Reproducibility<a class="anchor" aria-label="anchor" href="#reproducibility"></a>
 </h2>
-<p>This guide was generated on 2026-12-11 21:16:17.849316 with the
+<p>This guide was generated on 2026-12-11 21:37:00.345916 with the
 following R session.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">sessioninfo</span><span class="fu">::</span><span class="fu"><a href="https://sessioninfo.r-lib.org/reference/session_info.html" class="external-link">session_info</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -660,7 +669,7 @@ following R session.</p>
 <span><span class="co">#&gt;  askpass       1.2.1   <span style="color: #555555;">2024-10-04</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  BiocManager   1.30.27 <span style="color: #555555;">2025-11-14</span> <span style="color: #555555;">[2]</span> <span style="color: #555555;">CRAN (R 4.6.2)</span></span></span>
 <span><span class="co">#&gt;  BiocStyle   * 2.42.0  <span style="color: #555555;">2026-11-23</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor 3.24 (R 4.6.2)</span></span></span>
-<span><span class="co">#&gt;  biocthis    * 1.25.17 <span style="color: #555555;">2026-12-11</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor</span></span></span>
+<span><span class="co">#&gt;  biocthis    * 1.25.20 <span style="color: #555555;">2026-12-11</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor</span></span></span>
 <span><span class="co">#&gt;  bookdown      0.48    <span style="color: #555555;">2026-08-28</span> <span style="color: #555555;">[1]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  bslib         0.12.0  <span style="color: #555555;">2026-08-04</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  cachem        1.1.0   <span style="color: #555555;">2024-05-16</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>

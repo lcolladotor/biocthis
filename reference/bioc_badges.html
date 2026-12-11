@@ -18,7 +18,7 @@ individual badges from the Bioconductor landing page."><!-- mathjax --><script s
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.17</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.20</span>
       </span>
     </div>
 
@@ -91,6 +91,8 @@ individual badges from the Bioconductor landing page.</p>
 <span></span>
 <span><span class="fu">use_bioc_build_badge</span><span class="op">(</span>which <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"release"</span>, <span class="st">"devel"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
+<span><span class="fu">use_bioc_runiverse_badge</span><span class="op">(</span>which <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"checks"</span>, <span class="st">"version"</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
 <span><span class="fu">use_bioc_support_badge</span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">use_bioc_rank_badge</span><span class="op">(</span><span class="op">)</span></span>
@@ -107,17 +109,28 @@ individual badges from the Bioconductor landing page.</p>
 
 
 <dl><dt id="arg-which">which<a class="anchor" aria-label="anchor" href="#arg-which"></a></dt>
-<dd><p>Which branch to report the build status for. Possible values:
-<code>"release"</code> (default) or <code>"devel"</code>.</p></dd>
+<dd><p>For <code>use_bioc_build_badge()</code>, which branch to report the build
+status for. Possible values: <code>"release"</code> (default) or <code>"devel"</code>. For
+<code>use_bioc_runiverse_badge()</code>, which R-universe badge to use. Possible
+values: <code>"checks"</code> (default) or <code>"version"</code>.</p></dd>
 
 </dl></div>
     <div id="details">
     <h2>Details</h2>
 
 <ul><li><p><code>use_bioc_badges()</code>: adds all badges listed below, mimicking the
-<a href="https://bioconductor.org/packages/release/bioc/html/biocthis.html" class="external-link">Bioconductor landing page</a></p></li>
+<a href="https://bioconductor.org/packages/release/bioc/html/biocthis.html" class="external-link">Bioconductor landing page</a>,
+plus the R-universe check status badge</p></li>
 <li><p><code>use_bioc_build_badge()</code>: badge indicating <a href="https://bioconductor.org/developers/" class="external-link">Bioconductor build status</a> for either the <code>devel</code> or
 <code>release</code> branch</p></li>
+<li><p><code>use_bioc_runiverse_badge()</code>: badge from the <a href="https://bioc.r-universe.dev" class="external-link">Bioconductor R-universe</a> with either the status of the
+latest checks (<code>"checks"</code>) or the version it built (<code>"version"</code>). These
+checks run on Linux, macOS, and Windows with R release and devel, using the
+Bioconductor devel dependencies, and the badge shows the worst result, such
+as <code>"WARNING"</code> if one of them has a warning. You can run the same checks on
+GitHub with <code><a href="use_bioc_runiverse_action.html">use_bioc_runiverse_action()</a></code>. Note that
+<code><a href="https://usethis.r-lib.org/reference/badges.html" class="external-link">usethis::use_r_universe_badge()</a></code> uses the R-universe of the GitHub owner
+of your package, not the Bioconductor one</p></li>
 <li><p><code>use_bioc_support_badge()</code>: Bioc support site activity in the last 6 months
 (answered posts / total posts)</p></li>
 <li><p><code>use_bioc_rank_badge()</code>: ranking by number of downloads</p></li>
@@ -132,9 +145,9 @@ such as the one created by <code><a href="use_bioc_readme_rmd.html">use_bioc_rea
 have these lines, <code>usethis</code> prints the badge code so you can add it
 yourself. Remember to update your <code>README.md</code> file with
 <code><a href="https://devtools.r-lib.org/reference/build_readme.html" class="external-link">devtools::build_readme()</a></code> afterwards.</p>
-<p>The badge images come from Bioconductor, so they only work once
-Bioconductor accepts your package. Before then, they appear as broken
-images. Also, their URLs are for <em>software</em> packages: for annotation,
+<p>The badge images come from Bioconductor and its R-universe, so they only
+work once Bioconductor accepts your package. Before then, they appear as
+broken images. Also, their URLs are for <em>software</em> packages: for annotation,
 experiment data, or workflow packages, edit them to match the badges shown
 on the Bioconductor landing page of your package.</p>
     </div>
@@ -151,6 +164,9 @@ on the Bioconductor landing page of your package.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Add just the Bioc build status badge for devel</span></span></span>
 <span class="r-in"><span><span class="fu">use_bioc_build_badge</span><span class="op">(</span><span class="st">"devel"</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">## Add the version that the Bioconductor R-universe built</span></span></span>
+<span class="r-in"><span><span class="fu">use_bioc_runiverse_badge</span><span class="op">(</span><span class="st">"version"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

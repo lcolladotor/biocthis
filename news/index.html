@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.17</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.20</span>
       </span>
     </div>
 
@@ -79,6 +79,22 @@
       <small>Source: <a href="https://github.com/lcolladotor/biocthis/blob/devel/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="1.25.20" id="biocthis-12520">biocthis 1.25.20<a class="anchor" aria-label="anchor" href="#biocthis-12520"></a></h2>
+<p>SIGNIFICANT USER-VISIBLE CHANGES</p>
+<ul><li>The <code>dev/03_core_files.R</code> template script from <code><a href="../reference/use_bioc_pkg_templates.html">use_bioc_pkg_templates()</a></code> now also runs <code><a href="../reference/use_bioc_runiverse_action.html">use_bioc_runiverse_action()</a></code> and adds its badge with <code>usethis::use_github_actions_badge("r-universe.yml")</code>, for all languages. The dev scripts vignettes (English and Spanish) explain how this badge differs from the R-universe badge from <code><a href="../reference/bioc_badges.html">use_bioc_badges()</a></code>.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="1.25.19" id="biocthis-12519">biocthis 1.25.19<a class="anchor" aria-label="anchor" href="#biocthis-12519"></a></h2>
+<p>SIGNIFICANT USER-VISIBLE CHANGES</p>
+<ul><li>
+<code><a href="../reference/use_bioc_runiverse_action.html">use_bioc_runiverse_action()</a></code> now reminds you that you can add a badge for the results of its workflow on GitHub with <code>usethis::use_github_actions_badge("r-universe.yml")</code>. Unlike the badge from <code><a href="../reference/bioc_badges.html">use_bioc_runiverse_badge()</a></code>, this one is for the latest version of your code on GitHub. The <code>README</code> of <code>biocthis</code> now has both badges.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="1.25.18" id="biocthis-12518">biocthis 1.25.18<a class="anchor" aria-label="anchor" href="#biocthis-12518"></a></h2>
+<p>NEW FEATURES</p>
+<ul><li>Added <code><a href="../reference/bioc_badges.html">use_bioc_runiverse_badge()</a></code> for the badges from the Bioconductor R-universe at <a href="https://bioc.r-universe.dev" class="external-link uri">https://bioc.r-universe.dev</a>: the status of its latest checks on Linux, macOS, and Windows (<code>"checks"</code>, the default) or the version it built (<code>"version"</code>). <code><a href="../reference/bioc_badges.html">use_bioc_badges()</a></code> now also adds the R-universe checks badge. Unlike <code><a href="https://usethis.r-lib.org/reference/badges.html" class="external-link">usethis::use_r_universe_badge()</a></code>, which uses the R-universe of the GitHub owner of your package, these badges use the Bioconductor one.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="page-header" data-toc-text="1.25.17" id="biocthis-12517">biocthis 1.25.17<a class="anchor" aria-label="anchor" href="#biocthis-12517"></a></h2>
 <p>NEW FEATURES</p>
