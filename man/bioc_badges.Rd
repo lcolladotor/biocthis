@@ -4,6 +4,7 @@
 \alias{bioc_badges}
 \alias{use_bioc_badges}
 \alias{use_bioc_build_badge}
+\alias{use_bioc_runiverse_badge}
 \alias{use_bioc_support_badge}
 \alias{use_bioc_rank_badge}
 \alias{use_bioc_history_badge}
@@ -14,6 +15,8 @@
 use_bioc_badges()
 
 use_bioc_build_badge(which = c("release", "devel"))
+
+use_bioc_runiverse_badge(which = c("checks", "version"))
 
 use_bioc_support_badge()
 
@@ -26,8 +29,10 @@ use_bioc_last_commit_badge()
 use_bioc_dependencies_badge()
 }
 \arguments{
-\item{which}{Which branch to report the build status for. Possible values:
-\code{"release"} (default) or \code{"devel"}.}
+\item{which}{For \code{use_bioc_build_badge()}, which branch to report the build
+status for. Possible values: \code{"release"} (default) or \code{"devel"}. For
+\code{use_bioc_runiverse_badge()}, which R-universe badge to use. Possible
+values: \code{"checks"} (default) or \code{"version"}.}
 }
 \description{
 These functions add markdown text to the \code{README} to include all or
@@ -36,9 +41,18 @@ individual badges from the Bioconductor landing page.
 \details{
 \itemize{
 \item \code{use_bioc_badges()}: adds all badges listed below, mimicking the
-\href{https://bioconductor.org/packages/release/bioc/html/biocthis.html}{Bioconductor landing page}
+\href{https://bioconductor.org/packages/release/bioc/html/biocthis.html}{Bioconductor landing page},
+plus the R-universe check status badge
 \item \code{use_bioc_build_badge()}: badge indicating \href{https://bioconductor.org/developers/}{Bioconductor build status} for either the \code{devel} or
 \code{release} branch
+\item \code{use_bioc_runiverse_badge()}: badge from the \href{https://bioc.r-universe.dev}{Bioconductor R-universe} with either the status of the
+latest checks (\code{"checks"}) or the version it built (\code{"version"}). These
+checks run on Linux, macOS, and Windows with R release and devel, using the
+Bioconductor devel dependencies, and the badge shows the worst result, such
+as \code{"WARNING"} if one of them has a warning. You can run the same checks on
+GitHub with \code{\link[=use_bioc_runiverse_action]{use_bioc_runiverse_action()}}. Note that
+\code{usethis::use_r_universe_badge()} uses the R-universe of the GitHub owner
+of your package, not the Bioconductor one
 \item \code{use_bioc_support_badge()}: Bioc support site activity in the last 6 months
 (answered posts / total posts)
 \item \code{use_bioc_rank_badge()}: ranking by number of downloads
@@ -56,9 +70,9 @@ have these lines, \code{usethis} prints the badge code so you can add it
 yourself. Remember to update your \code{README.md} file with
 \code{devtools::build_readme()} afterwards.
 
-The badge images come from Bioconductor, so they only work once
-Bioconductor accepts your package. Before then, they appear as broken
-images. Also, their URLs are for \emph{software} packages: for annotation,
+The badge images come from Bioconductor and its R-universe, so they only
+work once Bioconductor accepts your package. Before then, they appear as
+broken images. Also, their URLs are for \emph{software} packages: for annotation,
 experiment data, or workflow packages, edit them to match the badges shown
 on the Bioconductor landing page of your package.
 }
@@ -69,6 +83,9 @@ use_bioc_badges()
 
 ## Add just the Bioc build status badge for devel
 use_bioc_build_badge("devel")
+
+## Add the version that the Bioconductor R-universe built
+use_bioc_runiverse_badge("version")
 }
 }
 \seealso{

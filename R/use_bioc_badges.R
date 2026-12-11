@@ -6,10 +6,20 @@
 #' @details
 #' * `use_bioc_badges()`: adds all badges listed below, mimicking the
 #' [Bioconductor landing
-#' page](https://bioconductor.org/packages/release/bioc/html/biocthis.html)
+#' page](https://bioconductor.org/packages/release/bioc/html/biocthis.html),
+#' plus the R-universe check status badge
 #' * `use_bioc_build_badge()`: badge indicating [Bioconductor build
 #' status](https://bioconductor.org/developers/) for either the `devel` or
 #' `release` branch
+#' * `use_bioc_runiverse_badge()`: badge from the [Bioconductor
+#' R-universe](https://bioc.r-universe.dev) with either the status of the
+#' latest checks (`"checks"`) or the version it built (`"version"`). These
+#' checks run on Linux, macOS, and Windows with R release and devel, using the
+#' Bioconductor devel dependencies, and the badge shows the worst result, such
+#' as `"WARNING"` if one of them has a warning. You can run the same checks on
+#' GitHub with [use_bioc_runiverse_action()]. Note that
+#' `usethis::use_r_universe_badge()` uses the R-universe of the GitHub owner
+#' of your package, not the Bioconductor one
 #' * `use_bioc_support_badge()`: Bioc support site activity in the last 6 months
 #' (answered posts / total posts)
 #' * `use_bioc_rank_badge()`: ranking by number of downloads
@@ -26,14 +36,16 @@
 #' yourself. Remember to update your `README.md` file with
 #' `devtools::build_readme()` afterwards.
 #'
-#' The badge images come from Bioconductor, so they only work once
-#' Bioconductor accepts your package. Before then, they appear as broken
-#' images. Also, their URLs are for *software* packages: for annotation,
+#' The badge images come from Bioconductor and its R-universe, so they only
+#' work once Bioconductor accepts your package. Before then, they appear as
+#' broken images. Also, their URLs are for *software* packages: for annotation,
 #' experiment data, or workflow packages, edit them to match the badges shown
 #' on the Bioconductor landing page of your package.
 #'
-#' @param which Which branch to report the build status for. Possible values:
-#'   `"release"` (default) or `"devel"`.
+#' @param which For `use_bioc_build_badge()`, which branch to report the build
+#'   status for. Possible values: `"release"` (default) or `"devel"`. For
+#'   `use_bioc_runiverse_badge()`, which R-universe badge to use. Possible
+#'   values: `"checks"` (default) or `"version"`.
 #'
 #' @seealso [usethis::use_badge()]
 #'
@@ -45,12 +57,16 @@
 #'
 #' ## Add just the Bioc build status badge for devel
 #' use_bioc_build_badge("devel")
+#'
+#' ## Add the version that the Bioconductor R-universe built
+#' use_bioc_runiverse_badge("version")
 #' }
 #' @importFrom glue glue
 #' @export
 use_bioc_badges <- function() {
     use_bioc_build_badge(which = "release")
     use_bioc_build_badge(which = "devel")
+    use_bioc_runiverse_badge(which = "checks")
 
     use_bioc_rank_badge()
     use_bioc_support_badge()
@@ -73,6 +89,20 @@ use_bioc_build_badge <- function(which = c("release", "devel")) {
         glue("https://bioconductor.org/checkResults/{which}/bioc-LATEST/{pkg}")
 
     use_badge(glue("Bioc {which} status"), href, src)
+}
+
+#' @rdname bioc_badges
+#' @export
+use_bioc_runiverse_badge <- function(which = c("checks", "version")) {
+    which <- match.arg(which)
+
+    usethis:::check_is_package("use_bioc_runiverse_badge()")
+    pkg <- usethis:::project_name()
+
+    src <- glue("https://bioc.r-universe.dev/{pkg}/badges/{which}")
+    href <- glue("https://bioc.r-universe.dev/{pkg}")
+
+    use_badge(glue("R-universe {which}"), href, src)
 }
 
 #' @rdname bioc_badges

@@ -1,3 +1,14 @@
+# biocthis 1.25.18
+
+NEW FEATURES
+
+* Added `use_bioc_runiverse_badge()` for the badges from the Bioconductor
+R-universe at <https://bioc.r-universe.dev>: the status of its latest checks
+on Linux, macOS, and Windows (`"checks"`, the default) or the version it built
+(`"version"`). `use_bioc_badges()` now also adds the R-universe checks badge.
+Unlike `usethis::use_r_universe_badge()`, which uses the R-universe of the
+GitHub owner of your package, these badges use the Bioconductor one.
+
 # biocthis 1.25.17
 
 NEW FEATURES
