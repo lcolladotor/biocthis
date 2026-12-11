@@ -1,22 +1,7 @@
-## Create an empty package in a temporary directory, which R removes at the
-## end of the session, and make it the active project for the calling test
-local_data_pkg <- function(env = parent.frame()) {
-    pkg <- file.path(tempfile("biocthisdata"), "datapkg")
-    dir.create(dirname(pkg))
-    suppressMessages(
-        usethis::create_package(pkg, open = FALSE, rstudio = FALSE)
-    )
-    usethis::local_project(pkg, quiet = TRUE, .local_envir = env)
-    pkg
-}
-
-lazydata <- function(pkg) {
-    desc <- read.dcf(file.path(pkg, "DESCRIPTION"))
-    if ("LazyData" %in% colnames(desc)) unname(desc[1, "LazyData"]) else NA
-}
+lazydata <- function(pkg) desc_field(pkg, "LazyData")
 
 test_that("use_bioc_data_raw() creates a script at inst/scripts", {
-    pkg <- local_data_pkg()
+    pkg <- local_bioc_pkg()
     suppressMessages(use_bioc_data_raw("my_data", open = FALSE))
     script <- file.path(pkg, "inst", "scripts", "my_data.R")
     expect_true(file.exists(script))
@@ -34,7 +19,7 @@ test_that("use_bioc_data_raw() creates a script at inst/scripts", {
 })
 
 test_that("use_bioc_data() saves data without LazyData: true", {
-    pkg <- local_data_pkg()
+    pkg <- local_bioc_pkg()
     expect_true(is.na(lazydata(pkg)))
 
     my_data <- data.frame(x = 1:3)
@@ -54,7 +39,7 @@ test_that("use_bioc_data() saves data without LazyData: true", {
 })
 
 test_that("use_bioc_data() finds objects in the calling function", {
-    pkg <- local_data_pkg()
+    pkg <- local_bioc_pkg()
     save_inner <- function() {
         inner_data <- letters
         suppressMessages(use_bioc_data(inner_data))
@@ -64,7 +49,7 @@ test_that("use_bioc_data() finds objects in the calling function", {
 })
 
 test_that("use_bioc_data() does not change an existing LazyData field", {
-    pkg <- local_data_pkg()
+    pkg <- local_bioc_pkg()
     desc_file <- file.path(pkg, "DESCRIPTION")
     writeLines(c(readLines(desc_file), "LazyData: true"), desc_file)
     my_data <- 1:3
@@ -75,7 +60,7 @@ test_that("use_bioc_data() does not change an existing LazyData field", {
 })
 
 test_that("use_bioc_data(internal = TRUE) saves R/sysdata.rda", {
-    pkg <- local_data_pkg()
+    pkg <- local_bioc_pkg()
     a <- 1
     b <- 2
     suppressMessages(use_bioc_data(a, b, internal = TRUE))

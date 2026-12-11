@@ -18,13 +18,7 @@ test_that(".check_os() validates and standardizes OS names", {
 })
 
 test_that("use_bioc_github_action() sets check_os from the 'os' argument", {
-    pkg <- file.path(tempfile("biocthisos"), "testpkg")
-    dir.create(dirname(pkg))
-    suppressMessages(
-        usethis::create_package(pkg, open = FALSE, rstudio = FALSE)
-    )
-    on.exit(unlink(dirname(pkg), recursive = TRUE), add = TRUE)
-    usethis::local_project(pkg, quiet = TRUE)
+    pkg <- local_bioc_pkg()
     gha <- file.path(pkg, ".github", "workflows", "check-bioc.yml")
 
     suppressMessages(use_bioc_github_action())
@@ -71,4 +65,26 @@ test_that("use_bioc_github_action() checks its arguments", {
         error = function(e) e
     )
     expect_identical(as.character(err$call[[1]]), "use_bioc_github_action")
+})
+
+test_that("use_bioc_github_action(docker = TRUE) creates a Dockerfile", {
+    pkg <- local_bioc_pkg()
+    suppressMessages(use_bioc_github_action(docker = TRUE))
+    expect_template_file(file.path(pkg, "Dockerfile"))
+    expect_true(
+        "  run_docker: 'true'" %in%
+            readLines(file.path(pkg, ".github", "workflows", "check-bioc.yml"))
+    )
+})
+
+test_that("use_bioc_github_action(pkgdown = TRUE) explains the permissions", {
+    local_bioc_pkg()
+    local_mocked_bindings(get_github_spec = function() "Someone/GHpkg")
+    ## local_bioc_pkg() silences the usethis messages
+    rlang::local_options(usethis.quiet = FALSE)
+    expect_message(
+        use_bioc_github_action(pkgdown = TRUE),
+        "https://github.com/someone/ghpkg/settings/actions",
+        fixed = TRUE
+    )
 })

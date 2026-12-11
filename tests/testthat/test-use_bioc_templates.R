@@ -1,0 +1,191 @@
+## Tests for the functions that create files from the biocthis templates, many
+## of which are the Bioconductor-friendly versions of usethis functions. See
+## https://github.com/lcolladotor/biocthis/issues/48
+
+test_that("use_bioc_citation() creates inst/CITATION", {
+    pkg <- local_bioc_pkg("citepkg")
+    suppressMessages(use_bioc_citation())
+    expect_template_file(file.path(pkg, "inst", "CITATION"), "citepkg")
+    ## The CITATION file must be valid R code
+    expect_no_error(parse(file.path(pkg, "inst", "CITATION")))
+})
+
+test_that("use_bioc_coc() creates the code of conduct", {
+    pkg <- local_bioc_pkg()
+    suppressMessages(use_bioc_coc())
+    expect_template_file(file.path(pkg, ".github", "CODE_OF_CONDUCT.md"))
+    expect_true(
+        "^\\.github$" %in% readLines(file.path(pkg, ".Rbuildignore"))
+    )
+
+    ## It can also be saved elsewhere
+    suppressMessages(use_bioc_coc(path = "docs"))
+    expect_template_file(file.path(pkg, "docs", "CODE_OF_CONDUCT.md"))
+})
+
+test_that("use_bioc_feature_request_template() and use_bioc_issue_template()", {
+    pkg <- local_bioc_pkg("issuepkg")
+    templates <- file.path(pkg, ".github", "ISSUE_TEMPLATE")
+    suppressMessages(use_bioc_feature_request_template())
+    expect_template_file(
+        file.path(templates, "feature_request_template.md"),
+        "issuepkg"
+    )
+    suppressMessages(use_bioc_issue_template())
+    expect_template_file(file.path(templates, "issue_template.md"), "issuepkg")
+})
+
+test_that("use_bioc_news_md() creates NEWS.md", {
+    pkg <- local_bioc_pkg("newspkg")
+    suppressMessages(use_bioc_news_md(open = FALSE))
+    expect_template_file(file.path(pkg, "NEWS.md"), "newspkg")
+})
+
+test_that("use_bioc_pkgdown_css() creates pkgdown/extra.css", {
+    pkg <- local_bioc_pkg()
+    suppressMessages(use_bioc_pkgdown_css())
+    expect_template_file(file.path(pkg, "pkgdown", "extra.css"))
+})
+
+test_that("use_bioc_support() creates .github/SUPPORT.md", {
+    pkg <- local_bioc_pkg("supportpkg")
+    suppressMessages(use_bioc_support())
+    expect_template_file(file.path(pkg, ".github", "SUPPORT.md"), "supportpkg")
+})
+
+test_that("use_bioc_pkg_templates() creates the dev scripts", {
+    pkg <- local_bioc_pkg("devpkg")
+    suppressMessages(use_bioc_pkg_templates(open = FALSE))
+    for (f in c(
+        "01_create_pkg.R", "02_git_github_setup.R", "03_core_files.R",
+        "04_update.R"
+    )) {
+        expect_template_file(file.path(pkg, "dev", f))
+        ## The dev scripts must be valid R code
+        expect_no_error(parse(file.path(pkg, "dev", f)))
+    }
+    expect_true("^dev$" %in% readLines(file.path(pkg, ".Rbuildignore")))
+    expect_true("dev" %in% readLines(file.path(pkg, ".gitignore")))
+})
+
+test_that("use_bioc_readme_rmd() creates README.Rmd", {
+    pkg <- local_bioc_pkg("readmepkg")
+    expect_true(suppressMessages(use_bioc_readme_rmd(open = FALSE)))
+    expect_template_file(file.path(pkg, "README.Rmd"), "readmepkg")
+    expect_true(
+        "^README\\.Rmd$" %in% readLines(file.path(pkg, ".Rbuildignore"))
+    )
+    ## The README.Rmd has a place for the badges
+    expect_true("<!-- badges: start -->" %in%
+        readLines(file.path(pkg, "README.Rmd")))
+
+    ## It does not overwrite an existing README.Rmd
+    expect_false(suppressMessages(use_bioc_readme_rmd(open = FALSE)))
+})
+
+test_that("use_bioc_readme_rmd() adds a pre-commit hook with git", {
+    pkg <- local_bioc_pkg(git = TRUE)
+    suppressMessages(use_bioc_readme_rmd(open = FALSE))
+    expect_true(file.exists(file.path(pkg, ".git", "hooks", "pre-commit")))
+})
+
+test_that("use_bioc_badges() adds the Bioconductor badges to the README", {
+    pkg <- local_bioc_pkg("badgepkg")
+    suppressMessages(use_bioc_readme_rmd(open = FALSE))
+    suppressMessages(use_bioc_badges())
+    readme <- readLines(file.path(pkg, "README.Rmd"))
+    badges <- readme[
+        seq(
+            which(readme == "<!-- badges: start -->"),
+            which(readme == "<!-- badges: end -->")
+        )
+    ]
+    for (badge in c(
+        "Bioc release status", "Bioc devel status", "Bioc downloads rank",
+        "Bioc support", "Bioc history", "Bioc last commit",
+        "Bioc dependencies"
+    )) {
+        expect_true(
+            any(grepl(paste0("[![", badge, "]"), badges, fixed = TRUE)),
+            info = badge
+        )
+    }
+    expect_true(all(grepl("badgepkg", badges[grepl("^\\[!\\[", badges)])))
+
+    expect_error(use_bioc_build_badge("other"))
+})
+
+test_that("use_bioc_description() creates a Bioconductor DESCRIPTION", {
+    pkg <- local_bioc_pkg("descpkg")
+    ## usethis does not overwrite files in non-interactive sessions
+    unlink(file.path(pkg, "DESCRIPTION"))
+    suppressMessages(use_bioc_description())
+    expect_identical(desc_field(pkg, "Package"), "descpkg")
+    expect_identical(desc_field(pkg, "Version"), "0.99.0")
+    expect_identical(desc_field(pkg, "biocViews"), "Software")
+    expect_identical(desc_field(pkg, "License"), "Artistic-2.0")
+    expect_identical(desc_field(pkg, "Date"), as.character(Sys.Date()))
+    ## Without a GitHub repository, there are no URL and BugReports fields
+    expect_true(is.na(desc_field(pkg, "URL")))
+    expect_true(is.na(desc_field(pkg, "BugReports")))
+
+    unlink(file.path(pkg, "DESCRIPTION"))
+    suppressMessages(
+        use_bioc_description(biocViews = "ExperimentHub", report_bioc = TRUE)
+    )
+    expect_identical(desc_field(pkg, "biocViews"), "ExperimentHub")
+    expect_match(desc_field(pkg, "Imports"), "ExperimentHubData")
+    expect_identical(
+        desc_field(pkg, "BugReports"),
+        "https://support.bioconductor.org/tag/descpkg"
+    )
+
+    expect_error(use_bioc_description(biocViews = c("Software", "Other")))
+})
+
+test_that("use_bioc_description() links to the GitHub repository", {
+    pkg <- local_bioc_pkg("ghpkg")
+    local_mocked_bindings(get_github_spec = function() "someone/ghpkg")
+    unlink(file.path(pkg, "DESCRIPTION"))
+    suppressMessages(use_bioc_description())
+    expect_identical(desc_field(pkg, "URL"), "https://github.com/someone/ghpkg")
+    expect_identical(
+        desc_field(pkg, "BugReports"),
+        "https://github.com/someone/ghpkg/issues/"
+    )
+})
+
+test_that("use_bioc_vignette() creates a vignette and its dependencies", {
+    pkg <- local_bioc_pkg("vigpkg")
+    suppressMessages(use_bioc_vignette("vigpkg", "Introduction to vigpkg"))
+    vignette <- file.path(pkg, "vignettes", "vigpkg.Rmd")
+    expect_template_file(vignette, "Introduction to vigpkg")
+    suggests <- trimws(strsplit(desc_field(pkg, "Suggests"), ",")[[1]])
+    expect_true(all(c(
+        "BiocStyle", "knitr", "RefManageR", "rmarkdown", "sessioninfo",
+        "testthat"
+    ) %in% suggests))
+    expect_identical(desc_field(pkg, "VignetteBuilder"), "knitr")
+
+    expect_error(use_bioc_vignette("not a valid name"))
+})
+
+test_that("use_tinytest() sets up tinytest", {
+    pkg <- local_bioc_pkg("tinypkg")
+    suppressMessages(use_tinytest())
+    expect_template_file(file.path(pkg, "tests", "tinytest.R"), "tinypkg")
+    expect_true(dir.exists(file.path(pkg, "inst", "tinytest")))
+})
+
+test_that("biocthis_example_pkg() creates and activates an example package", {
+    ## Restore the active project at the end of this test
+    local_bioc_pkg()
+    name <- basename(tempfile("biocthisexample"))
+    pkgdir <- suppressMessages(biocthis_example_pkg(name))
+    expect_identical(pkgdir, file.path(tempdir(), name))
+    expect_true(file.exists(file.path(pkgdir, "DESCRIPTION")))
+    expect_identical(
+        normalizePath(usethis::proj_get()),
+        normalizePath(pkgdir)
+    )
+})

@@ -52,6 +52,12 @@ use_bioc_description <- function(biocViews = "Software", report_bioc = FALSE) {
         import <- NULL
     }
 
+    ## Without a GitHub repository, leave out the URL and BugReports fields
+    ## that point to it instead of leaving them empty
+    repo_spec <- get_github_spec()
+    github_url <- if (!is.null(repo_spec)) {
+        file.path("https://github.com", repo_spec)
+    }
     desc_info <-
         usethis::use_description_defaults(
             basename(usethis::proj_get()),
@@ -61,18 +67,11 @@ use_bioc_description <- function(biocViews = "Software", report_bioc = FALSE) {
                 License = "Artistic-2.0",
                 Date = Sys.Date(),
                 Imports = import,
-                URL = file.path(
-                    "https://github.com",
-                    get_github_spec()
-                ),
+                URL = github_url,
                 BugReports = if (report_bioc) {
                     paste0("https://support.bioconductor.org/tag/", pkg)
-                } else {
-                    file.path(
-                        "https://github.com",
-                        get_github_spec(),
-                        "/issues/"
-                    )
+                } else if (!is.null(github_url)) {
+                    paste0(github_url, "/issues/")
                 }
             )
         )
