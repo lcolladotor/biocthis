@@ -32,7 +32,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.13</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.14</span>
       </span>
     </div>
 
@@ -56,6 +56,9 @@
     </li>
     <li>
       <a href="../articles/biocthis_dev_scripts.html">Guide to the biocthis dev scripts</a>
+    </li>
+    <li>
+      <a href="../articles/biocthis_workshop.html">Workshop: R/Bioconductor package development with biocthis</a>
     </li>
   </ul>
 </li>
@@ -117,7 +120,8 @@ developer guidelines</a>, which describe what a Bioconductor package
 needs, or the <a href="https://r-pkgs.org/" class="external-link">R Packages book</a>, which
 explains how R packages work. Instead, it explains the tools used in the
 <code>dev</code> scripts and links to those resources when you need more
-details.</p>
+details. To teach these scripts in a course, check the <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_workshop.html" class="external-link">workshop
+plan</a>, which uses this guide.</p>
 <p>Here is how you create the <code>dev</code> scripts. In this guide,
 we use an example package in a temporary directory. For your own
 package, you would run <code><a href="../reference/use_bioc_pkg_templates.html">use_bioc_pkg_templates()</a></code> inside your
@@ -618,7 +622,7 @@ vignette</a> explains what to check.</p>
 <div class="section level2">
 <h2 id="reproducibility">Reproducibility<a class="anchor" aria-label="anchor" href="#reproducibility"></a>
 </h2>
-<p>This guide was generated on 2026-12-11 20:08:45.62591 with the
+<p>This guide was generated on 2026-12-11 20:22:35.595747 with the
 following R session.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">sessioninfo</span><span class="fu">::</span><span class="fu"><a href="https://sessioninfo.r-lib.org/reference/session_info.html" class="external-link">session_info</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -641,7 +645,7 @@ following R session.</p>
 <span><span class="co">#&gt;  askpass       1.2.1   <span style="color: #555555;">2024-10-04</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  BiocManager   1.30.27 <span style="color: #555555;">2025-11-14</span> <span style="color: #555555;">[2]</span> <span style="color: #555555;">CRAN (R 4.6.2)</span></span></span>
 <span><span class="co">#&gt;  BiocStyle   * 2.42.0  <span style="color: #555555;">2026-11-23</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor 3.24 (R 4.6.2)</span></span></span>
-<span><span class="co">#&gt;  biocthis    * 1.25.13 <span style="color: #555555;">2026-12-11</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor</span></span></span>
+<span><span class="co">#&gt;  biocthis    * 1.25.14 <span style="color: #555555;">2026-12-11</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor</span></span></span>
 <span><span class="co">#&gt;  bookdown      0.48    <span style="color: #555555;">2026-08-28</span> <span style="color: #555555;">[1]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  bslib         0.12.0  <span style="color: #555555;">2026-08-04</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  cachem        1.1.0   <span style="color: #555555;">2024-05-16</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
