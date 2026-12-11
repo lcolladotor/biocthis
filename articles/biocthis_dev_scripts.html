@@ -32,7 +32,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.8</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.9</span>
       </span>
     </div>
 
@@ -494,8 +494,10 @@ website.</li>
 <code>run_docker</code>: build a Docker image with your package. To
 use it, set <code>docker = TRUE</code>, which also creates a
 <code>Dockerfile</code>, and add your Docker Hub username and <a href="https://hub.docker.com/settings/security" class="external-link">access token</a> as the
-<code>DOCKERHUB_USERNAME</code> and <code>DOCKERHUB_TOKEN</code> <a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions" class="external-link">repository
-secrets</a> on GitHub.</li>
+<code>DOCKERHUB_USERNAME</code> and <code>DOCKERHUB_TOKEN</code> <a href="https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions" class="external-link">repository
+secrets</a> on GitHub. If your package includes a shiny app, also set
+<code>docker_shiny = TRUE</code> to make a Docker image that runs your
+app with Shiny Server.</li>
 <li>
 <code>check_os</code>: the operating systems to test on. To save
 time, you can use <code>'linux'</code> most of the time and test all
@@ -598,7 +600,7 @@ vignette</a> explains what to check.</p>
 <div class="section level2">
 <h2 id="reproducibility">Reproducibility<a class="anchor" aria-label="anchor" href="#reproducibility"></a>
 </h2>
-<p>This guide was generated on 2026-12-11 18:53:19.991419 with the
+<p>This guide was generated on 2026-12-11 19:14:15.695302 with the
 following R session.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">sessioninfo</span><span class="fu">::</span><span class="fu"><a href="https://sessioninfo.r-lib.org/reference/session_info.html" class="external-link">session_info</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -621,7 +623,7 @@ following R session.</p>
 <span><span class="co">#&gt;  askpass       1.2.1   <span style="color: #555555;">2024-10-04</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  BiocManager   1.30.27 <span style="color: #555555;">2025-11-14</span> <span style="color: #555555;">[2]</span> <span style="color: #555555;">CRAN (R 4.6.2)</span></span></span>
 <span><span class="co">#&gt;  BiocStyle   * 2.42.0  <span style="color: #555555;">2026-11-23</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor 3.24 (R 4.6.2)</span></span></span>
-<span><span class="co">#&gt;  biocthis    * 1.25.8  <span style="color: #555555;">2026-12-11</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor</span></span></span>
+<span><span class="co">#&gt;  biocthis    * 1.25.9  <span style="color: #555555;">2026-12-11</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor</span></span></span>
 <span><span class="co">#&gt;  bookdown      0.48    <span style="color: #555555;">2026-08-28</span> <span style="color: #555555;">[1]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  bslib         0.12.0  <span style="color: #555555;">2026-08-04</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  cachem        1.1.0   <span style="color: #555555;">2024-05-16</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>

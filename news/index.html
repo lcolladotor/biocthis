@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.8</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.9</span>
       </span>
     </div>
 
@@ -63,6 +63,14 @@
       <small>Source: <a href="https://github.com/lcolladotor/biocthis/blob/devel/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="1.25.9" id="biocthis-1259">biocthis 1.25.9<a class="anchor" aria-label="anchor" href="#biocthis-1259"></a></h2>
+<p>NEW FEATURES</p>
+<ul><li>
+<code><a href="../reference/use_bioc_github_action.html">use_bioc_github_action()</a></code> has a new <code>docker_shiny</code> argument. With <code>use_bioc_github_action(docker = TRUE, docker_shiny = TRUE)</code>, the <code>Dockerfile</code> is based on the <code>bioconductor/shiny</code> image and uses Shiny Server to show the shiny app from your package on port 3838. You can also set it with the <code>biocthis.docker_shiny</code> option. This addresses <a href="https://github.com/lcolladotor/biocthis/issues/44" class="external-link uri">https://github.com/lcolladotor/biocthis/issues/44</a>.</li>
+</ul><p>BUG FIXES</p>
+<ul><li>The <code>Dockerfile</code> created by <code>use_bioc_github_action(docker = TRUE)</code> now uses the <code>latest</code> tag of the Bioconductor docker image for the current Bioconductor release. Before, it used a <code>release</code> tag that does not exist, so the docker image could not be built unless you used <code>biocdocker = "devel"</code> or <code>biocdocker = "RELEASE_X_Y"</code>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="page-header" data-toc-text="1.25.8" id="biocthis-1258">biocthis 1.25.8<a class="anchor" aria-label="anchor" href="#biocthis-1258"></a></h2>
 <p>NEW FEATURES</p>
