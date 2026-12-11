@@ -42,6 +42,14 @@ on:
 
 name: R-CMD-check-bioc
 
+## Cancel the runs of this workflow that are still in progress for the same
+## branch or pull request when you push new commits, since their results would
+## be outdated. This saves time and GitHub Actions minutes. These lines are
+## commented out if you created this file with cancel_outdated = FALSE.
+{{cancel_prefix}}concurrency:
+{{cancel_prefix}}  group: ${{ github.workflow }}-${{ github.ref }}
+{{cancel_prefix}}  cancel-in-progress: true
+
 ## These environment variables control whether to run GHA code later on that is
 ## specific to testthat, covr, and pkgdown.
 ##

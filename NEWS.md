@@ -1,3 +1,22 @@
+# biocthis 1.24.17
+
+NEW FEATURES
+
+* `use_bioc_runiverse_action()` has a new `skip` argument for the platforms
+that R-universe should not build and check your package on. It skips `"wasm"`
+by default, which is the WebAssembly build for running R in a web browser that
+Bioconductor does not build. You can change the default with the
+`biocthis.runiverse_skip` option, for example to also skip macOS and Windows if
+you already test on them with `use_bioc_github_action()`.
+* The workflow from `use_bioc_runiverse_action()` can now be run manually with
+the _Run workflow_ button in the _Actions_ tab of your GitHub repository, as
+the one from `use_bioc_github_action()` already could.
+* The workflows from `use_bioc_github_action()` and `use_bioc_runiverse_action()`
+now cancel the runs that are still in progress for the same branch or pull
+request when you push new commits, since their results would be outdated. This
+saves time and GitHub Actions minutes. Use the new `cancel_outdated = FALSE`
+argument, or the `biocthis.cancel_outdated` option, to keep all runs.
+
 # biocthis 1.24.16
 
 SIGNIFICANT USER-VISIBLE CHANGES

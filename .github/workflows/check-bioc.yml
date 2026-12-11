@@ -7,7 +7,7 @@
 ## You can add this workflow to other packages using:
 ## > biocthis::use_bioc_github_action()
 ##
-## This file was created with biocthis version 1.25.4. If you have a newer
+## This file was created with biocthis version 1.25.17. If you have a newer
 ## version of biocthis, check its NEWS for updates to this workflow, which you
 ## can get by running biocthis::use_bioc_github_action() again.
 ##
@@ -41,6 +41,14 @@ on:
         type: string
 
 name: R-CMD-check-bioc
+
+## Cancel the runs of this workflow that are still in progress for the same
+## branch or pull request when you push new commits, since their results would
+## be outdated. This saves time and GitHub Actions minutes. These lines are
+## commented out if you created this file with cancel_outdated = FALSE.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 ## These environment variables control whether to run GHA code later on that is
 ## specific to testthat, covr, and pkgdown.

@@ -22,9 +22,26 @@
 #' used in the same repository since they are saved in different files. Make
 #' sure that GitHub Actions are enabled in the settings of your repository.
 #'
+#' By default, the workflow skips the WebAssembly build that R-universe makes
+#' for running R in a web browser, since Bioconductor does not build for it.
+#' You can also run the workflow manually from the _Actions_ tab of your
+#' GitHub repository with the _Run workflow_ button, once the workflow file is
+#' in the default branch of your repository.
+#'
 #' This function was added after a contribution by
 #' [Francesc Català-Moll (`@xec-cm`)](https://github.com/xec-cm) at
 #' <https://github.com/lcolladotor/biocthis/pull/63>.
+#'
+#' @param skip A `character()` vector with the platforms that R-universe
+#' should not build and check your package on. Valid options are `"linux"`,
+#' `"macos"`, `"windows"`, and `"wasm"` (case insensitive). `"wasm"` is the
+#' WebAssembly build for running R in a web browser, which Bioconductor does
+#' not build. Skipping `"macos"` or `"windows"` saves time and GitHub Actions
+#' minutes, for example if you already test on them with
+#' [use_bioc_github_action()]. Use `character(0)` to build and check on all
+#' of them. The `BiocCheck::BiocCheck()` checks always run. This sets the
+#' `skip` line of the workflow, which you can also edit directly later on.
+#' @inheritParams use_bioc_github_action
 #'
 #' @return This function adds and/or replaces the
 #' `.github/workflows/r-universe.yml` file in your R package.
@@ -43,13 +60,46 @@
 #'
 #' ## Create a GitHub Actions workflow that runs the R-universe checks
 #' biocthis::use_bioc_runiverse_action()
-use_bioc_runiverse_action <- function() {
+#'
+#' ## Or only check on Linux and run the BiocCheck checks
+#' biocthis::use_bioc_runiverse_action(skip = c("macos", "windows", "wasm"))
+use_bioc_runiverse_action <- function(
+    skip = getOption("biocthis.runiverse_skip", "wasm"),
+    cancel_outdated = getOption("biocthis.cancel_outdated", TRUE)
+) {
+    valid_skip <- c("linux", "macos", "windows", "wasm")
+    if (is.null(skip)) {
+        skip <- character(0)
+    }
+    if (!is.character(skip) || anyNA(skip)) {
+        cli::cli_abort(c(
+            "{.arg skip} must be a character vector with any of
+            {.or {.val {valid_skip}}}.",
+            "x" = "You supplied {.obj_type_friendly {skip}}."
+        ))
+    }
+    key <- tolower(trimws(skip))
+    key <- key[nzchar(key)]
+    invalid <- skip[nzchar(trimws(skip))][!key %in% valid_skip]
+    if (length(invalid) > 0) {
+        cli::cli_abort(c(
+            "Invalid {.arg skip} value{?s}: {.val {invalid}}.",
+            "i" = "Valid options are {.or {.val {valid_skip}}}."
+        ))
+    }
+    cancel_prefix <- .cancel_prefix(cancel_outdated)
+
     usethis:::use_dot_github(ignore = TRUE)
     usethis::use_directory(fs::path(".github", "workflows"))
     usethis::use_template(
         "r-universe.yml",
         save_as = fs::path(".github", "workflows", "r-universe.yml"),
         data = list(
+            skip = paste(unique(key), collapse = ", "),
+            cancel_prefix = cancel_prefix,
+            ## whisker would otherwise try to fill in the GitHub Actions
+            ## expressions, so pass them as data
+            concurrency_group = "${{ github.workflow }}-${{ github.ref }}",
             biocthis_version = as.character(utils::packageVersion("biocthis"))
         ),
         package = "biocthis"

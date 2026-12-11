@@ -1,6 +1,6 @@
 Package: biocthis
 Title: Automate package and project setup for Bioconductor packages
-Version: 1.24.16
+Version: 1.24.17
 Date: 2026-12-11
 Authors@R: 
     c(
