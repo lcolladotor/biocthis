@@ -147,7 +147,7 @@ These steps add files that help people use your package and contribute to it. Gi
 
 ## Badges
 
-Badges are the small images at the top of your `README.md` file. `usethis::use_lifecycle_badge("Experimental")` shows the [life cycle stage](https://lifecycle.r-lib.org/articles/stages.html) of your package. `biocthis::use_bioc_badges()` adds the Bioconductor badges for build status, downloads, support questions, years in Bioconductor, last commit, and dependencies. These Bioconductor badges only work after Bioconductor accepts your package, and they are made for *software* packages: for annotation, experiment, or workflow packages, edit their URLs. `usethis::use_github_actions_badge("check-bioc.yml")` shows whether the latest GitHub Actions checks passed.
+Badges are the small images at the top of your `README.md` file. `usethis::use_lifecycle_badge("Experimental")` shows the [life cycle stage](https://lifecycle.r-lib.org/articles/stages.html) of your package. `biocthis::use_bioc_badges()` adds the Bioconductor badges for build status, R-universe checks, downloads, support questions, years in Bioconductor, last commit, and dependencies. These Bioconductor badges only work after Bioconductor accepts your package, and they are made for *software* packages: for annotation, experiment, or workflow packages, edit their URLs. `usethis::use_github_actions_badge("check-bioc.yml")` shows whether the latest GitHub Actions checks passed.
 
 ## Unit tests
 

@@ -147,7 +147,7 @@ Estos pasos agregan archivos que ayudan a otras personas a usar tu paquete y a c
 
 ## Badges
 
-Los badges son las pequeñas imágenes al principio de tu archivo `README.md`. `usethis::use_lifecycle_badge("Experimental")` muestra la [etapa del ciclo de vida](https://lifecycle.r-lib.org/articles/stages.html) de tu paquete. `biocthis::use_bioc_badges()` agrega los badges de Bioconductor para el estado de las compilaciones, las descargas, las preguntas de ayuda, los años en Bioconductor, el último commit y las dependencias. Estos badges de Bioconductor solo funcionan después de que Bioconductor acepta tu paquete, y están hechos para paquetes de *software*: para paquetes de anotación, de experimentos o de flujos de trabajo, edita sus direcciones. `usethis::use_github_actions_badge("check-bioc.yml")` muestra si pasaron las últimas revisiones de GitHub Actions.
+Los badges son las pequeñas imágenes al principio de tu archivo `README.md`. `usethis::use_lifecycle_badge("Experimental")` muestra la [etapa del ciclo de vida](https://lifecycle.r-lib.org/articles/stages.html) de tu paquete. `biocthis::use_bioc_badges()` agrega los badges de Bioconductor para el estado de las compilaciones, las revisiones de R-universe, las descargas, las preguntas de ayuda, los años en Bioconductor, el último commit y las dependencias. Estos badges de Bioconductor solo funcionan después de que Bioconductor acepta tu paquete, y están hechos para paquetes de *software*: para paquetes de anotación, de experimentos o de flujos de trabajo, edita sus direcciones. `usethis::use_github_actions_badge("check-bioc.yml")` muestra si pasaron las últimas revisiones de GitHub Actions.
 
 ## Pruebas unitarias
 

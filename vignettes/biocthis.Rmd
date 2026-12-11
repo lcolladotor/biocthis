@@ -169,9 +169,9 @@ The `dev` scripts use the different functions provided by `r Biocpkg("biocthis")
 
 ## `use_bioc_badges()`
 
-Creates several Bioconductor badges for software packages (you will need to edit them for _experiment data_, _annotation_, _workflow_, or _book_ packages) on your `README` files. These are the same badges shown on the Bioconductor landing page of each package: the build status on Bioconductor release and devel, the download rank, the activity on the Bioconductor Support Website, the years in Bioconductor, the date of the last commit, and the number of dependencies. You can also add them one at a time with functions such as `use_bioc_build_badge()`, which are documented at `?bioc_badges`.
+Creates several Bioconductor badges for software packages (you will need to edit them for _experiment data_, _annotation_, _workflow_, or _book_ packages) on your `README` files. These are the same badges shown on the Bioconductor landing page of each package: the build status on Bioconductor release and devel, the download rank, the activity on the Bioconductor Support Website, the years in Bioconductor, the date of the last commit, and the number of dependencies. It also adds the status of the checks that the [Bioconductor R-universe](https://bioc.r-universe.dev) runs on Linux, macOS, and Windows, which you can also run on GitHub with `use_bioc_runiverse_action()`. You can also add them one at a time with functions such as `use_bioc_build_badge()` or `use_bioc_runiverse_badge()`, which are documented at `?bioc_badges`.
 
-The badges are added between the `<!-- badges: start -->` and `<!-- badges: end -->` lines of your `README.Rmd` file, such as the one created by `use_bioc_readme_rmd()`, so remember to update your `README.md` with `devtools::build_readme()`. Since the badge images come from Bioconductor, they only work once Bioconductor accepts your package.
+The badges are added between the `<!-- badges: start -->` and `<!-- badges: end -->` lines of your `README.Rmd` file, such as the one created by `use_bioc_readme_rmd()`, so remember to update your `README.md` with `devtools::build_readme()`. Since the badge images come from Bioconductor and its R-universe, they only work once Bioconductor accepts your package.
 
 ```{r 'bioc_badges'}
 ## Create some Bioconductor software package badges on your README files

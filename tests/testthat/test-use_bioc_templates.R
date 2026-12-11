@@ -125,9 +125,9 @@ test_that("use_bioc_badges() adds the Bioconductor badges to the README", {
         )
     ]
     for (badge in c(
-        "Bioc release status", "Bioc devel status", "Bioc downloads rank",
-        "Bioc support", "Bioc history", "Bioc last commit",
-        "Bioc dependencies"
+        "Bioc release status", "Bioc devel status", "R-universe checks",
+        "Bioc downloads rank", "Bioc support", "Bioc history",
+        "Bioc last commit", "Bioc dependencies"
     )) {
         expect_true(
             any(grepl(paste0("[![", badge, "]"), badges, fixed = TRUE)),
@@ -137,6 +137,20 @@ test_that("use_bioc_badges() adds the Bioconductor badges to the README", {
     expect_true(all(grepl("badgepkg", badges[grepl("^\\[!\\[", badges)])))
 
     expect_error(use_bioc_build_badge("other"))
+
+    ## The R-universe badges are from the Bioconductor universe
+    expect_true(paste0(
+        "[![R-universe checks]",
+        "(https://bioc.r-universe.dev/badgepkg/badges/checks)]",
+        "(https://bioc.r-universe.dev/badgepkg)"
+    ) %in% badges)
+    suppressMessages(use_bioc_runiverse_badge("version"))
+    expect_true(paste0(
+        "[![R-universe version]",
+        "(https://bioc.r-universe.dev/badgepkg/badges/version)]",
+        "(https://bioc.r-universe.dev/badgepkg)"
+    ) %in% readLines(file.path(pkg, "README.Rmd")))
+    expect_error(use_bioc_runiverse_badge("other"))
 })
 
 test_that("use_bioc_description() creates a Bioconductor DESCRIPTION", {
