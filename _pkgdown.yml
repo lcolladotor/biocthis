@@ -36,10 +36,10 @@ articles:
 #   navbar: Suomi
 #   contents:
 #   - starts_with("articles/fi/")
-# - title: Français
-#   navbar: Français
-#   contents:
-#   - starts_with("articles/fr/")
+- title: Français
+  navbar: Français
+  contents:
+  - starts_with("articles/fr/")
 # - title: Deutsch
 #   navbar: Deutsch
 #   contents:
