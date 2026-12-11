@@ -41,11 +41,56 @@ use_tiny_test <- function(name = NULL, open = interactive()) {
         use_tinytest_impl()
     }
     if (is.null(name)) {
-        name <- usethis:::get_active_r_file(path = "R")
-    } else {
-        name <- paste0(name, ".R")
+        name <- .active_r_file_name()
     }
-    name <- paste0("test_", name)
-    path <- file.path("inst", "tinytest", name)
+    ## Avoid creating test_name.R.R files
+    name <- sub("\\.[Rr]$", "", name)
+    path <- file.path("inst", "tinytest", paste0("test_", name, ".R"))
     edit_file(proj_path(path), open = open)
+}
+
+## Find the name (without the .R extension) of the R file that is open in
+## RStudio or Positron, which can be a file at R/ or a test at inst/tinytest/
+.active_r_file_name <- function(call = rlang::caller_env()) {
+    if (!rlang::is_installed("rstudioapi") || !rstudioapi::isAvailable()) {
+        cli::cli_abort(
+            c(
+                "{.arg name} is missing.",
+                "i" = "Specify {.arg name}, or open the R file you want to
+                test in RStudio or Positron."
+            ),
+            call = call
+        )
+    }
+    path <- rstudioapi::getSourceEditorContext()$path
+    if (is.null(path) || !nzchar(path)) {
+        cli::cli_abort(
+            c(
+                "No saved file is open in RStudio or Positron.",
+                "i" = "Specify {.arg name}, or open the R file you want to
+                test."
+            ),
+            call = call
+        )
+    }
+    rel <- fs::path_rel(
+        fs::path_real(path),
+        fs::path_real(usethis::proj_get())
+    )
+    dir <- as.character(fs::path_dir(rel))
+    if (!dir %in% c("R", file.path("inst", "tinytest"))) {
+        cli::cli_abort(
+            c(
+                "The open file must be at {.path R/} or
+                {.path inst/tinytest/}.",
+                "x" = "The open file is {.path {rel}}."
+            ),
+            call = call
+        )
+    }
+    name <- sub("\\.[Rr]$", "", fs::path_file(rel))
+    if (dir != "R") {
+        name <- sub("^test[-_]", "", name)
+    }
+    name
 }

@@ -1,3 +1,22 @@
+# biocthis 1.24.6
+
+SIGNIFICANT USER-VISIBLE CHANGES
+
+* `biocthis` now uses `cli` and `rlang` for its error, warning, and other
+messages, following the tidyverse style. Errors now say which function you
+called, what was wrong with your input, and what the valid options are. Other
+messages match the style of `usethis`, and like `usethis`, they are not shown
+when you set `options(usethis.quiet = TRUE)`. This addresses
+<https://github.com/lcolladotor/biocthis/issues/47>.
+
+BUG FIXES
+
+* `use_tiny_test()` without a `name` failed with recent versions of `usethis`
+because it used an internal `usethis` function that no longer exists. It now
+uses the R file open in RStudio or Positron through `rstudioapi`, and gives an
+informative error when there is no such file. Also, `use_tiny_test("foo.R")`
+now creates `inst/tinytest/test_foo.R` instead of `test_foo.R.R`.
+
 # biocthis 1.24.5
 
 NEW FEATURES

@@ -45,12 +45,19 @@ use_bioc_coc <- function(path = ".github") {
 
     href <- "http://bioconductor.org/about/code-of-conduct/"
 
-    usethis::ui_todo("Don't forget to describe the code of conduct in your README:")
-    usethis::ui_code_block("
-    ## Code of Conduct
-    Please note that the {usethis:::project_name()} project is released with a \\
-    [Contributor Code of Conduct]({href}). By contributing to this project, \\
-    you agree to abide by its terms.")
+    .ui_bullets(c(
+        "*" = "Don't forget to describe the code of conduct in your README:"
+    ))
+    .ui_code_block(c(
+        "## Code of Conduct",
+        "",
+        paste0(
+            "Please note that the ", usethis:::project_name(),
+            " project is released with a [Contributor Code of Conduct](",
+            href, "). By contributing to this project, you agree to abide by ",
+            "its terms."
+        )
+    ))
 
     invisible(new)
 }
