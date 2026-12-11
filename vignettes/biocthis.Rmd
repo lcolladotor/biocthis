@@ -159,7 +159,7 @@ If you run `use_bioc_pkg_templates()` inside RStudio Desktop, then all the scrip
   - Automatically styles the R code in your package using `r CRANpkg("styler")` `r Citep(bib[["styler"]])`
   - Update the documentation file using `r CRANpkg("devtools")` `r Citep(bib[["devtools"]])`
   
-Many of these steps are powered by `r CRANpkg("usethis")` `r Citep(bib[["usethis"]])` with some of them utilizing `r Biocpkg("biocthis")` `r Citep(bib[["biocthis"]])`.
+Many of these steps are powered by `r CRANpkg("usethis")` `r Citep(bib[["usethis"]])` with some of them utilizing `r Biocpkg("biocthis")` `r Citep(bib[["biocthis"]])`. The [`Guide to the biocthis dev scripts` vignette](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html) explains each step of these scripts in detail, including caveats and things to be aware of. Each script links to its section of that guide.
 
 # `biocthis` functions overview
 
@@ -336,7 +336,7 @@ biocthis::use_bioc_news_md()
 
 ## `use_bioc_pkg_templates()`
 
-This function was already described in detail in the previous main section.
+This function was already described in detail in the previous main section. Check the [`Guide to the biocthis dev scripts` vignette](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html) for a detailed explanation of each step of the scripts it creates.
 
 ## `use_bioc_pkgdown_css()`
 

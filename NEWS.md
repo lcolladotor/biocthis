@@ -1,3 +1,24 @@
+# biocthis 1.25.8
+
+NEW FEATURES
+
+* Added the "Guide to the biocthis dev scripts" vignette, which explains each
+step of the `dev` scripts created by `use_bioc_pkg_templates()` in detail,
+including caveats and things to be aware of. Each script now links to its
+section of the guide. This addresses
+<https://github.com/lcolladotor/biocthis/issues/45>.
+
+SIGNIFICANT USER-VISIBLE CHANGES
+
+* `dev/01_create_pkg.R` now uses `BiocManager::install()` to install only the
+packages you don't have yet, instead of `remotes::install_cran()`, which tried
+to install `biocthis` from CRAN. It also installs `BiocCheck` now.
+* `dev/03_core_files.R` now runs
+`use_bioc_github_action(pkgdown = TRUE, testthat = TRUE)`, since the script
+sets up `testthat` and `pkgdown`. Before, these steps of the GitHub Actions
+workflow were disabled unless you had set the `biocthis.pkgdown` and
+`biocthis.testthat` options.
+
 # biocthis 1.25.7
 
 SIGNIFICANT USER-VISIBLE CHANGES
