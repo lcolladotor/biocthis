@@ -10,7 +10,8 @@ leading_spaces <- function(x) {
 }
 
 test_that("bioc_style() replaces styler indention rules, not adds", {
-    ## https://github.com/lcolladotor/biocthis/issues/59 happened because
+    ## https://github.com/lcolladotor/biocthis/issues/59, reported by
+    ## @adityaruplaha, happened because
     ## bioc_style() assigned to a rule name that styler had renamed, so a new
     ## rule was appended next to the original one.
     expect_identical(
@@ -20,7 +21,8 @@ test_that("bioc_style() replaces styler indention rules, not adds", {
 })
 
 test_that("bioc_style() indents function declaration arguments by 4", {
-    ## Reprex from https://github.com/lcolladotor/biocthis/issues/59
+    ## Reprex by @adityaruplaha from
+    ## https://github.com/lcolladotor/biocthis/issues/59
     expect_identical(
         style_with("shortFn <- function(a,\n    b) {\n    NULL\n}"),
         c("shortFn <- function(", "    a,", "    b", ") {", "    NULL", "}")

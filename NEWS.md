@@ -1,3 +1,13 @@
+# biocthis 1.25.15
+
+DOCUMENTATION
+
+* The `NEWS.md` file now credits contributors by their GitHub username, such
+as @xec-cm, so the `pkgdown` documentation website links to their GitHub
+profiles. It also names the people who opened the issues and pull requests it mentions.
+The vignettes and help pages now show these usernames too, and the developer
+notes vignette links people to their GitHub profiles instead of Twitter.
+
 # biocthis 1.25.14
 
 NEW FEATURES
@@ -25,8 +35,8 @@ NEW FEATURES
 GitHub repository the same build, `R CMD check`, and `BiocCheck` process that
 R-universe runs for Bioconductor packages, as suggested by the Bioconductor
 contributions guide. It can be used together with the workflow from
-`use_bioc_github_action()`. Thanks to Francesc Català-Moll for the idea and the
-code at <https://github.com/lcolladotor/biocthis/issues/62> and
+`use_bioc_github_action()`. Thanks to Francesc Català-Moll (@xec-cm) for the
+idea and the code at <https://github.com/lcolladotor/biocthis/issues/62> and
 <https://github.com/lcolladotor/biocthis/pull/63>.
 
 # biocthis 1.25.12
@@ -38,7 +48,7 @@ NEW FEATURES
 arguments and function definitions, as in `f(a=1)`, following the
 Bioconductor coding style. The default, `TRUE`, keeps the current Tidyverse
 spacing, `f(a = 1)`, so packages styled before don't change. Thanks to
-Adityarup Laha for reporting this and for the code at
+Adityarup Laha (@adityaruplaha) for reporting this and for the code at
 <https://github.com/lcolladotor/biocthis/issues/64> and
 <https://github.com/lcolladotor/biocthis/pull/65>.
 
@@ -103,7 +113,7 @@ NEW FEATURES
 is based on the `bioconductor/shiny` image and uses Shiny Server to show the
 shiny app from your package on port 3838. You can also set it with the
 `biocthis.docker_shiny` option. This addresses
-<https://github.com/lcolladotor/biocthis/issues/44>.
+<https://github.com/lcolladotor/biocthis/issues/44> opened by @xec-cm.
 
 BUG FIXES
 
@@ -140,7 +150,8 @@ SIGNIFICANT USER-VISIBLE CHANGES
 
 * Added unit tests for all the exported `biocthis` functions, including the
 ones that are Bioconductor-friendly versions of `usethis` functions, following
-the recommendations at <https://github.com/r-lib/usethis/issues/1856>. A new
+the recommendations from @malcolmbarrett and @jennybc at
+<https://github.com/r-lib/usethis/issues/1856>. A new
 test also checks that all the unexported `usethis` and `BiocManager` functions
 that `biocthis` uses still exist, and a new GitHub Actions workflow runs the
 tests every week with the development version of `usethis`. This addresses
@@ -185,7 +196,7 @@ package, and explains how to include raw data files at `inst/extdata/`.
 (it sets it to `false` if it is missing), compresses the data with `"xz"` by
 default, and prints a template for documenting your data at `R/data.R` that
 includes `@usage data("<object name>")`. This addresses
-<https://github.com/lcolladotor/biocthis/issues/55>.
+<https://github.com/lcolladotor/biocthis/issues/55> opened by @lahuuki.
 * `biocthis` itself no longer sets `LazyData: true` in its `DESCRIPTION` file.
 
 # biocthis 1.25.4
@@ -196,7 +207,8 @@ DOCUMENTATION
 vignette. It explains that the GitHub Actions workflow created by
 `use_bioc_github_action()` adapts to new Bioconductor releases on its own, and
 what you might still want to do, such as syncing a release branch. This
-addresses <https://github.com/lcolladotor/biocthis/issues/56>.
+addresses <https://github.com/lcolladotor/biocthis/issues/56> opened by Kasper
+Daniel Hansen (@kasperdanielhansen).
 * The `.github/workflows/check-bioc.yml` file created by
 `use_bioc_github_action()` now says which version of `biocthis` created it, so
 you can check the `biocthis` NEWS for updates to the workflow since then.
@@ -211,7 +223,8 @@ operating systems to run `R CMD check` on. By default, these are `"linux"`,
 at the top of the `.github/workflows/check-bioc.yml` file, which you can also
 edit directly, such as `check_os: 'linux'` to only test on Linux. You can set
 your default with `options("biocthis.os" = c("linux", "macOS"))`. This
-addresses <https://github.com/lcolladotor/biocthis/issues/57>.
+addresses <https://github.com/lcolladotor/biocthis/issues/57> opened by Kasper
+Daniel Hansen (@kasperdanielhansen).
 * The `.github/workflows/check-bioc.yml` file created by
 `use_bioc_github_action()` can now be run manually with the "Run workflow"
 button in the "Actions" tab of your GitHub repository. You can then choose the
@@ -254,9 +267,8 @@ Specifically: `actions/checkout@v7` (was `v3`), `actions/cache@v6` (was `v4`),
 
 BUG FIXES
 
-* Fixed a bug about the regex related to r-universe. Thanks to 
-@jan-spr <https://github.com/lcolladotor/biocthis/pull/61>. Reviewed
-by @nick-eagles.
+* Fixed a bug about the regex related to r-universe. Thanks to @jan-spr
+<https://github.com/lcolladotor/biocthis/pull/61>. Reviewed by @nick-eagles.
 
 # biocthis 1.17.4
 
@@ -288,7 +300,7 @@ file across Bioconductor versions. Also, @gaborcsardi's recent commit to
 `r-lib/actions` as noted at 
 <https://github.com/r-lib/actions/issues/912#issuecomment-2667950006> gave me a 
 hint on how to simplify code across macOS/winOS and linux for the caching of R 
-packages. Also, note that thanks to
+packages. Also, note that thanks to @Bisaloo's commit
 <https://github.com/r-lib/remotes/commit/0e4e23051041d9f1b15a5ab796defec31af6190d>
 we will soon be able to re-enable automatic installation of linux system
 dependencies thanks to `remotes::system_requirements("ubuntu", "24.04")` being
@@ -304,7 +316,7 @@ SIGNIFICANT USER-VISIBLE CHANGES
 * `use_bioc_description()` now has `report_bioc` set to `FALSE` by
 default to match the Bioconductor guidelines listed at 
 <https://contributions.bioconductor.org/description.html#description-bugreport>.
-This was brought up in a December 2024 package review at
+This was brought up by @mireia-bioinfo in a December 2024 package review at
 <https://github.com/Bioconductor/Contributions/issues/3503#issuecomment-2551233199>.
 * Similarly, `use_bioc_pkg_templates()` now adds the `dev/` directory to the
 main `.gitignore` file. This was also brought up in the same package review.
@@ -317,7 +329,7 @@ while also keeping in line with the behavior from `usethis::use_vignette()`
 to render the vignette, nor shows the code used for obtaining the .R file with
 `knit(tangle = TRUE)`, nor the date the vignette was generated. This was also
 brought up in the same package review from December 2024, as well as in a second
-one from October 2024 at
+one from October 2024 by @LiNk-NY at
 <https://github.com/Bioconductor/Contributions/issues/3501#issuecomment-2408081535>.
 
 # biocthis 1.17.1
@@ -340,14 +352,14 @@ BUG FIXES
 
 * Ignore `remotes::system_requirements("ubuntu", "20.04")` for now since that
 leads to a JSON error. See https://github.com/lcolladotor/biocthis/issues/41
-but also https://github.com/LieberInstitute/spatialLIBD/commit/edc8b72505af097895dcbf35887df28da8122e3c.
+opened by @boyiguo1 but also https://github.com/LieberInstitute/spatialLIBD/commit/edc8b72505af097895dcbf35887df28da8122e3c.
 
 # biocthis 1.11.1
 
 BUG FIXES
 
-* Resolved https://github.com/lcolladotor/biocthis/issues/40 reported by
-@lmweber with help from @bschilder and @LiNk-NY noted at
+* Resolved https://github.com/lcolladotor/biocthis/issues/40 reported by @lmweber
+with help from @bschilder and @LiNk-NY noted at
 https://github.com/neurogenomics/rworkflows/issues/58. Basically, there's
 no longer a need to explicitly list the AnVIL repositories to benefit
 from those gains.
@@ -366,27 +378,28 @@ tested at https://github.com/lcolladotor/ExampleBiocWorkshop2023.
 NEW FEATURES
 
 * `use_bioc_pkgdown_css()`: helps you style your `pkgdown` website with
-Bioconductor colors. See https://github.com/lcolladotor/biocthis/issues/34 for
-details.
+Bioconductor colors. See https://github.com/lcolladotor/biocthis/issues/34 by @kevinrue
+for details.
 * `use_bioc_badges()`: helps you list all the Bioconductor badges (for
-software packages). See https://github.com/lcolladotor/biocthis/pull/35 for
-details.
+software packages). See https://github.com/lcolladotor/biocthis/pull/35 by @milanmlft
+for details.
 * `use_bioc_feature_request_template()`: creates a feature request template for
-your GitHub repository. See https://github.com/lcolladotor/biocthis/pull/33 for
-details. `use_bioc_issue_template()` and `use_bioc_support()` were also updated
+your GitHub repository. See https://github.com/lcolladotor/biocthis/pull/33 by @LiNk-NY
+for details. `use_bioc_issue_template()` and `use_bioc_support()` were also updated
 to be more Bioconductor-centric.
 * `use_tinytest()` adds support for `tinytest`. See 
-https://github.com/lcolladotor/biocthis/pull/32 for details.
+https://github.com/lcolladotor/biocthis/pull/32 by @LiNk-NY for details.
 
 BUG FIXES
 
 * Fixed `pkgdown` website creation. See 
-https://github.com/lcolladotor/biocthis/issues/29 for details. This is also
-tangentially related to https://github.com/lcolladotor/biocthis/issues/31.
+https://github.com/lcolladotor/biocthis/issues/29 by @bschilder for details.
+This is also tangentially related to
+https://github.com/lcolladotor/biocthis/issues/31 by @lmweber.
 * Fixed usage of `r-lib/actions`. We now use `v2`. See
-https://github.com/lcolladotor/biocthis/issues/36, 
-https://github.com/lcolladotor/biocthis/pull/37, and 
-https://github.com/r-lib/actions/issues/639 for more.
+https://github.com/lcolladotor/biocthis/issues/36 by @vjcitn,
+https://github.com/lcolladotor/biocthis/pull/37 by @zeehio, and 
+https://github.com/r-lib/actions/issues/639 by @bschilder for more.
 * Thanks to everyone who contributed pull requests and GitHub issues!
 
 
@@ -403,7 +416,7 @@ https://github.com/r-lib/actions/commit/630f4c9d8b813f45d0327a2fc20eb264fd518450
 NEW FEATURES
 
 * `use_bioc_github_action()` is now more robust in preventing `tcltk` errors
-thanks to this pull request by Ben Laufer
+thanks to this pull request by Ben Laufer (@ben-laufer)
 https://github.com/lcolladotor/biocthis/pull/19.
 
 # biocthis 1.3.2
@@ -412,14 +425,14 @@ NEW FEATURES
 
 * `use_bioc_github_action()` now uses the AnVIL-powered package binaries, which
 greatly speed up the dependency installation steps in the docker (Linux) GitHub
-Actions builds. Details are available in Nitesh Turaga's BioC2021 slides
+Actions builds. Details are available in Nitesh Turaga's (@nturaga) BioC2021 slides
 https://github.com/nturaga/bioc2021-bioconductor-binaries.
 
 # biocthis 1.1.10
 
 NEW FEATURES
 
-* Added the function `use_bioc_coc()` as requested by Luke Zappia et al.
+* Added the function `use_bioc_coc()` as requested by Luke Zappia (@lazappi) et al.
 
 # biocthis 1.1.9
 
@@ -427,7 +440,7 @@ NEW FEATURES
 
 * Now `use_bioc_github_action()` has a `docker` argument which controls whether
 to build a docker image at the end of the GHA workflow (only on Linux) as
-requested by Kévin Rue-Albrecht.
+requested by Kévin Rue-Albrecht (@kevinrue).
 
 # biocthis 1.1.7
 

@@ -45,7 +45,8 @@ package. These R scripts include all the commands you need to get started =)
 The commands are designed to be run on the order given, though we also
 encourage you to check the latest utility functions in the \code{usethis}
 package. The \code{dev} directory will not be version controlled as requested by
-Bioconductor package reviewers at
+Bioconductor package reviewers, such as
+\href{https://github.com/mireia-bioinfo}{Mireia Ramos-Rodríguez (\verb{@mireia-bioinfo})}, at
 \url{https://github.com/Bioconductor/Contributions/issues/3503} and
 recommendations from
 \url{https://contributions.bioconductor.org/general.html?q=unnec#undesirable-files}.

@@ -22,7 +22,8 @@
 #' used in the same repository since they are saved in different files. Make
 #' sure that GitHub Actions are enabled in the settings of your repository.
 #'
-#' This function was added after a contribution by Francesc Català-Moll at
+#' This function was added after a contribution by
+#' [Francesc Català-Moll (`@xec-cm`)](https://github.com/xec-cm) at
 #' <https://github.com/lcolladotor/biocthis/pull/63>.
 #'
 #' @return This function adds and/or replaces the

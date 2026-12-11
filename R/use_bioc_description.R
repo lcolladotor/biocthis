@@ -17,7 +17,8 @@
 #' software, annotation, experiment or workflow.
 #' @param report_bioc A `logical(1)` indicating whether to set the `BugReports`
 #' to the Bioconductor Support website <https://support.bioconductor.org/>
-#' or to the GitHub package issues page. As noted on December 18 2024 at
+#' or to the GitHub package issues page. As noted on December 18 2024 by
+#' [Mireia Ramos-Rodríguez (`@mireia-bioinfo`)](https://github.com/mireia-bioinfo) at
 #' <https://github.com/Bioconductor/Contributions/issues/3503#issuecomment-2551233199>,
 #' Bioconductor reviewers prefer to use the GitHub issues page for `BugReports`.
 #' This is also documented at
