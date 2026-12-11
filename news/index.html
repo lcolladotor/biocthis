@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.6</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.7</span>
       </span>
     </div>
 
@@ -60,6 +60,14 @@
       <small>Source: <a href="https://github.com/lcolladotor/biocthis/blob/devel/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="1.25.7" id="biocthis-1257">biocthis 1.25.7<a class="anchor" aria-label="anchor" href="#biocthis-1257"></a></h2>
+<p>SIGNIFICANT USER-VISIBLE CHANGES</p>
+<ul><li>Added unit tests for all the exported <code>biocthis</code> functions, including the ones that are Bioconductor-friendly versions of <code>usethis</code> functions, following the recommendations at <a href="https://github.com/r-lib/usethis/issues/1856" class="external-link uri">https://github.com/r-lib/usethis/issues/1856</a>. A new test also checks that all the unexported <code>usethis</code> and <code>BiocManager</code> functions that <code>biocthis</code> uses still exist, and a new GitHub Actions workflow runs the tests every week with the development version of <code>usethis</code>. This addresses <a href="https://github.com/lcolladotor/biocthis/issues/48" class="external-link uri">https://github.com/lcolladotor/biocthis/issues/48</a>.</li>
+</ul><p>BUG FIXES</p>
+<ul><li>
+<code><a href="../reference/use_bioc_description.html">use_bioc_description()</a></code> no longer creates empty <code>URL</code> and <code>BugReports</code> fields when your package is not on GitHub, and the <code>BugReports</code> URL no longer has a double slash before <code>issues/</code>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="page-header" data-toc-text="1.25.6" id="biocthis-1256">biocthis 1.25.6<a class="anchor" aria-label="anchor" href="#biocthis-1256"></a></h2>
 <p>SIGNIFICANT USER-VISIBLE CHANGES</p>
