@@ -9,19 +9,30 @@ use_bioc_coc(path = ".github")
 \arguments{
 \item{path}{A \code{character(1)} specifying the location where the
 \code{CODE_OF_CONDUCT.md} will be saved at in relation to the root of your
-R package.}
+R package. The default is \code{".github"}. The directory is added to your
+\code{.Rbuildignore} file, so the code of conduct is not part of your built
+package.}
 }
 \value{
 This function adds and/or replaces the \code{.github/CODE_OF_CONDUCT.md}
 file in your R package.
 }
 \description{
-This function is very similar to \code{usethis::use_tidy_cov()} except
-that it uses a template from \code{biocthis}. This template links to the
-Bioconductor Code of Conduct available at
-\url{http://bioconductor.org/about/code-of-conduct/}. The function adds by
-default the file \code{.github/CODE_OF_CONDUCT.md} with a brief overview of
-the Bioconductor Code of Conduct and links to the latest version.
+This function is very similar to \code{usethis::use_tidy_coc()} and
+\code{usethis::use_code_of_conduct()} except that it uses a template from
+\code{biocthis}. This template links to the Bioconductor Code of Conduct
+available at \url{https://bioconductor.org/about/code-of-conduct/}. The
+function adds by default the file \code{.github/CODE_OF_CONDUCT.md} with a brief
+overview of the Bioconductor Code of Conduct and links to the latest
+version.
+}
+\details{
+A code of conduct describes how people are expected to behave when they
+interact with your project, such as in GitHub issues and pull requests.
+GitHub shows it to people who contribute to your repository when it is
+saved in the \code{.github} directory. The function also prints a short
+paragraph that you can add to your \code{README.Rmd} file. The \code{README.Rmd}
+template from \code{\link[=use_bioc_readme_rmd]{use_bioc_readme_rmd()}} already includes it.
 }
 \examples{
 \dontrun{

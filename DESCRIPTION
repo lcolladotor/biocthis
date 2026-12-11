@@ -1,6 +1,6 @@
 Package: biocthis
 Title: Automate package and project setup for Bioconductor packages
-Version: 1.25.9
+Version: 1.25.10
 Date: 2026-12-11
 Authors@R: 
     c(
@@ -22,6 +22,7 @@ biocViews: Software, ReportWriting
 Imports: 
     BiocManager,
     cli (>= 3.6.0),
+    desc,
     fs,
     glue,
     rlang (>= 1.0.0),

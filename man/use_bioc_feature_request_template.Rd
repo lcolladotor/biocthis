@@ -15,6 +15,14 @@ This function is very similar to \code{usethis::use_tidy_issue_template()} excep
 that it uses a template from \code{biocthis} and is tailored for feature requests.
 }
 \details{
+GitHub issue templates are shown to people when they open a new issue in
+your GitHub repository, and help them give you the information you need.
+This template asks users to describe the problem behind their request, the
+solution they would like, and any alternatives they considered. It also
+points them to the Bioconductor Support Site
+(\url{https://support.bioconductor.org/}) for questions about how to use your
+package. Use \code{\link[=use_bioc_issue_template]{use_bioc_issue_template()}} for the bug report template.
+
 For more details on how this function came to be, check
 \url{https://github.com/lcolladotor/biocthis/pull/33}.
 }

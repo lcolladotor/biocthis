@@ -6,6 +6,23 @@ uses_tinytest <- function() {
 }
 
 use_tinytest_impl <- function() {
+    ## R CMD check needs tinytest in Suggests since tests/tinytest.R uses it.
+    ## Unlike usethis::use_package(), this works without tinytest installed.
+    desc::desc_set_dep(
+        "tinytest",
+        type = "Suggests",
+        file = proj_path("DESCRIPTION")
+    )
+    .ui_bullets(c(
+        "v" = "Adding {.pkg tinytest} to {.field Suggests} field in
+        DESCRIPTION."
+    ))
+    if (!rlang::is_installed("tinytest")) {
+        .ui_bullets(c(
+            "i" = "Install {.pkg tinytest} to run your tests with
+            {.run install.packages(\"tinytest\")}."
+        ))
+    }
     use_directory(file.path("inst", "tinytest"))
     use_directory("tests")
     use_template("tinytest.R",
@@ -16,9 +33,29 @@ use_tinytest_impl <- function() {
 
 #' Use the `tinytest` framework for unit tests
 #'
-#' This function works similarly to `usethis::use_testthat`. It sets up the
+#' This function works similarly to `usethis::use_testthat()`. It sets up the
 #' minimal files required to make `tinytest` compatible with the current
 #' project.
+#'
+#' `tinytest` (<https://cran.r-project.org/package=tinytest>) is a lightweight
+#' unit testing framework without dependencies, which you can use instead of
+#' `testthat`. See <https://contributions.bioconductor.org/tests.html> for
+#' the Bioconductor guidelines on unit tests.
+#'
+#' `use_tinytest()` adds `tinytest` to the `Suggests` field of your
+#' `DESCRIPTION` file, creates the `inst/tinytest` directory where your test
+#' files will be, and creates a `tests/tinytest.R` file. `R CMD check` runs
+#' `tests/tinytest.R`, which runs all your tests with
+#' `tinytest::test_package()`. To run them yourself, install your package and
+#' run `tinytest::test_package("yourpackage")`, or use
+#' `tinytest::run_test_dir("inst/tinytest")` from the root of your package.
+#'
+#' `use_tiny_test()` creates a test file called `test_<name>.R` in the
+#' `inst/tinytest` directory, and runs `use_tinytest()` first if needed. If
+#' you don't specify `name` and you are using RStudio or Positron, it uses
+#' the name of the R file you have open, so you can create the tests for
+#' `R/foo.R` at `inst/tinytest/test_foo.R`. Each test file is a regular R
+#' script that uses functions like `tinytest::expect_equal()`.
 #'
 #' @return
 #'   * use_tinytest: creates a `tinytest.R` file in the `tests` directory

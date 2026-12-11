@@ -1,13 +1,13 @@
 pkgVer <- function(pkg) {
     if (!exists("meta") || is.null(meta)) meta <- packageDescription(pkg)
     ver <- meta$Version
-    paste0('https://github.com/{{github_spec}}/', pkg, ' - R package version ', ver)
+    paste0('https://github.com/{{github_spec}} - R package version ', ver)
 }
 
 c(
 
     bibentry(bibtype="manual",
-        title = "{{Title}}",
+        title = "{{{Title}}}",
         author = personList(
             as.person("{{github_owner}}")
         ),
@@ -17,7 +17,7 @@ c(
         doi = '10.18129/B9.bioc.{{Package}}'
     ),
     bibentry(bibtype="article",
-        title = "{{Title}}",
+        title = "{{{Title}}}",
         author = personList(
             as.person("{{github_owner}}")
         ),

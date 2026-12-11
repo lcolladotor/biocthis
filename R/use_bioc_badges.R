@@ -19,6 +19,19 @@
 #' * `use_bioc_dependencies_badge()`: number of recursive dependencies needed to
 #' install the package
 #'
+#' The badges are added between the `<!-- badges: start -->` and
+#' `<!-- badges: end -->` lines of your `README.Rmd` (or `README.md`) file,
+#' such as the one created by [use_bioc_readme_rmd()]. If your file doesn't
+#' have these lines, `usethis` prints the badge code so you can add it
+#' yourself. Remember to update your `README.md` file with
+#' `devtools::build_readme()` afterwards.
+#'
+#' The badge images come from Bioconductor, so they only work once
+#' Bioconductor accepts your package. Before then, they appear as broken
+#' images. Also, their URLs are for *software* packages: for annotation,
+#' experiment data, or workflow packages, edit them to match the badges shown
+#' on the Bioconductor landing page of your package.
+#'
 #' @param which Which branch to report the build status for. Possible values:
 #'   `"release"` (default) or `"devel"`.
 #'

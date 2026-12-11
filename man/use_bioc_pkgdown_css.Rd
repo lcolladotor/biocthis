@@ -15,6 +15,15 @@ This function creates the \code{pkgdown/extra.css} file with Bioconductor-style
 colors that will make your \code{pkgdown} documentation websites much cooler ^_^.
 }
 \details{
+\code{pkgdown} (\url{https://pkgdown.r-lib.org/}) creates a documentation website for
+your package. When it builds your website, it automatically uses the
+\code{pkgdown/extra.css} file if it exists, so you don't need to change anything
+else. This file uses the Bioconductor colors for the navigation bar, the
+headings, and the buttons for copying code. It was written for the default
+Bootstrap 3 template of \code{pkgdown}, so if you use Bootstrap 5
+(\code{template: bootstrap: 5} in your \verb{_pkgdown.yml} file), some colors might
+not apply. The \code{pkgdown} directory is added to your \code{.Rbuildignore} file.
+
 For more details on how this function came to be, check
 \url{https://github.com/lcolladotor/biocthis/issues/34}.
 }

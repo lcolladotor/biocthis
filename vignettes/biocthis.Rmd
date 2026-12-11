@@ -167,7 +167,9 @@ The `dev` scripts use the different functions provided by `r Biocpkg("biocthis")
 
 ## `use_bioc_badges()`
 
-Creates several Bioconductor badges for software packages (you will need to edit them for _experiment data_, _annotation_, _workflow_, or _book_ packages) on your `README` files. 
+Creates several Bioconductor badges for software packages (you will need to edit them for _experiment data_, _annotation_, _workflow_, or _book_ packages) on your `README` files. These are the same badges shown on the Bioconductor landing page of each package: the build status on Bioconductor release and devel, the download rank, the activity on the Bioconductor Support Website, the years in Bioconductor, the date of the last commit, and the number of dependencies. You can also add them one at a time with functions such as `use_bioc_build_badge()`, which are documented at `?bioc_badges`.
+
+The badges are added between the `<!-- badges: start -->` and `<!-- badges: end -->` lines of your `README.Rmd` file, such as the one created by `use_bioc_readme_rmd()`, so remember to update your `README.md` with `devtools::build_readme()`. Since the badge images come from Bioconductor, they only work once Bioconductor accepts your package.
 
 ```{r 'bioc_badges'}
 ## Create some Bioconductor software package badges on your README files
@@ -189,9 +191,20 @@ styler::style_pkg(pkgdir, transformers = biocthis::bioc_style())
 
 `use_bioc_citation()` creates an R package `CITATION` file at `inst/CITATION` that is pre-populated with information you might want to use for your (future) Bioconductor package such as the Bioconductor DOIs and reference a journal article describing your package (that you might consider submitting to [bioRxiv](https://www.biorxiv.org/) as a pre-print first). Alternatively, use `usethis::use_citation()`.
 
+This file controls what `citation("yourpackage")` shows, which is also displayed on the Bioconductor landing page of your package. The template has one entry for the package itself, using the title from your `DESCRIPTION` file and the Bioconductor DOI that your package will get once it's accepted, and another entry for a paper describing your package, with `TODO` placeholders for its DOI. Both use the owner of your GitHub repository as the author, so replace it with the actual authors using `person()`. Check the [Bioconductor `CITATION` guidelines](https://contributions.bioconductor.org/citation.html) for more details.
+
 ```{r 'bioc_citation'}
 ## Create a template CITATION file that is Bioconductor-friendly
 biocthis::use_bioc_citation()
+```
+
+## `use_bioc_coc()`
+
+`use_bioc_coc()` creates a `.github/CODE_OF_CONDUCT.md` file with a brief overview of the [Bioconductor Code of Conduct](https://bioconductor.org/about/code-of-conduct/), which describes how people are expected to behave when they interact with your project. GitHub shows this file to people who contribute to your repository. The function also prints a paragraph you can add to your `README.Rmd` file, though the template from `use_bioc_readme_rmd()` already includes it. Alternatively, use `usethis::use_code_of_conduct()`.
+
+```{r 'bioc_coc'}
+## Create a code of conduct file based on the Bioconductor one
+biocthis::use_bioc_coc()
 ```
 
 ## `use_bioc_data()`
@@ -217,6 +230,8 @@ biocthis::use_bioc_data_raw("example_data")
 
 `use_bioc_description()` creates an R package `DESCRIPTION` file that is pre-populated with information you might want to use for your (future) Bioconductor package such as links to the Bioconductor Support Website and `biocViews`. You will still need to manually edit the file. Alternatively, use `usethis::use_description()`.
 
+In particular, it sets the version to `0.99.0` as Bioconductor requires for new packages, the `biocViews` field (`Software` by default, or `AnnotationHub` and `ExperimentHub` with the corresponding `Imports`), the `Artistic-2.0` license used by many Bioconductor packages, the `Date` field, and the `URL` and `BugReports` fields pointing to your GitHub repository if your package has one. Use `report_bioc = TRUE` to point `BugReports` to the Bioconductor Support Website instead. Since it replaces the whole file, `r CRANpkg("usethis")` asks you before overwriting it. Afterwards, edit the title, description, and authors. Check the [Bioconductor `DESCRIPTION` guidelines](https://contributions.bioconductor.org/description.html) for more details.
+
 ```{r 'bioc_description'}
 ## Create a template DESCRIPTION file that is Bioconductor-friendly
 biocthis::use_bioc_description()
@@ -224,7 +239,7 @@ biocthis::use_bioc_description()
 
 ## `use_bioc_feature_request_template()`
 
-This function is related to `use_bioc_issue_template()`, as it creates a GitHub issue template file specifically tailored for feature requests. It is pre-populated with information you might want to users to provide when giving this type of feedback.
+This function is related to `use_bioc_issue_template()`, as it creates a GitHub issue template file specifically tailored for feature requests. It is pre-populated with information you might want to users to provide when giving this type of feedback. GitHub shows this template when people open a new issue in your repository, and it asks them to describe the problem behind their request, the solution they would like, and any alternatives they considered. It also points them to the Bioconductor Support Website for questions about how to use your package.
 
 ```{r 'bioc_feature_request_template'}
 ## Create a GitHub template for feature requests that is Bioconductor-friendly
@@ -319,6 +334,8 @@ If you are interested in learning more details about how this GHA workflow came 
 
 `use_bioc_issue_template()` creates a GitHub issue template file that is pre-populated with information you might want to use for your (future) Bioconductor package such as links to the Bioconductor Support Website and examples of the information you can ask users to provide that will make it easier for you to help your users. Alternatively, use `usethis::use_tidy_issue_template()`.
 
+GitHub shows this template when people open a new issue in your repository to report a bug. It asks them for a minimal reproducible example made with `r CRANpkg("reprex")`, the behavior they expected, their R session information, and whether `BiocManager::valid()` is `TRUE`, which tells you if they have a valid Bioconductor installation.
+
 ```{r 'bioc_issue_template'}
 ## Create a GitHub issue template file that is Bioconductor-friendly
 biocthis::use_bioc_issue_template()
@@ -329,6 +346,8 @@ This function was greatly modified in a contribution by [Marcel Ramos (`@LiNk-NY
 ## `use_bioc_news_md()`
 
 `use_bioc_news_md()` creates a `NEWS.md` template file that is pre-populated with information you might want to use for your (future) Bioconductor package. Alternatively, use `usethis::use_news_md()`.
+
+The `NEWS.md` file describes the changes in each version of your package. Bioconductor uses it to make the release announcements, and users can read it with `utils::news(package = "yourpackage")`. The template has a section for the current version of your package with the `NEW FEATURES`, `SIGNIFICANT USER-VISIBLE CHANGES`, and `BUG FIXES` headings. Add a new section at the top every time you change the version of your package, following the [Bioconductor `NEWS` guidelines](https://contributions.bioconductor.org/news.html).
 
 ```{r 'bioc_news'}
 ## Create a template NEWS.md file that is Bioconductor-friendly
@@ -341,7 +360,7 @@ This function was already described in detail in the previous main section. Chec
 
 ## `use_bioc_pkgdown_css()`
 
-`use_bioc_pkgdown_css()` creates the `pkgdown/extra.css` file that configures your `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])` documentation website with Bioconductor's official colors.
+`use_bioc_pkgdown_css()` creates the `pkgdown/extra.css` file that configures your `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])` documentation website with Bioconductor's official colors. `r CRANpkg("pkgdown")` uses this file automatically when it builds your website, so you don't need to change anything else. It was written for the default Bootstrap 3 template of `r CRANpkg("pkgdown")`, so some colors might not apply if you use Bootstrap 5.
 
 ```{r "bioc_pkgdown_css"}
 ## Create the pkgdown/extra.css file to configure pkgdown with
@@ -355,6 +374,8 @@ This function was created after [issue 34](https://github.com/lcolladotor/biocth
 
 `use_bioc_readme_rmd()` creates a `README.Rmd` template file that is pre-populated with information you might want to use for your (future) Bioconductor package such as Bioconductor's installation instructions, how to cite your package and links to the development tools you used. Alternatively, use `usethis::use_readme_rmd()`.
 
+The `README.md` file is the first thing people see in your GitHub repository and on your documentation website. You edit `README.Rmd`, which can include R code, and then create `README.md` with `devtools::build_readme()`. Besides the sections mentioned above, the template has a place for badges (see `use_bioc_badges()`), an example section for showing how to use your package, and the code of conduct section. If your package uses git, this function also adds a git pre-commit hook that stops you from committing changes to `README.Rmd` without an up-to-date `README.md`.
+
 ```{r 'bioc_readme_rmd'}
 ## Create a template README.Rmd file that is Bioconductor-friendly
 biocthis::use_bioc_readme_rmd()
@@ -363,6 +384,8 @@ biocthis::use_bioc_readme_rmd()
 ## `use_bioc_support()`
 
 `use_bioc_support()` creates a template GitHub support template file that is pre-populated with information you might want to use for your (future) Bioconductor package such where to ask for help including the Bioconductor Support website. Alternatively, use `usethis::use_tidy_support()`.
+
+GitHub links to this `.github/SUPPORT.md` file when people open an issue in your repository. It explains how to make a minimal reproducible example, that questions about how to use your package belong on the [Bioconductor Support Website](https://support.bioconductor.org/) with the tag of your package so that you get notified, and that bug reports and feature requests belong on GitHub.
 
 ```{r 'bioc_support'}
 ## Create a template GitHub support file that is Bioconductor-friendly
@@ -377,6 +400,19 @@ biocthis::use_bioc_support()
 ## Create a template vignette file that is Bioconductor-friendly
 biocthis::use_bioc_vignette("biocthispkg", "Introduction to biocthispkg")
 ```
+
+Besides creating the vignette file, `use_bioc_vignette()` adds the packages that the template uses to the `Suggests` field of your `DESCRIPTION` file, sets `VignetteBuilder: knitr`, and adds the files created when rendering the vignette to your `.gitignore` file. Check the [Bioconductor vignette guidelines](https://contributions.bioconductor.org/docs.html#vignettes) for more details.
+
+## `use_tinytest()`
+
+Bioconductor [strongly encourages](https://contributions.bioconductor.org/tests.html) unit tests, which check that your functions work as you expect. Most packages use `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])`, which you can set up with `usethis::use_testthat()`. `use_tinytest()` sets up `r CRANpkg("tinytest")` instead, which is a lightweight alternative without dependencies. It adds `r CRANpkg("tinytest")` to the `Suggests` field of your `DESCRIPTION` file, creates the `inst/tinytest` directory for your test files, and creates the `tests/tinytest.R` file that `R CMD check` uses to run them.
+
+```{r 'tinytest'}
+## Set up tinytest for your unit tests
+biocthis::use_tinytest()
+```
+
+Then, `use_tiny_test()` creates a test file at `inst/tinytest/test_<name>.R`. If you are using RStudio or Positron, and don't specify a name, it uses the name of the R file you have open. This function was contributed by [Marcel Ramos (`@LiNk-NY`)](https://github.com/LiNk-NY).
 
 # Acknowledgments
 

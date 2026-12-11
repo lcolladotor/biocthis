@@ -23,6 +23,29 @@ information on how to install your Bioconductor package, how to cite it,
 and thanks the authors of several packages. It was built on top of the
 original template from \code{usethis::use_readme_rmd()}.
 }
+\details{
+The \code{README.md} file is the first thing people see in your GitHub
+repository and on your \code{pkgdown} documentation website. You edit the
+\code{README.Rmd} file, which can include R code, and then create the
+\code{README.md} file with \code{devtools::build_readme()}. The template includes:
+\itemize{
+\item A place for badges, which you can add with \code{\link[=use_bioc_badges]{use_bioc_badges()}} and
+functions like \code{usethis::use_lifecycle_badge()}.
+\item Installation instructions with \code{BiocManager::install()} from
+Bioconductor, and from GitHub if your package is on GitHub.
+\item An example section, for showing how to use your package.
+\item A citation section, which shows the output of \code{citation("yourpackage")}
+(see \code{\link[=use_bioc_citation]{use_bioc_citation()}}).
+\item A code of conduct section (see \code{\link[=use_bioc_coc]{use_bioc_coc()}}).
+\item A section crediting the tools used for developing your package.
+}
+
+The \code{README.Rmd} file is added to your \code{.Rbuildignore} file. If your
+package uses git, this function also adds a git pre-commit hook that stops
+you from committing changes to \code{README.Rmd} without an up-to-date
+\code{README.md} file. If you already have a \code{README.Rmd} file, \code{usethis} asks
+you whether to overwrite it.
+}
 \examples{
 \dontrun{
 ## Run this function in your package

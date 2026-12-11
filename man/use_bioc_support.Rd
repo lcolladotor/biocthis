@@ -15,6 +15,13 @@ This function is very similar to \code{usethis::use_tidy_support()} except that 
 uses a template from \code{biocthis}.
 }
 \details{
+GitHub links to the \code{.github/SUPPORT.md} file when people open an issue in
+your GitHub repository. This template explains how to ask for help with
+your package: how to make a minimal reproducible example (reprex), to ask
+questions about how to use your package on the Bioconductor Support Site
+(\url{https://support.bioconductor.org/}) with the tag of your package so that
+you get notified, and to report bugs and request features on GitHub.
+
 For more details on how this function came to be, check
 \url{https://github.com/r-lib/usethis/issues/1108}.
 }

@@ -23,9 +23,30 @@ directory where are to reside
 }
 }
 \description{
-This function works similarly to \code{usethis::use_testthat}. It sets up the
+This function works similarly to \code{usethis::use_testthat()}. It sets up the
 minimal files required to make \code{tinytest} compatible with the current
 project.
+}
+\details{
+\code{tinytest} (\url{https://cran.r-project.org/package=tinytest}) is a lightweight
+unit testing framework without dependencies, which you can use instead of
+\code{testthat}. See \url{https://contributions.bioconductor.org/tests.html} for
+the Bioconductor guidelines on unit tests.
+
+\code{use_tinytest()} adds \code{tinytest} to the \code{Suggests} field of your
+\code{DESCRIPTION} file, creates the \code{inst/tinytest} directory where your test
+files will be, and creates a \code{tests/tinytest.R} file. \verb{R CMD check} runs
+\code{tests/tinytest.R}, which runs all your tests with
+\code{tinytest::test_package()}. To run them yourself, install your package and
+run \code{tinytest::test_package("yourpackage")}, or use
+\code{tinytest::run_test_dir("inst/tinytest")} from the root of your package.
+
+\code{use_tiny_test()} creates a test file called \verb{test_<name>.R} in the
+\code{inst/tinytest} directory, and runs \code{use_tinytest()} first if needed. If
+you don't specify \code{name} and you are using RStudio or Positron, it uses
+the name of the R file you have open, so you can create the tests for
+\code{R/foo.R} at \code{inst/tinytest/test_foo.R}. Each test file is a regular R
+script that uses functions like \code{tinytest::expect_equal()}.
 }
 \section{Functions}{
 \itemize{
