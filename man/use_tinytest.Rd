@@ -11,7 +11,8 @@ use_tiny_test(name = NULL, open = interactive())
 }
 \arguments{
 \item{name}{Either a string giving a file name (without directory) or
-\code{NULL} to take the name from the currently open file in RStudio.}
+\code{NULL} to take the name from the currently open file in RStudio or
+Positron.}
 
 \item{open}{Whether to open the file for interactive editing.}
 }

@@ -72,5 +72,5 @@ use_bioc_build_badge("devel")
 }
 }
 \seealso{
-\code{\link[usethis:badges]{usethis::use_badge()}}
+\code{\link[usethis:use_badge]{usethis::use_badge()}}
 }
