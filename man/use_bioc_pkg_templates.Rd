@@ -4,12 +4,29 @@
 \alias{use_bioc_pkg_templates}
 \title{Create a biocthis package template R scripts}
 \usage{
-use_bioc_pkg_templates(open = rlang::is_interactive())
+use_bioc_pkg_templates(
+  open = rlang::is_interactive(),
+  lang = getOption("biocthis.lang", "en")
+)
 }
 \arguments{
 \item{open}{Open the newly created file for editing? Happens in RStudio,
 if applicable, or via \code{utils::file.edit()} otherwise. This argument has the
 same behavior as the \code{open} argument used in \code{usethis} functions.}
+
+\item{lang}{A \code{character(1)} with the language for the comments in the
+scripts: \code{"en"} (English, the default), \code{"ca"} (Catalan), \code{"da"} (Danish),
+\code{"de"} (German), \code{"es"} (Spanish), \code{"fa"} (Persian), \code{"fi"} (Finnish),
+\code{"fr"} (French), \code{"it"} (Italian), \code{"ja"} (Japanese), \code{"ko"} (Korean),
+\code{"lt"} (Lithuanian), \code{"nl"} (Dutch), \code{"nn"} (Norwegian Nynorsk), \code{"pl"}
+(Polish), \code{"pt_BR"} (Brazilian Portuguese), \code{"ru"} (Russian), \code{"tr"}
+(Turkish), \code{"zh_CN"} (Simplified Chinese), or \code{"zh_TW"} (Traditional
+Chinese). These are the codes R uses for its own translations. The case
+doesn't matter, and \code{"pt-BR"} works too. Git terms such as
+commit, branch, push, and pull request are kept in English in every
+language, as they appear in RStudio and on GitHub. You can set the default
+with \code{options(biocthis.lang = "es")} in your \code{.Rprofile} file, which you
+can open with \code{usethis::edit_r_profile()}.}
 }
 \value{
 This function adds and/or replaces the \code{dev} files in your
@@ -47,6 +64,14 @@ For more details on how this function came to be, check:
 \url{https://github.com/r-lib/usethis/issues/1108}
 as well as the "biocthis developer notes" vignette
 \url{https://lcolladotor.github.io/biocthis/articles/biocthis_dev_notes.html}.
+
+The comments in the scripts are available in several languages, which you
+can choose with the \code{lang} argument. The R code is the same in every
+language, and the links point to the guide vignette, which is in English.
+These languages include those of the translations of the Bioconductor
+Code of Conduct at \url{https://www.bioconductor.org/about/code-of-conduct/}
+and those of the R translation teams at
+\url{https://developer.r-project.org/TranslationTeams.html}.
 }
 \examples{
 \dontrun{
@@ -60,4 +85,8 @@ pkgdir <- biocthis_example_pkg()
 
 ## Create the biocthis templates
 biocthis::use_bioc_pkg_templates()
+
+## Create them with comments in Spanish in another example package
+pkgdir_es <- biocthis_example_pkg("biocthisexamplees")
+biocthis::use_bioc_pkg_templates(lang = "es")
 }

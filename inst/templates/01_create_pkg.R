@@ -69,8 +69,11 @@ usethis::create_package("{{Package}}")
 ## usethis::use_description() for more information on how to set some R author
 ## defaults.
 
-## Add package development files from biocthis
-biocthis::use_bioc_pkg_templates()
+## Add package development files from biocthis. These scripts are also
+## available in other languages, such as Spanish (es), with the code below.
+## Check ?biocthis::use_bioc_pkg_templates for all the languages.
+# biocthis::use_bioc_pkg_templates(lang = "es")
+biocthis::use_bioc_pkg_templates({{{lang_arg}}})
 
 ## Move to the next step: setting up Git and GitHub for your package
 rstudioapi::navigateToFile(usethis::proj_path("dev", "02_git_github_setup.R"))

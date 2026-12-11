@@ -25,7 +25,28 @@
 #' as well as the "biocthis developer notes" vignette
 #' <https://lcolladotor.github.io/biocthis/articles/biocthis_dev_notes.html>.
 #'
+#' The comments in the scripts are available in several languages, which you
+#' can choose with the `lang` argument. The R code is the same in every
+#' language, and the links point to the guide vignette, which is in English.
+#' These languages include those of the translations of the Bioconductor
+#' Code of Conduct at <https://www.bioconductor.org/about/code-of-conduct/>
+#' and those of the R translation teams at
+#' <https://developer.r-project.org/TranslationTeams.html>.
+#'
 #' @inheritParams use_bioc_readme_rmd
+#' @param lang A `character(1)` with the language for the comments in the
+#' scripts: `"en"` (English, the default), `"ca"` (Catalan), `"da"` (Danish),
+#' `"de"` (German), `"es"` (Spanish), `"fa"` (Persian), `"fi"` (Finnish),
+#' `"fr"` (French), `"it"` (Italian), `"ja"` (Japanese), `"ko"` (Korean),
+#' `"lt"` (Lithuanian), `"nl"` (Dutch), `"nn"` (Norwegian Nynorsk), `"pl"`
+#' (Polish), `"pt_BR"` (Brazilian Portuguese), `"ru"` (Russian), `"tr"`
+#' (Turkish), `"zh_CN"` (Simplified Chinese), or `"zh_TW"` (Traditional
+#' Chinese). These are the codes R uses for its own translations. The case
+#' doesn't matter, and `"pt-BR"` works too. Git terms such as
+#' commit, branch, push, and pull request are kept in English in every
+#' language, as they appear in RStudio and on GitHub. You can set the default
+#' with `options(biocthis.lang = "es")` in your `.Rprofile` file, which you
+#' can open with `usethis::edit_r_profile()`.
 #'
 #' @return This function adds and/or replaces the `dev` files in your
 #' R package. That is:
@@ -49,42 +70,88 @@
 #'
 #' ## Create the biocthis templates
 #' biocthis::use_bioc_pkg_templates()
-use_bioc_pkg_templates <- function(open = rlang::is_interactive()) {
+#'
+#' ## Create them with comments in Spanish in another example package
+#' pkgdir_es <- biocthis_example_pkg("biocthisexamplees")
+#' biocthis::use_bioc_pkg_templates(lang = "es")
+use_bioc_pkg_templates <- function(
+    open = rlang::is_interactive(),
+    lang = getOption("biocthis.lang", "en")
+) {
+    lang <- .check_lang(lang)
     repo_spec <- get_github_spec()
     data <- list(
         Package = usethis:::project_name(),
         github_spec_lowercase = if (!is.null(repo_spec)) tolower(repo_spec) else
-            ""
+            "",
+        ## Used by 01_create_pkg.R to re-create the scripts in the same language
+        lang_arg = if (lang == "en") "" else paste0('lang = "', lang, '"')
     )
     use_directory("dev")
     use_build_ignore(fs::path("dev"))
     use_git_ignore("dev")
-    use_template(
-        "01_create_pkg.R",
-        fs::path("dev", "01_create_pkg.R"),
-        data = data,
-        package = "biocthis",
-        open = open
-    )
-    use_template(
-        "02_git_github_setup.R",
-        fs::path("dev", "02_git_github_setup.R"),
-        data = data,
-        package = "biocthis",
-        open = open
-    )
-    use_template(
-        "03_core_files.R",
-        fs::path("dev", "03_core_files.R"),
-        data = data,
-        package = "biocthis",
-        open = open
-    )
-    use_template(
-        "04_update.R",
-        fs::path("dev", "04_update.R"),
-        data = data,
-        package = "biocthis",
-        open = open
-    )
+    for (script in .dev_scripts) {
+        use_template(
+            ## The English scripts are at inst/templates and the translations
+            ## at inst/templates/<lang>
+            if (lang == "en") script else file.path(lang, script),
+            fs::path("dev", script),
+            data = data,
+            package = "biocthis",
+            open = open
+        )
+    }
+    invisible(TRUE)
+}
+
+.dev_scripts <- c(
+    "01_create_pkg.R",
+    "02_git_github_setup.R",
+    "03_core_files.R",
+    "04_update.R"
+)
+
+## Languages available for the dev scripts
+## The codes match the ones R uses for its own translations, listed at
+## https://developer.r-project.org/TranslationTeams.html
+.dev_langs <- c(
+    "en" = "English",
+    "ca" = "Catalan",
+    "da" = "Danish",
+    "de" = "German",
+    "es" = "Spanish",
+    "fa" = "Persian",
+    "fi" = "Finnish",
+    "fr" = "French",
+    "it" = "Italian",
+    "ja" = "Japanese",
+    "ko" = "Korean",
+    "lt" = "Lithuanian",
+    "nl" = "Dutch",
+    "nn" = "Norwegian Nynorsk",
+    "pl" = "Polish",
+    "pt_BR" = "Brazilian Portuguese",
+    "ru" = "Russian",
+    "tr" = "Turkish",
+    "zh_CN" = "Simplified Chinese",
+    "zh_TW" = "Traditional Chinese"
+)
+
+## Match the language code ignoring case, and accept "-" instead of "_", such
+## as "pt-br" for "pt_BR"
+.check_lang <- function(lang, call = rlang::caller_env()) {
+    key <- function(x) tolower(gsub("-", "_", x, fixed = TRUE))
+    idx <- if (rlang::is_string(lang)) match(key(lang), key(names(.dev_langs)))
+    if (length(idx) == 0 || is.na(idx)) {
+        cli::cli_abort(
+            c(
+                "{.arg lang} must be one of {.or {.val {names(.dev_langs)}}}.",
+                "x" = "You supplied {.val {lang}}.",
+                "i" = "Check {.help biocthis::use_bioc_pkg_templates} for the
+                language of each code."
+            ),
+            call = call
+        )
+    }
+    names(.dev_langs)[[idx]]
 }

@@ -1,3 +1,21 @@
+# biocthis 1.24.11
+
+NEW FEATURES
+
+* `use_bioc_pkg_templates()` has a new `lang` argument for creating the `dev`
+scripts with comments in one of 19 other languages instead of English (`"en"`,
+the default): Brazilian Portuguese (`"pt_BR"`), Catalan (`"ca"`), Danish
+(`"da"`), Dutch (`"nl"`), Finnish (`"fi"`), French (`"fr"`), German (`"de"`),
+Italian (`"it"`), Japanese (`"ja"`), Korean (`"ko"`), Lithuanian (`"lt"`),
+Norwegian Nynorsk (`"nn"`), Persian (`"fa"`), Polish (`"pl"`), Russian
+(`"ru"`), Simplified Chinese (`"zh_CN"`), Spanish (`"es"`), Traditional Chinese
+(`"zh_TW"`), and Turkish (`"tr"`). These are the languages of the Bioconductor
+Code of Conduct translations and of the R translation teams, with the same
+codes that R uses. You can also set it with the `biocthis.lang` option. The R code is the same in
+every language, which a unit test checks, and Git terms such as commit,
+branch, push, and pull request are kept in English. This addresses
+<https://github.com/lcolladotor/biocthis/issues/50>.
+
 # biocthis 1.24.10
 
 SIGNIFICANT USER-VISIBLE CHANGES
