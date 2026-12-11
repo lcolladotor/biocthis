@@ -8,3 +8,4 @@
 ^pkgdown$
 ^_pkgdown\.yml$
 ^vignettes/articles$
+^docs$
