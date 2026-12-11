@@ -18,7 +18,7 @@ individual badges from the Bioconductor landing page."><!-- mathjax --><script s
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.9</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.10</span>
       </span>
     </div>
 
@@ -110,7 +110,18 @@ released Bioconductor version (or if it is in devel only)</p></li>
 <li><p><code>use_bioc_last_commit_badge()</code>: time since last commit</p></li>
 <li><p><code>use_bioc_dependencies_badge()</code>: number of recursive dependencies needed to
 install the package</p></li>
-</ul></div>
+</ul><p>The badges are added between the <code>&lt;!-- badges: start --&gt;</code> and
+<code>&lt;!-- badges: end --&gt;</code> lines of your <code>README.Rmd</code> (or <code>README.md</code>) file,
+such as the one created by <code><a href="use_bioc_readme_rmd.html">use_bioc_readme_rmd()</a></code>. If your file doesn't
+have these lines, <code>usethis</code> prints the badge code so you can add it
+yourself. Remember to update your <code>README.md</code> file with
+<code><a href="https://devtools.r-lib.org/reference/build_readme.html" class="external-link">devtools::build_readme()</a></code> afterwards.</p>
+<p>The badge images come from Bioconductor, so they only work once
+Bioconductor accepts your package. Before then, they appear as broken
+images. Also, their URLs are for <em>software</em> packages: for annotation,
+experiment data, or workflow packages, edit them to match the badges shown
+on the Bioconductor landing page of your package.</p>
+    </div>
     <div id="see-also">
     <h2>See also</h2>
     <div class="dont-index"><p><code><a href="https://usethis.r-lib.org/reference/badges.html" class="external-link">usethis::use_badge()</a></code></p></div>

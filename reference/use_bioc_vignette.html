@@ -23,7 +23,7 @@ knowledge."><!-- mathjax --><script src="https://cdnjs.cloudflare.com/ajax/libs/
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.9</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.10</span>
       </span>
     </div>
 
@@ -91,18 +91,37 @@ knowledge.</p>
 <dl><dt id="arg-name">name<a class="anchor" aria-label="anchor" href="#arg-name"></a></dt>
 <dd><p>Just like in <code><a href="https://usethis.r-lib.org/reference/use_vignette.html" class="external-link">usethis::use_vignette()</a></code>: base for file name to
 use for new vignette. Should consist only of numbers, letters, _ and -.
-Lower case is recommended.</p></dd>
+Lower case is recommended. A common choice is the name of your package.</p></dd>
 
 
 <dt id="arg-title">title<a class="anchor" aria-label="anchor" href="#arg-title"></a></dt>
 <dd><p>Just like in <code><a href="https://usethis.r-lib.org/reference/use_vignette.html" class="external-link">usethis::use_vignette()</a></code>: the title of the
-vignette.</p></dd>
+vignette, such as <code>"Introduction to yourpackage"</code>.</p></dd>
 
 </dl></div>
     <div id="value">
     <h2>Value</h2>
     <p>This function adds and/or replaces the
 <code>vignettes/&lt;name&gt;.Rmd</code> file in your R package.</p>
+    </div>
+    <div id="details">
+    <h2>Details</h2>
+    <p>Vignettes are long-form guides that show how to use your package with real
+code, and Bioconductor requires at least one. See
+<a href="https://contributions.bioconductor.org/docs.html#vignettes" class="external-link">https://contributions.bioconductor.org/docs.html#vignettes</a> for the
+Bioconductor guidelines. The template uses <code>BiocStyle</code> to format the
+vignette like other Bioconductor vignettes, and has sections for:</p><ul><li><p>installing your package from Bioconductor,</p></li>
+<li><p>the knowledge users need and where they can ask for help,</p></li>
+<li><p>citing your package,</p></li>
+<li><p>a quick start showing how to use your package, which is the part you
+will spend the most time on,</p></li>
+<li><p>reproducibility information, such as the session information, and</p></li>
+<li><p>the bibliography, using <code>RefManageR</code> to cite other packages.</p></li>
+</ul><p>Besides creating <code>vignettes/&lt;name&gt;.Rmd</code>, this function adds the packages
+that the template uses (<code>BiocStyle</code>, <code>knitr</code>, <code>RefManageR</code>, <code>rmarkdown</code>,
+<code>sessioninfo</code>, and <code>testthat</code>) to the <code>Suggests</code> field of your
+<code>DESCRIPTION</code> file, sets <code>VignetteBuilder: knitr</code>, and adds the files
+created when rendering the vignette to your <code>.gitignore</code> file.</p>
     </div>
 
     <div id="ref-examples">
@@ -116,7 +135,7 @@ vignette.</p></dd>
 <span class="r-in"><span><span class="co">## Create an example package for illustrative purposes.</span></span></span>
 <span class="r-in"><span><span class="co">## Note: you do not need to run this for your own package!</span></span></span>
 <span class="r-in"><span><span class="va">pkgdir</span> <span class="op">&lt;-</span> <span class="fu"><a href="biocthis_example_pkg.html">biocthis_example_pkg</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmpzm34ty/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmplbherM/biocthisexample"</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">ℹ</span> Leaving <span style="color: #0000BB;">DESCRIPTION</span> unchanged.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Package</span>: biocthisexample</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Title</span>: What the Package Does (One Line, Title Case)</span>
@@ -129,7 +148,7 @@ vignette.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Config/roxygen2/version</span>: 8.1.2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Encoding</span>: UTF-8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Roxygen</span>: list(markdown = TRUE)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmpzm34ty/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmplbherM/biocthisexample"</span>.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Create a template vignette file that is Bioconductor-friendly</span></span></span>
 <span class="r-in"><span><span class="fu">biocthis</span><span class="fu">::</span><span class="fu">use_bioc_vignette</span><span class="op">(</span><span class="st">"biocthisexample"</span>, <span class="st">"Introduction to biocthisexample"</span><span class="op">)</span></span></span>

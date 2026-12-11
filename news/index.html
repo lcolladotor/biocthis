@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.9</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.10</span>
       </span>
     </div>
 
@@ -63,6 +63,17 @@
       <small>Source: <a href="https://github.com/lcolladotor/biocthis/blob/devel/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="1.25.10" id="biocthis-12510">biocthis 1.25.10<a class="anchor" aria-label="anchor" href="#biocthis-12510"></a></h2>
+<p>SIGNIFICANT USER-VISIBLE CHANGES</p>
+<ul><li>Expanded the documentation of <code><a href="../reference/bioc_badges.html">use_bioc_badges()</a></code>, <code><a href="../reference/use_bioc_citation.html">use_bioc_citation()</a></code>, <code><a href="../reference/use_bioc_coc.html">use_bioc_coc()</a></code>, <code><a href="../reference/use_bioc_feature_request_template.html">use_bioc_feature_request_template()</a></code>, <code><a href="../reference/use_bioc_issue_template.html">use_bioc_issue_template()</a></code>, <code><a href="../reference/use_bioc_news_md.html">use_bioc_news_md()</a></code>, <code><a href="../reference/use_bioc_pkgdown_css.html">use_bioc_pkgdown_css()</a></code>, <code><a href="../reference/use_bioc_readme_rmd.html">use_bioc_readme_rmd()</a></code>, <code><a href="../reference/use_bioc_support.html">use_bioc_support()</a></code>, <code><a href="../reference/use_bioc_vignette.html">use_bioc_vignette()</a></code>, and <code><a href="../reference/use_tinytest.html">use_tinytest()</a></code>, as well as their sections in the main vignette, which now also covers <code><a href="../reference/use_bioc_coc.html">use_bioc_coc()</a></code> and <code><a href="../reference/use_tinytest.html">use_tinytest()</a></code>. The documentation now explains what each function creates, what is in each template, and what to do next, without requiring users to read the <code>usethis</code> documentation. This addresses <a href="https://github.com/lcolladotor/biocthis/issues/46" class="external-link uri">https://github.com/lcolladotor/biocthis/issues/46</a>.</li>
+</ul><p>BUG FIXES</p>
+<ul><li>The <code>inst/CITATION</code> file created by <code><a href="../reference/use_bioc_citation.html">use_bioc_citation()</a></code> now includes the title of your package. Before, the title was empty, so <code><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation()</a></code> failed for your package. Its note also no longer repeats the package name at the end of the GitHub URL, which also affected the <code>biocthis</code> citation.</li>
+<li>
+<code><a href="../reference/use_tinytest.html">use_tinytest()</a></code> now adds <code>tinytest</code> to the <code>Suggests</code> field of your <code>DESCRIPTION</code> file, which <code>R CMD check</code> requires since <code>tests/tinytest.R</code> uses it.</li>
+<li>
+<code><a href="../reference/use_bioc_pkgdown_css.html">use_bioc_pkgdown_css()</a></code> now adds the <code>pkgdown</code> directory to your <code>.Rbuildignore</code> file, which avoids a <code>R CMD check</code> NOTE about a non-standard top-level directory.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="page-header" data-toc-text="1.25.9" id="biocthis-1259">biocthis 1.25.9<a class="anchor" aria-label="anchor" href="#biocthis-1259"></a></h2>
 <p>NEW FEATURES</p>

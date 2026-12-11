@@ -18,7 +18,7 @@ colors that will make your pkgdown documentation websites much cooler ^_^."><!--
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.9</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.10</span>
       </span>
     </div>
 
@@ -81,7 +81,15 @@ your R package.</p>
     </div>
     <div id="details">
     <h2>Details</h2>
-    <p>For more details on how this function came to be, check
+    <p><code>pkgdown</code> (<a href="https://pkgdown.r-lib.org/" class="external-link">https://pkgdown.r-lib.org/</a>) creates a documentation website for
+your package. When it builds your website, it automatically uses the
+<code>pkgdown/extra.css</code> file if it exists, so you don't need to change anything
+else. This file uses the Bioconductor colors for the navigation bar, the
+headings, and the buttons for copying code. It was written for the default
+Bootstrap 3 template of <code>pkgdown</code>, so if you use Bootstrap 5
+(<code>template: bootstrap: 5</code> in your <code>_pkgdown.yml</code> file), some colors might
+not apply. The <code>pkgdown</code> directory is added to your <code>.Rbuildignore</code> file.</p>
+<p>For more details on how this function came to be, check
 <a href="https://github.com/lcolladotor/biocthis/issues/34" class="external-link">https://github.com/lcolladotor/biocthis/issues/34</a>.</p>
     </div>
 
@@ -95,7 +103,7 @@ your R package.</p>
 <span class="r-in"><span><span class="co">## Create an example package for illustrative purposes.</span></span></span>
 <span class="r-in"><span><span class="co">## Note: you do not need to run this for your own package!</span></span></span>
 <span class="r-in"><span><span class="va">pkgdir</span> <span class="op">&lt;-</span> <span class="fu"><a href="biocthis_example_pkg.html">biocthis_example_pkg</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmpzm34ty/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmplbherM/biocthisexample"</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">ℹ</span> Leaving <span style="color: #0000BB;">DESCRIPTION</span> unchanged.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Package</span>: biocthisexample</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Title</span>: What the Package Does (One Line, Title Case)</span>
@@ -108,11 +116,12 @@ your R package.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Config/roxygen2/version</span>: 8.1.2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Encoding</span>: UTF-8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Roxygen</span>: list(markdown = TRUE)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmpzm34ty/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmplbherM/biocthisexample"</span>.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Create a css file to style your pkgdown website in Bioconductor colors</span></span></span>
 <span class="r-in"><span><span class="fu">biocthis</span><span class="fu">::</span><span class="fu">use_bioc_pkgdown_css</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">pkgdown/</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Adding <span style="color: #0000BB;">"^pkgdown$"</span> to <span style="color: #0000BB;">.Rbuildignore</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">pkgdown/extra.css</span>.</span>
 </code></pre></div>
     </div>

@@ -21,7 +21,7 @@ original template from usethis::use_readme_rmd()."><!-- mathjax --><script src="
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.9</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.10</span>
       </span>
     </div>
 
@@ -96,6 +96,26 @@ same behavior as the <code>open</code> argument used in <code>usethis</code> fun
 R package. It's useful to use <code><a href="https://devtools.r-lib.org/reference/build_readme.html" class="external-link">devtools::build_readme()</a></code> after running
 this function or whenever you update the <code>README.Rmd</code> file.</p>
     </div>
+    <div id="details">
+    <h2>Details</h2>
+    <p>The <code>README.md</code> file is the first thing people see in your GitHub
+repository and on your <code>pkgdown</code> documentation website. You edit the
+<code>README.Rmd</code> file, which can include R code, and then create the
+<code>README.md</code> file with <code><a href="https://devtools.r-lib.org/reference/build_readme.html" class="external-link">devtools::build_readme()</a></code>. The template includes:</p><ul><li><p>A place for badges, which you can add with <code><a href="bioc_badges.html">use_bioc_badges()</a></code> and
+functions like <code><a href="https://usethis.r-lib.org/reference/badges.html" class="external-link">usethis::use_lifecycle_badge()</a></code>.</p></li>
+<li><p>Installation instructions with <code><a href="https://bioconductor.github.io/BiocManager/reference/install.html" class="external-link">BiocManager::install()</a></code> from
+Bioconductor, and from GitHub if your package is on GitHub.</p></li>
+<li><p>An example section, for showing how to use your package.</p></li>
+<li><p>A citation section, which shows the output of <code>citation("yourpackage")</code>
+(see <code><a href="use_bioc_citation.html">use_bioc_citation()</a></code>).</p></li>
+<li><p>A code of conduct section (see <code><a href="use_bioc_coc.html">use_bioc_coc()</a></code>).</p></li>
+<li><p>A section crediting the tools used for developing your package.</p></li>
+</ul><p>The <code>README.Rmd</code> file is added to your <code>.Rbuildignore</code> file. If your
+package uses git, this function also adds a git pre-commit hook that stops
+you from committing changes to <code>README.Rmd</code> without an up-to-date
+<code>README.md</code> file. If you already have a <code>README.Rmd</code> file, <code>usethis</code> asks
+you whether to overwrite it.</p>
+    </div>
 
     <div id="ref-examples">
     <h2>Examples</h2>
@@ -107,7 +127,7 @@ this function or whenever you update the <code>README.Rmd</code> file.</p>
 <span class="r-in"><span><span class="co">## Create an example package for illustrative purposes.</span></span></span>
 <span class="r-in"><span><span class="co">## Note: you do not need to run this for your own package!</span></span></span>
 <span class="r-in"><span><span class="va">pkgdir</span> <span class="op">&lt;-</span> <span class="fu"><a href="biocthis_example_pkg.html">biocthis_example_pkg</a></span><span class="op">(</span>use_git <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmpzm34ty/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmplbherM/biocthisexample"</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">ℹ</span> Leaving <span style="color: #0000BB;">DESCRIPTION</span> unchanged.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Package</span>: biocthisexample</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Title</span>: What the Package Does (One Line, Title Case)</span>
@@ -120,7 +140,7 @@ this function or whenever you update the <code>README.Rmd</code> file.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Config/roxygen2/version</span>: 8.1.2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Encoding</span>: UTF-8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Roxygen</span>: list(markdown = TRUE)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmpzm34ty/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmplbherM/biocthisexample"</span>.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Create a template README.Rmd file that is Bioconductor-friendly</span></span></span>
 <span class="r-in"><span><span class="fu">biocthis</span><span class="fu">::</span><span class="fu">use_bioc_readme_rmd</span><span class="op">(</span><span class="op">)</span></span></span>

@@ -21,7 +21,7 @@ to pick and choose the parts you like best from each."><!-- mathjax --><script s
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.9</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.10</span>
       </span>
     </div>
 
@@ -85,6 +85,25 @@ to pick and choose the parts you like best from each.</p>
     <p>This function adds and/or replaces the <code>inst/CITATION</code> file in your
 R package.</p>
     </div>
+    <div id="details">
+    <h2>Details</h2>
+    <p>The <code>inst/CITATION</code> file controls what <code>citation("yourpackage")</code> shows,
+which is also displayed on the Bioconductor landing page of your package.
+See <a href="https://contributions.bioconductor.org/citation.html" class="external-link">https://contributions.bioconductor.org/citation.html</a> for the
+Bioconductor guidelines. The template has two entries:</p><ul><li><p>A <code>manual</code> entry for the package itself, which uses the title from your
+<code>DESCRIPTION</code> file, the Bioconductor DOI of your package
+(<code>10.18129/B9.bioc.yourpackage</code>, which Bioconductor creates once your
+package is accepted), and a note with the GitHub URL and the version of
+your package.</p></li>
+<li><p>An <code>article</code> entry for a paper describing your package, such as a
+pre-print on bioRxiv. Its DOI and URL are placeholders (<code>TODO</code>) for you to
+update once you have a paper, or to remove until then.</p></li>
+</ul><p>Both entries use the owner of your GitHub repository as the author. Replace
+it with the actual authors using <code><a href="https://rdrr.io/r/utils/person.html" class="external-link">person()</a></code>, for example
+<code>c(person("Jane", "Doe"), person("John", "Smith"))</code>. You can check the
+result with <code>citation("yourpackage")</code> after installing your package, or
+with <code>utils::readCitationFile("inst/CITATION")</code>.</p>
+    </div>
 
     <div id="ref-examples">
     <h2>Examples</h2>
@@ -96,7 +115,7 @@ R package.</p>
 <span class="r-in"><span><span class="co">## Create an example package for illustrative purposes.</span></span></span>
 <span class="r-in"><span><span class="co">## Note: you do not need to run this for your own package!</span></span></span>
 <span class="r-in"><span><span class="va">pkgdir</span> <span class="op">&lt;-</span> <span class="fu"><a href="biocthis_example_pkg.html">biocthis_example_pkg</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmpzm34ty/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmplbherM/biocthisexample"</span>.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Package</span>: biocthisexample</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Title</span>: What the Package Does (One Line, Title Case)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Version</span>: 0.0.0.9000</span>
@@ -108,7 +127,7 @@ R package.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Config/roxygen2/version</span>: 8.1.2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Encoding</span>: UTF-8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Roxygen</span>: list(markdown = TRUE)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmpzm34ty/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmplbherM/biocthisexample"</span>.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Create a template CITATION file that is Bioconductor-friendly</span></span></span>
 <span class="r-in"><span><span class="fu">biocthis</span><span class="fu">::</span><span class="fu">use_bioc_citation</span><span class="op">(</span><span class="op">)</span></span></span>
