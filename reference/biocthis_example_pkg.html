@@ -20,7 +20,7 @@ to use under typical working conditions."><!-- mathjax --><script src="https://c
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.15</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.16</span>
       </span>
     </div>
 
@@ -37,14 +37,27 @@ to use under typical working conditions."><!-- mathjax --><script src="https://c
 
     <span class="caret"></span>
   </a>
-  <ul class="dropdown-menu" role="menu"><li>
-      <a href="../articles/biocthis_dev_notes.html">biocthis developer notes</a>
-    </li>
+  <ul class="dropdown-menu" role="menu"><li class="divider"></li>
+    <li class="dropdown-header">English</li>
     <li>
       <a href="../articles/biocthis_dev_scripts.html">Guide to the biocthis dev scripts</a>
     </li>
     <li>
       <a href="../articles/biocthis_workshop.html">Workshop: R/Bioconductor package development with biocthis</a>
+    </li>
+    <li>
+      <a href="../articles/biocthis_dev_notes.html">biocthis developer notes</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Español</li>
+    <li>
+      <a href="../articles/biocthis_dev_scripts_es.html">Guía de los scripts dev de biocthis</a>
+    </li>
+    <li>
+      <a href="../articles/biocthis_es.html">Introducción a biocthis</a>
+    </li>
+    <li>
+      <a href="../articles/biocthis_workshop_es.html">Taller: desarrollo de paquetes de R/Bioconductor con biocthis</a>
     </li>
   </ul></li>
 <li>
@@ -106,6 +119,9 @@ and uses <code><a href="https://usethis.r-lib.org/reference/proj_utils.html" cla
 do not need to rely on <code><a href="https://usethis.r-lib.org/reference/proj_utils.html" class="external-link">usethis::proj_set()</a></code> under typical scenarios. In
 other words, if you are running R interactively, <code>usethis</code> will set the
 directory for you.</p>
+<p>If an example package with the same <code>name</code> already exists, such as one
+created by another vignette or example in the same R session, this function
+removes it first, so that you always start from a new package.</p>
 <p>Check
 <a href="https://github.com/lcolladotor/biocthis/commit/dc387807623f0e945432d15f0d0f899de1b1dd9d#r39102094" class="external-link">https://github.com/lcolladotor/biocthis/commit/dc387807623f0e945432d15f0d0f899de1b1dd9d#r39102094</a>
 for more details that motivated this function.</p>
@@ -116,7 +132,10 @@ for more details that motivated this function.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Create an example temporary package for illustrative purposes</span></span></span>
 <span class="r-in"><span><span class="va">pkgdir</span> <span class="op">&lt;-</span> <span class="fu">biocthis_example_pkg</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmp3QKeWg/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">./</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmp89A1tx/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">R/</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">DESCRIPTION</span>.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Package</span>: biocthisexample</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Title</span>: What the Package Does (One Line, Title Case)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Version</span>: 0.0.0.9000</span>
@@ -128,7 +147,8 @@ for more details that motivated this function.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Config/roxygen2/version</span>: 8.1.2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Encoding</span>: UTF-8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Roxygen</span>: list(markdown = TRUE)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmp3QKeWg/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">NAMESPACE</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmp89A1tx/biocthisexample"</span>.</span>
 </code></pre></div>
     </div>
   </div>

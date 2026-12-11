@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.15</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.16</span>
       </span>
     </div>
 
@@ -34,14 +34,27 @@
 
     <span class="caret"></span>
   </a>
-  <ul class="dropdown-menu" role="menu"><li>
-      <a href="../articles/biocthis_dev_notes.html">biocthis developer notes</a>
-    </li>
+  <ul class="dropdown-menu" role="menu"><li class="divider"></li>
+    <li class="dropdown-header">English</li>
     <li>
       <a href="../articles/biocthis_dev_scripts.html">Guide to the biocthis dev scripts</a>
     </li>
     <li>
       <a href="../articles/biocthis_workshop.html">Workshop: R/Bioconductor package development with biocthis</a>
+    </li>
+    <li>
+      <a href="../articles/biocthis_dev_notes.html">biocthis developer notes</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Español</li>
+    <li>
+      <a href="../articles/biocthis_dev_scripts_es.html">Guía de los scripts dev de biocthis</a>
+    </li>
+    <li>
+      <a href="../articles/biocthis_es.html">Introducción a biocthis</a>
+    </li>
+    <li>
+      <a href="../articles/biocthis_workshop_es.html">Taller: desarrollo de paquetes de R/Bioconductor con biocthis</a>
     </li>
   </ul></li>
 <li>
@@ -66,6 +79,15 @@
       <small>Source: <a href="https://github.com/lcolladotor/biocthis/blob/devel/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="1.25.16" id="biocthis-12516">biocthis 1.25.16<a class="anchor" aria-label="anchor" href="#biocthis-12516"></a></h2>
+<p>SIGNIFICANT USER-VISIBLE CHANGES</p>
+<ul><li>
+<code><a href="../reference/biocthis_example_pkg.html">biocthis_example_pkg()</a></code> now removes an existing example package with the same name before creating a new one. This way, vignettes and examples that run in the same R session always start from a new package, which <code>R CMD build</code> needs to build the vignettes that use the same example package.</li>
+</ul><p>DOCUMENTATION</p>
+<ul><li>Added Spanish translations of the “Introduction to biocthis”, “Guide to the biocthis dev scripts”, and “Workshop: R/Bioconductor package development with biocthis” vignettes: <code><a href="../articles/biocthis_es.html">vignette("biocthis_es", package = "biocthis")</a></code>, <code><a href="../articles/biocthis_dev_scripts_es.html">vignette("biocthis_dev_scripts_es", package = "biocthis")</a></code>, and <code><a href="../articles/biocthis_workshop_es.html">vignette("biocthis_workshop_es", package = "biocthis")</a></code>. The Spanish <code>dev</code> scripts from <code>use_bioc_pkg_templates(lang = "es")</code> now link to the Spanish guide. The English vignettes link to their translations, and the documentation website groups the vignettes by language.</li>
+<li>Translations into the other languages of the <code>dev</code> scripts can be added as articles of the documentation website, without making the package larger. The <code>vignettes/articles/README.md</code> file explains how, and a new test checks that the translations have the same code as the English vignettes.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="page-header" data-toc-text="1.25.15" id="biocthis-12515">biocthis 1.25.15<a class="anchor" aria-label="anchor" href="#biocthis-12515"></a></h2>
 <p>DOCUMENTATION</p>

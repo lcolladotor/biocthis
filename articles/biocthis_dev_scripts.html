@@ -32,7 +32,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.15</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.16</span>
       </span>
     </div>
 
@@ -51,14 +51,27 @@
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu">
-<li>
-      <a href="../articles/biocthis_dev_notes.html">biocthis developer notes</a>
-    </li>
+<li class="divider"></li>
+    <li class="dropdown-header">English</li>
     <li>
       <a href="../articles/biocthis_dev_scripts.html">Guide to the biocthis dev scripts</a>
     </li>
     <li>
       <a href="../articles/biocthis_workshop.html">Workshop: R/Bioconductor package development with biocthis</a>
+    </li>
+    <li>
+      <a href="../articles/biocthis_dev_notes.html">biocthis developer notes</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Español</li>
+    <li>
+      <a href="../articles/biocthis_dev_scripts_es.html">Guía de los scripts dev de biocthis</a>
+    </li>
+    <li>
+      <a href="../articles/biocthis_es.html">Introducción a biocthis</a>
+    </li>
+    <li>
+      <a href="../articles/biocthis_workshop_es.html">Taller: desarrollo de paquetes de R/Bioconductor con biocthis</a>
     </li>
   </ul>
 </li>
@@ -104,6 +117,7 @@ University<br><a class="author_email" href="mailto:#"></a><a href="mailto:lcolla
 
     
     
+<p>This guide is also available in: <a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html" class="external-link">Español</a>.</p>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
@@ -156,8 +170,9 @@ Traditional Chinese (<code>"zh_TW"</code>), and Turkish
 (<code>"tr"</code>). These are the same codes R uses for its own
 translations. The R code is the same in every language, and Git terms
 such as commit, branch, push, and pull request stay in English, as they
-appear in RStudio and on GitHub. This guide is only available in
-English.</li>
+appear in RStudio and on GitHub. Each script links to this guide in its
+language when there is a translation of it, and to this English version
+otherwise.</li>
 <li>
 <strong>Run the scripts one line at a time</strong>, not with
 <code><a href="https://rdrr.io/r/base/source.html" class="external-link">source()</a></code>. Many steps open a browser, ask you a question, or
@@ -622,7 +637,7 @@ vignette</a> explains what to check.</p>
 <div class="section level2">
 <h2 id="reproducibility">Reproducibility<a class="anchor" aria-label="anchor" href="#reproducibility"></a>
 </h2>
-<p>This guide was generated on 2026-12-11 20:30:30.064543 with the
+<p>This guide was generated on 2026-12-11 20:52:51.825495 with the
 following R session.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">sessioninfo</span><span class="fu">::</span><span class="fu"><a href="https://sessioninfo.r-lib.org/reference/session_info.html" class="external-link">session_info</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -645,7 +660,7 @@ following R session.</p>
 <span><span class="co">#&gt;  askpass       1.2.1   <span style="color: #555555;">2024-10-04</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  BiocManager   1.30.27 <span style="color: #555555;">2025-11-14</span> <span style="color: #555555;">[2]</span> <span style="color: #555555;">CRAN (R 4.6.2)</span></span></span>
 <span><span class="co">#&gt;  BiocStyle   * 2.42.0  <span style="color: #555555;">2026-11-23</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor 3.24 (R 4.6.2)</span></span></span>
-<span><span class="co">#&gt;  biocthis    * 1.25.15 <span style="color: #555555;">2026-12-11</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor</span></span></span>
+<span><span class="co">#&gt;  biocthis    * 1.25.16 <span style="color: #555555;">2026-12-11</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor</span></span></span>
 <span><span class="co">#&gt;  bookdown      0.48    <span style="color: #555555;">2026-08-28</span> <span style="color: #555555;">[1]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  bslib         0.12.0  <span style="color: #555555;">2026-08-04</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  cachem        1.1.0   <span style="color: #555555;">2024-05-16</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
