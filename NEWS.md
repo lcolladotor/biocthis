@@ -1,3 +1,18 @@
+# biocthis 1.25.2
+
+BUG FIXES
+
+* @adityaruplaha fixed `bioc_style()` as noted at
+<https://github.com/lcolladotor/biocthis/pull/60>. This fixes Bioconductor-style
+indentation: the arguments of function declarations are now indented by
+`indent_by` spaces (4 by default) instead of 6, which `BiocCheck` flagged since
+6 is not a multiple of 4. See
+<https://github.com/lcolladotor/biocthis/issues/59> for more details.
+* `bioc_style()` now checks that the `styler` indention rules it overrides
+still exist, so a future renaming of these rules in `styler` results in an
+error instead of silently producing the wrong indentation. Added unit tests
+for `bioc_style()`.
+
 # biocthis 1.25.1
 
 SIGNIFICANT USER-VISIBLE CHANGES

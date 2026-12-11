@@ -45,6 +45,26 @@
 #' styler::style_pkg(pkgdir, transformers = biocthis::bioc_style())
 bioc_style <- function(indent_by = 4, ...) {
     bioc_style <- styler::tidyverse_style(indent_by = indent_by, ...)
+    ## Assigning to a rule name that styler no longer uses silently adds a new
+    ## rule instead of replacing the existing one, which is what caused
+    ## https://github.com/lcolladotor/biocthis/issues/59. So check that the
+    ## rules we override still exist. There are no indention rules at all
+    ## when the 'scope' argument excludes indention.
+    overridden_rules <- c(
+        "update_indention_reference_function_declaration",
+        "unindent_function_declaration"
+    )
+    missing_rules <-
+        setdiff(overridden_rules, names(bioc_style$indention))
+    if (length(bioc_style$indention) > 0 && length(missing_rules) > 0) {
+        stop(
+            "styler::tidyverse_style() no longer has the indention rule(s) ",
+            paste0("'", missing_rules, "'", collapse = ", "),
+            " that biocthis::bioc_style() overrides. Please report this at ",
+            "https://github.com/lcolladotor/biocthis/issues.",
+            call. = FALSE
+        )
+    }
     ## Bioconductor indents by a fixed amount, so the arguments of a function
     ## declaration are never aligned to the opening parenthesis. Override the
     ## two tidyverse rules that implement that alignment: the first one sets
