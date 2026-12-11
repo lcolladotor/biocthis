@@ -32,7 +32,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.3</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.4</span>
       </span>
     </div>
 
@@ -180,7 +180,7 @@ cite the package and the overall approach. Thank you!</p>
 <span><span class="co">#&gt;   Bioconductor packages_. doi:10.18129/B9.bioc.biocthis</span></span>
 <span><span class="co">#&gt;   &lt;https://doi.org/10.18129/B9.bioc.biocthis&gt;.</span></span>
 <span><span class="co">#&gt;   https://github.com/lcolladotor/biocthisbiocthis - R package version</span></span>
-<span><span class="co">#&gt;   1.25.3, &lt;http://www.bioconductor.org/packages/biocthis&gt;.</span></span>
+<span><span class="co">#&gt;   1.25.4, &lt;http://www.bioconductor.org/packages/biocthis&gt;.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Collado-Torres L (2026). "Automate package and project setup for</span></span>
 <span><span class="co">#&gt;   Bioconductor packages." _bioRxiv_. doi:10.1101/TODO</span></span>
@@ -230,8 +230,8 @@ scenario, you would be working inside your R package and would not run
 <code class="sourceCode R"><span><span class="co">## Create an example package for illustrative purposes.</span></span>
 <span><span class="co">## Note: you do not need to run this for your own package!</span></span>
 <span><span class="va">pkgdir</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/biocthis_example_pkg.html">biocthis_example_pkg</a></span><span class="op">(</span><span class="st">"biocthispkg"</span>, use_git <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">/tmp/Rtmpym48vr/biocthispkg/</span>.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmpym48vr/biocthispkg"</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">/tmp/RtmpaeE16D/biocthispkg/</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpaeE16D/biocthispkg"</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Creating <span style="color: #0000BB;">R/</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">DESCRIPTION</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">Package</span>: biocthispkg</span></span>
@@ -247,8 +247,8 @@ scenario, you would be working inside your R package and would not run
 <span><span class="co">#&gt; <span style="color: #0000BB;">Roxygen</span>: list(markdown = TRUE)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">NAMESPACE</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"&lt;no active project&gt;"</span>.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/Rtmpym48vr/biocthispkg"</span>.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Initialising Git repo at <span style="color: #0000BB;">/tmp/Rtmpym48vr/biocthispkg</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpaeE16D/biocthispkg"</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Initialising Git repo at <span style="color: #0000BB;">/tmp/RtmpaeE16D/biocthispkg</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Adding <span style="color: #0000BB;">".Rproj.user"</span>, <span style="color: #0000BB;">".Rhistory"</span>, <span style="color: #0000BB;">".RData"</span>, <span style="color: #0000BB;">".httr-oauth"</span>, <span style="color: #0000BB;">".DS_Store"</span>, and</span></span>
 <span><span class="co">#&gt;   <span style="color: #0000BB;">".quarto"</span> to <span style="color: #0000BB;">.gitignore</span>.</span></span></code></pre></div>
 <p>Once you have created a package, you can use
@@ -634,6 +634,63 @@ for creating a <code>docker</code> image at the end.</li>
 </ul>
 </div>
 <div class="section level4">
+<h4 id="after-a-new-bioconductor-release">After a new Bioconductor release<a class="anchor" aria-label="anchor" href="#after-a-new-bioconductor-release"></a>
+</h4>
+<p>Bioconductor releases a new version twice a year, typically in April
+and October. Since <em><a href="https://bioconductor.org/packages/3.24/biocthis" class="external-link">biocthis</a></em>
+version 1.17.4, the GHA workflow created by
+<code><a href="../reference/use_bioc_github_action.html">use_bioc_github_action()</a></code> adapts to new Bioconductor
+releases on its own. Here is what you need to know.</p>
+<ul>
+<li>
+<strong>Usually, you do not need to do anything.</strong> If the
+<strong><code>bioc_version</code></strong> environment variable at the
+top of your workflow is <code>"bioc-release"</code> (the default) or
+<code>"bioc-devel"</code>, every run reads <a href="https://bioconductor.org/config.yaml" class="external-link uri">https://bioconductor.org/config.yaml</a> to find the current
+Bioconductor version, the matching R version, and the Bioconductor
+docker image to use. The R package caches are specific to each
+Bioconductor version, so the first run after a release builds new caches
+and will be slower than usual.</li>
+<li>
+<strong>Pinned versions do not change.</strong> If you set
+<strong><code>bioc_version</code></strong> to a specific number such as
+<code>"3.22"</code>, the workflow keeps testing with that Bioconductor
+version until you edit it. This is useful for a release branch (see
+below), but otherwise you might want to switch back to
+<code>"bioc-release"</code>.</li>
+<li>
+<strong>Re-run <code><a href="../reference/use_bioc_github_action.html">use_bioc_github_action()</a></code> to get
+improvements, not because of a release.</strong> The top of your
+workflow file says which version of <em><a href="https://bioconductor.org/packages/3.24/biocthis" class="external-link">biocthis</a></em>
+created it. Workflows created before version 1.17.4 (they have no
+<strong><code>bioc_version</code></strong> line) do need to be
+re-created once. After that, check the <a href="https://lcolladotor.github.io/biocthis/news/index.html" class="external-link"><em>[biocthis](https://bioconductor.org/packages/3.24/biocthis)</em>
+NEWS</a> for updates to the workflow, such as newer versions of the
+GitHub actions it uses, then update <em><a href="https://bioconductor.org/packages/3.24/biocthis" class="external-link">biocthis</a></em>
+and run <code><a href="../reference/use_bioc_github_action.html">use_bioc_github_action()</a></code> again. This replaces your
+workflow file, so re-apply any manual edits you made to it.</li>
+<li>
+<strong>If your package is on Bioconductor</strong>, the
+Bioconductor team bumps the version of your package on the
+<code>devel</code> branch and creates a new <code>RELEASE_X_Y</code>
+branch on <a href="https://git.bioconductor.org" class="external-link uri">https://git.bioconductor.org</a>. Sync these changes to
+GitHub with <code>git fetch upstream</code>,
+<code>git merge upstream/devel</code>, and
+<code>git push origin devel</code>, as described in the <a href="https://contributions.bioconductor.org/git-version-control.html#sync-existing-repositories" class="external-link">Bioconductor
+git documentation</a>. If you also want to test the new
+<code>RELEASE_X_Y</code> branch on GitHub, push it to GitHub and set
+<strong><code>bioc_version</code></strong> to its version number, such
+as <code>"3.22"</code> for <code>RELEASE_3_22</code>, on that branch.
+That way, it will keep testing with that Bioconductor version after the
+next release.</li>
+<li>
+<strong>Around the April release</strong>, Bioconductor devel uses
+R-devel until the new R version is released. This is when the issues
+described below are more likely, particularly if you use
+<code>"bioc-devel"</code>.</li>
+</ul>
+</div>
+<div class="section level4">
 <h4 id="notes-about-gha-workflows">Notes about GHA workflows<a class="anchor" aria-label="anchor" href="#notes-about-gha-workflows"></a>
 </h4>
 <p>Using a GitHub Actions workflow with Bioconductor-devel (R-devel six
@@ -879,9 +936,9 @@ Cheng, Chang, and Iannone, 2026)</li>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://yihui.org/knitr/" class="external-link">"knitr"</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/knit.html" class="external-link">knit</a></span><span class="op">(</span><span class="st">"biocthis.Rmd"</span>, tangle <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>Date the vignette was generated.</p>
-<pre><code><span><span class="co">#&gt; [1] "2026-12-11 14:47:07 UTC"</span></span></code></pre>
+<pre><code><span><span class="co">#&gt; [1] "2026-12-11 14:55:30 UTC"</span></span></code></pre>
 <p>Wallclock time spent generating the vignette.</p>
-<pre><code><span><span class="co">#&gt; Time difference of 4.314 secs</span></span></code></pre>
+<pre><code><span><span class="co">#&gt; Time difference of 3.322 secs</span></span></code></pre>
 <p><code>R</code> session information.</p>
 <pre><code><span><span class="co">#&gt; <span style="color: #00BBBB; font-weight: bold;">─ Session info ───────────────────────────────────────────────────────────────────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt;  <span style="color: #555555; font-style: italic;">setting </span> <span style="color: #555555; font-style: italic;">value</span></span></span>
@@ -903,7 +960,7 @@ Cheng, Chang, and Iannone, 2026)</li>
 <span><span class="co">#&gt;  bibtex        0.5.3   <span style="color: #555555;">2026-09-22</span> <span style="color: #555555;">[1]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  BiocManager   1.30.27 <span style="color: #555555;">2025-11-14</span> <span style="color: #555555;">[2]</span> <span style="color: #555555;">CRAN (R 4.6.2)</span></span></span>
 <span><span class="co">#&gt;  BiocStyle   * 2.42.0  <span style="color: #555555;">2026-11-23</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor 3.24 (R 4.6.2)</span></span></span>
-<span><span class="co">#&gt;  biocthis    * 1.25.3  <span style="color: #555555;">2026-12-11</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor</span></span></span>
+<span><span class="co">#&gt;  biocthis    * 1.25.4  <span style="color: #555555;">2026-12-11</span> <span style="color: #555555;">[1]</span> <span style="color: #555555;">Bioconductor</span></span></span>
 <span><span class="co">#&gt;  bookdown      0.48    <span style="color: #555555;">2026-08-28</span> <span style="color: #555555;">[1]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  brio          1.1.5   <span style="color: #555555;">2024-04-24</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
 <span><span class="co">#&gt;  bslib         0.12.0  <span style="color: #555555;">2026-08-04</span> <span style="color: #555555;">[2]</span> <span style="color: #BB00BB; font-weight: bold;">RSPM (R 4.6.0)</span></span></span>
@@ -992,7 +1049,7 @@ for R</em>. R package version 2.32. 2026. URL:
 <a id="bib-colladotorres2026automate"></a><a href="#cite-colladotorres2026automate">[2]</a><cite>
 L. Collado-Torres. <em>Automate package and project setup for
 Bioconductor packages</em>. <a href="https://github.com/lcolladotor/biocthisbiocthis" class="external-link uri">https://github.com/lcolladotor/biocthisbiocthis</a> - R
-package version 1.25.3. 2026. DOI:
+package version 1.25.4. 2026. DOI:
 <a href="https://doi.org/10.18129/B9.bioc.biocthis" class="external-link">10.18129/B9.bioc.biocthis</a>.
 URL:
 <a href="http://www.bioconductor.org/packages/biocthis" class="external-link">http://www.bioconductor.org/packages/biocthis</a>.</cite>
