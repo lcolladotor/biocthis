@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.3</span>
       </span>
     </div>
 
@@ -60,6 +60,13 @@
       <small>Source: <a href="https://github.com/lcolladotor/biocthis/blob/devel/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="1.25.3" id="biocthis-1253">biocthis 1.25.3<a class="anchor" aria-label="anchor" href="#biocthis-1253"></a></h2>
+<p>NEW FEATURES</p>
+<ul><li>
+<code><a href="../reference/use_bioc_github_action.html">use_bioc_github_action()</a></code> gained the <code>os</code> argument for choosing which operating systems to run <code>R CMD check</code> on. By default, these are <code>"linux"</code>, <code>"macOS"</code>, and <code>"windows"</code>. This sets the new <code>check_os</code> environment variable at the top of the <code>.github/workflows/check-bioc.yml</code> file, which you can also edit directly, such as <code>check_os: 'linux'</code> to only test on Linux. You can set your default with <code>options("biocthis.os" = c("linux", "macOS"))</code>. This addresses <a href="https://github.com/lcolladotor/biocthis/issues/57" class="external-link uri">https://github.com/lcolladotor/biocthis/issues/57</a>.</li>
+<li>The <code>.github/workflows/check-bioc.yml</code> file created by <code><a href="../reference/use_bioc_github_action.html">use_bioc_github_action()</a></code> can now be run manually with the “Run workflow” button in the “Actions” tab of your GitHub repository. You can then choose the operating systems to test on for that run only, which by default are Linux, macOS, and Windows. This is useful if you only test on Linux most of the time and want to test on all operating systems once in a while. GitHub only shows this button once the workflow file is in the default branch of your repository.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="page-header" data-toc-text="1.25.2" id="biocthis-1252">biocthis 1.25.2<a class="anchor" aria-label="anchor" href="#biocthis-1252"></a></h2>
 <p>BUG FIXES</p>
