@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.7</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.8</span>
       </span>
     </div>
 
@@ -36,6 +36,9 @@
   </a>
   <ul class="dropdown-menu" role="menu"><li>
       <a href="../articles/biocthis_dev_notes.html">biocthis developer notes</a>
+    </li>
+    <li>
+      <a href="../articles/biocthis_dev_scripts.html">Guide to the biocthis dev scripts</a>
     </li>
   </ul></li>
 <li>
@@ -60,6 +63,16 @@
       <small>Source: <a href="https://github.com/lcolladotor/biocthis/blob/devel/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="1.25.8" id="biocthis-1258">biocthis 1.25.8<a class="anchor" aria-label="anchor" href="#biocthis-1258"></a></h2>
+<p>NEW FEATURES</p>
+<ul><li>Added the “Guide to the biocthis dev scripts” vignette, which explains each step of the <code>dev</code> scripts created by <code><a href="../reference/use_bioc_pkg_templates.html">use_bioc_pkg_templates()</a></code> in detail, including caveats and things to be aware of. Each script now links to its section of the guide. This addresses <a href="https://github.com/lcolladotor/biocthis/issues/45" class="external-link uri">https://github.com/lcolladotor/biocthis/issues/45</a>.</li>
+</ul><p>SIGNIFICANT USER-VISIBLE CHANGES</p>
+<ul><li>
+<code>dev/01_create_pkg.R</code> now uses <code><a href="https://bioconductor.github.io/BiocManager/reference/install.html" class="external-link">BiocManager::install()</a></code> to install only the packages you don’t have yet, instead of <code><a href="https://remotes.r-lib.org/reference/install_cran.html" class="external-link">remotes::install_cran()</a></code>, which tried to install <code>biocthis</code> from CRAN. It also installs <code>BiocCheck</code> now.</li>
+<li>
+<code>dev/03_core_files.R</code> now runs <code>use_bioc_github_action(pkgdown = TRUE, testthat = TRUE)</code>, since the script sets up <code>testthat</code> and <code>pkgdown</code>. Before, these steps of the GitHub Actions workflow were disabled unless you had set the <code>biocthis.pkgdown</code> and <code>biocthis.testthat</code> options.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="page-header" data-toc-text="1.25.7" id="biocthis-1257">biocthis 1.25.7<a class="anchor" aria-label="anchor" href="#biocthis-1257"></a></h2>
 <p>SIGNIFICANT USER-VISIBLE CHANGES</p>

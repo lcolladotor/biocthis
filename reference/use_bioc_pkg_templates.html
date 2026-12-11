@@ -26,7 +26,7 @@ https://contributions.bioconductor.org/general.html?q=unnec#undesirable-files.">
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.7</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.8</span>
       </span>
     </div>
 
@@ -45,6 +45,9 @@ https://contributions.bioconductor.org/general.html?q=unnec#undesirable-files.">
   </a>
   <ul class="dropdown-menu" role="menu"><li>
       <a href="../articles/biocthis_dev_notes.html">biocthis developer notes</a>
+    </li>
+    <li>
+      <a href="../articles/biocthis_dev_scripts.html">Guide to the biocthis dev scripts</a>
     </li>
   </ul></li>
 <li>
@@ -107,7 +110,11 @@ R package. That is:</p><ul><li><p><code>dev/01_create_pkg.R</code></p></li>
 </ul></div>
     <div id="details">
     <h2>Details</h2>
-    <p>For more details on how this function came to be, check:
+    <p>The "Guide to the biocthis dev scripts" vignette explains each step of
+these scripts in detail, along with caveats and things to be aware of. Each
+script links to its section of the guide at
+<a href="https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html" class="external-link">https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html</a>.</p>
+<p>For more details on how this function came to be, check:
 <a href="https://github.com/r-lib/actions/issues/84" class="external-link">https://github.com/r-lib/actions/issues/84</a>
 <a href="https://github.com/r-lib/styler/issues/636" class="external-link">https://github.com/r-lib/styler/issues/636</a>
 <a href="https://github.com/Bioconductor/BiocCheck/issues/57" class="external-link">https://github.com/Bioconductor/BiocCheck/issues/57</a>
@@ -127,7 +134,7 @@ as well as the "biocthis developer notes" vignette
 <span class="r-in"><span><span class="co">## Create an example package for illustrative purposes.</span></span></span>
 <span class="r-in"><span><span class="co">## Note: you do not need to run this for your own package!</span></span></span>
 <span class="r-in"><span><span class="va">pkgdir</span> <span class="op">&lt;-</span> <span class="fu"><a href="biocthis_example_pkg.html">biocthis_example_pkg</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpoZ8wJa/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpEVBGlX/biocthisexample"</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">ℹ</span> Leaving <span style="color: #0000BB;">DESCRIPTION</span> unchanged.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Package</span>: biocthisexample</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Title</span>: What the Package Does (One Line, Title Case)</span>
@@ -140,7 +147,7 @@ as well as the "biocthis developer notes" vignette
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Config/roxygen2/version</span>: 8.1.2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Encoding</span>: UTF-8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Roxygen</span>: list(markdown = TRUE)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpoZ8wJa/biocthisexample"</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Setting active project to <span style="color: #0000BB;">"/tmp/RtmpEVBGlX/biocthisexample"</span>.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Create the biocthis templates</span></span></span>
 <span class="r-in"><span><span class="fu">biocthis</span><span class="fu">::</span><span class="fu">use_bioc_pkg_templates</span><span class="op">(</span><span class="op">)</span></span></span>
