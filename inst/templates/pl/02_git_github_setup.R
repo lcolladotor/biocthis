@@ -5,8 +5,8 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "01_create_pkg.R"))
 ## Skonfiguruj Git i GitHub
 ## ************************
 
-## Szczegółowy opis każdego kroku tego skryptu (po angielsku) znajdziesz tutaj:
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#git-github-setup
+## Szczegółowy opis każdego kroku tego skryptu znajdziesz tutaj:
+## https://lcolladotor.github.io/biocthis/articles/pl/biocthis_dev_scripts_pl.html#git-github-setup
 
 ## Pamiętaj, że Bioconductor nie dopuszcza plików *.Rproj,
 ## więc przede wszystkim musimy dodać je do ignorowanych

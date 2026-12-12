@@ -6,8 +6,8 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "03_core_files.R"))
 ## Bir git commit öncesinde paketinizin kodunu güncelleyin
 ## *******************************************************
 
-## Bu betikteki her adımın ayrıntılı açıklaması (İngilizce) için bakın:
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#update
+## Bu betikteki her adımın ayrıntılı açıklaması için bakın:
+## https://lcolladotor.github.io/biocthis/articles/tr/biocthis_dev_scripts_tr.html#update
 
 ## Paketinizdeki kodun stilini otomatik olarak Bioconductor uyumlu bir biçime
 ## yeniden düzenleyin
@@ -35,6 +35,6 @@ devtools::build_readme()
 ## Yeni bir Bioconductor sürümünden sonra (genellikle nisan ve ekim
 ## aylarında), neyi güncellemeniz gerekebileceğini (genellikle hiçbir şey)
 ## şu adreste kontrol edin:
-## https://lcolladotor.github.io/biocthis/articles/biocthis.html#after-a-new-bioconductor-release
+## https://lcolladotor.github.io/biocthis/articles/tr/biocthis_tr.html#after-a-new-bioconductor-release
 
 ## Bu şablon https://lcolladotor.github.io/biocthis/ kullanılarak yapılmıştır

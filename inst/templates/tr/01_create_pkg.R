@@ -2,8 +2,8 @@
 ## R paketini oluşturun
 ## ********************
 
-## Bu betikteki her adımın ayrıntılı açıklaması (İngilizce) için bakın:
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#create-pkg
+## Bu betikteki her adımın ayrıntılı açıklaması için bakın:
+## https://lcolladotor.github.io/biocthis/articles/tr/biocthis_dev_scripts_tr.html#create-pkg
 
 ## Başlamak için R'yi https://cran.r-project.org/ adresinden
 ## ve RStudio Desktop'u https://posit.co/download/rstudio-desktop/ adresinden

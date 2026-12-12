@@ -1,0 +1,228 @@
+---
+title: "Guida agli script dev di biocthis"
+author:
+  - name: Leonardo Collado-Torres
+    affiliation:
+    - &libd Lieber Institute for Brain Development, Johns Hopkins Medical Campus
+    - &ccb Center for Computational Biology, Johns Hopkins University
+    email: lcolladotor@gmail.com
+output:
+  BiocStyle::html_document:
+    self_contained: yes
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    code_folding: show
+date: "`r doc_date()`"
+package: "`r pkg_ver('biocthis')`"
+vignette: >
+  %\VignetteIndexEntry{Guida agli script dev di biocthis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse = TRUE,
+    comment = "#>",
+    crop = NULL ## Relativo a https://stat.ethz.ch/pipermail/bioc-devel/2020-April/016656.html
+)
+```
+
+Questa è la traduzione italiana della [guida in inglese](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html). La traduzione è stata redatta con l'aiuto dell'IA e non è ancora stata revisionata da una persona madrelingua italiana. Se trovi un errore nella traduzione, segnalalo in una [issue su GitHub](https://github.com/lcolladotor/biocthis/issues).
+
+Questa guida è disponibile anche in: [English](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html), [Català](https://lcolladotor.github.io/biocthis/articles/ca/biocthis_dev_scripts_ca.html), [Dansk](https://lcolladotor.github.io/biocthis/articles/da/biocthis_dev_scripts_da.html), [Deutsch](https://lcolladotor.github.io/biocthis/articles/de/biocthis_dev_scripts_de.html), [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html), [فارسی](https://lcolladotor.github.io/biocthis/articles/fa/biocthis_dev_scripts_fa.html), [Suomi](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_dev_scripts_fi.html), [Français](https://lcolladotor.github.io/biocthis/articles/fr/biocthis_dev_scripts_fr.html), [日本語](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_dev_scripts_ja.html), [한국어](https://lcolladotor.github.io/biocthis/articles/ko/biocthis_dev_scripts_ko.html), [Lietuvių](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_dev_scripts_lt.html), [Nederlands](https://lcolladotor.github.io/biocthis/articles/nl/biocthis_dev_scripts_nl.html), [Nynorsk](https://lcolladotor.github.io/biocthis/articles/nn/biocthis_dev_scripts_nn.html), [Polski](https://lcolladotor.github.io/biocthis/articles/pl/biocthis_dev_scripts_pl.html), [Português (Brasil)](https://lcolladotor.github.io/biocthis/articles/pt_BR/biocthis_dev_scripts_pt_BR.html), [Русский](https://lcolladotor.github.io/biocthis/articles/ru/biocthis_dev_scripts_ru.html), [Türkçe](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_dev_scripts_tr.html), [简体中文](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_dev_scripts_zh_CN.html), [繁體中文](https://lcolladotor.github.io/biocthis/articles/zh_TW/biocthis_dev_scripts_zh_TW.html).
+
+# Panoramica
+
+`biocthis::use_bioc_pkg_templates()` crea quattro script R nella directory `dev` del tuo pacchetto. Eseguiti in ordine, ti portano da una directory vuota a un pacchetto R compatibile con Bioconductor, con un repository GitHub, un sito web di documentazione e controlli automatici. Ogni script è una serie di passaggi con brevi commenti. Questa guida è la versione estesa di quei commenti: per ogni passaggio spiega cosa fanno le funzioni, perché il passaggio è presente e a cosa prestare attenzione. Ogni script rimanda alla sua sezione di questa guida.
+
+Questa guida non sostituisce le [linee guida di Bioconductor per chi sviluppa pacchetti](https://contributions.bioconductor.org/) (in inglese), che descrivono di cosa ha bisogno un pacchetto Bioconductor, né il [libro R Packages](https://r-pkgs.org/) (in inglese), che spiega come funzionano i pacchetti R. Spiega invece gli strumenti usati negli script `dev` e rimanda a quelle risorse quando servono maggiori dettagli. Per insegnare questi script in un corso, consulta il [piano del workshop](https://lcolladotor.github.io/biocthis/articles/it/biocthis_workshop_it.html), che usa questa guida.
+
+Ecco come si creano gli script `dev`. In questa guida usiamo un pacchetto di esempio in una directory temporanea. Per il tuo pacchetto, eseguirai `use_bioc_pkg_templates()` al suo interno, come descritto nel [primo script](#create-pkg).
+
+```{r "create_example_pkg", message = FALSE, results = "hide"}
+library("biocthis")
+
+## Crea un pacchetto di esempio a scopo illustrativo.
+## Nota: non devi eseguire questo per il tuo pacchetto!
+pkgdir <- biocthis_example_pkg("biocthisdev")
+```
+
+```{r "create_dev_scripts", message = FALSE}
+## Crea gli script dev
+use_bioc_pkg_templates(open = FALSE)
+list.files(file.path(pkgdir, "dev"))
+```
+
+Alcune cose da sapere prima di iniziare:
+
+* **Gli script sono disponibili in diverse lingue.** Usa ad esempio `use_bioc_pkg_templates(lang = "it")` per avere i commenti in italiano. Le altre lingue sono catalano (`"ca"`), cinese semplificato (`"zh_CN"`), cinese tradizionale (`"zh_TW"`), coreano (`"ko"`), danese (`"da"`), finlandese (`"fi"`), francese (`"fr"`), giapponese (`"ja"`), inglese (`"en"`, predefinito), lituano (`"lt"`), neerlandese (`"nl"`), norvegese nynorsk (`"nn"`), persiano (`"fa"`), polacco (`"pl"`), portoghese brasiliano (`"pt_BR"`), russo (`"ru"`), spagnolo (`"es"`), tedesco (`"de"`) e turco (`"tr"`). Sono gli stessi codici che R usa per le proprie traduzioni. Il codice R è lo stesso in ogni lingua, e i termini di Git come commit, branch, push e pull request restano in inglese, come appaiono in RStudio e su GitHub. Ogni script rimanda a questa guida nella sua lingua quando ne esiste una traduzione, e alla versione inglese altrimenti.
+* **Esegui gli script una riga alla volta**, non con `source()`. Molti passaggi aprono un browser, ti fanno una domanda o riavviano R. Alcuni passaggi sono solo per certi pacchetti.
+* **Gli script sono per te, non per il tuo pacchetto.** `use_bioc_pkg_templates()` aggiunge la directory `dev` sia a `.Rbuildignore` sia a `.gitignore`, quindi gli script non fanno parte del tuo pacchetto e git non li tiene sotto controllo. Se vuoi mantenere le tue modifiche sotto controllo di versione, rimuovi la riga `dev` da `.gitignore`.
+* **Gli script usano funzionalità di [RStudio](https://posit.co/download/rstudio-desktop/)**, come `rstudioapi::navigateToFile()` per aprire lo script successivo. Anche [Positron](https://positron.posit.co/) supporta molte di queste funzioni. Con altri editor, apri i file da solo.
+* **Molti passaggi usano `r CRANpkg("usethis")`**, che modifica i file del tuo *progetto attivo*. È il tuo pacchetto una volta che lo apri in RStudio, o una volta che esegui `usethis::proj_set()`. Quando `r CRANpkg("usethis")` sta per sovrascrivere un file, te lo chiede prima.
+
+# `01_create_pkg.R`: creare il pacchetto R {#create-pkg}
+
+## Installare gli strumenti
+
+Ti servono [R](https://cran.r-project.org/) e un editor come [RStudio Desktop](https://posit.co/download/rstudio-desktop/). Entrambi sono gratuiti. Se usi Windows, ti servirà anche [Rtools](https://cran.r-project.org/bin/windows/Rtools/) per installare pacchetti che contengono codice C, C++ o Fortran. Su macOS, potrebbero servirti gli [strumenti da riga di comando di Xcode](https://mac.r-project.org/tools/).
+
+Lo script installa poi i pacchetti R che il resto degli script usa, se non li hai già. Usa `BiocManager::install()` per tutti, perché quella funzione installa sia pacchetti di CRAN sia di Bioconductor, e si assicura che le loro versioni corrispondano alla tua versione di Bioconductor. Se avevi già alcuni di questi pacchetti, puoi verificare che siano aggiornati con `BiocManager::valid()`.
+
+## Scegliere il nome del pacchetto
+
+`available::available()` controlla se il nome di un pacchetto è valido e se è già usato su CRAN, Bioconductor o GitHub. Cerca anche il nome online per avvisarti di significati che potresti non conoscere. Bioconductor ha alcune [regole per i nomi dei pacchetti](https://contributions.bioconductor.org/package-name.html) (in inglese): per esempio, il nome non deve essere già usato su CRAN o Bioconductor, nemmeno con maiuscole diverse, e dovrebbe corrispondere al nome del tuo repository GitHub. Scegli il nome con attenzione, perché Bioconductor sconsiglia di rinominare i pacchetti dopo che sono stati accettati.
+
+## Creare il pacchetto
+
+`usethis::create_package()` crea la struttura di base di un pacchetto R: un file `DESCRIPTION`, un file `NAMESPACE` e una directory `R`. In RStudio, apre il tuo nuovo pacchetto come progetto in una nuova finestra, il che lo rende il progetto attivo. Continua con il resto dello script in quella nuova finestra.
+
+Se crei pacchetti spesso, puoi salvare il tuo nome, la tua email e il tuo [ORCID](https://orcid.org/) in modo che `r CRANpkg("usethis")` e `r Biocpkg("biocthis")` li includano in ogni nuovo file `DESCRIPTION`. Per farlo, imposta l'opzione `usethis.description` nel tuo file `.Rprofile`, che puoi aprire con `usethis::edit_r_profile()`. Consulta la documentazione di `usethis::use_description()` per un esempio.
+
+## Creare gli script `dev`
+
+`biocthis::use_bioc_pkg_templates()` crea i quattro script `dev` all'interno del tuo nuovo pacchetto. Stai leggendo la guida agli script che ha creato.
+
+# `02_git_github_setup.R`: configurare Git e GitHub {#git-github-setup}
+
+Git tiene traccia di ogni modifica che fai al tuo pacchetto, e GitHub condivide online il tuo pacchetto e la sua cronologia. Anche Bioconductor usa Git: quando [invii il tuo pacchetto](https://contributions.bioconductor.org/submission-overview.html) (in inglese), dai a Bioconductor l'indirizzo del suo repository GitHub e, una volta accettato, fai un push dei tuoi aggiornamenti al server Git di Bioconductor. Se Git è nuovo per te, leggi [Happy Git and GitHub for the useR](https://happygitwithr.com/) (in inglese), che spiega come installare Git e collegarlo a RStudio e GitHub.
+
+## Iniziare a usare Git
+
+`usethis::use_git_ignore("*.Rproj")` dice a Git di ignorare il file di progetto di RStudio, dato che Bioconductor non permette file `*.Rproj` nei pacchetti. Farlo per primo tiene quel file fuori dalla tua cronologia Git fin dall'inizio.
+
+`usethis::use_git()` trasforma il tuo pacchetto in un repository Git. Propone di fare un primo commit e poi di riavviare RStudio perché mostri il suo pannello *Git*. Git ha bisogno di conoscere il tuo nome e la tua email per fare commit. Se non li conosce ancora, `usethis::git_sitrep()` te lo dirà, e puoi impostarli con `usethis::use_git_config(user.name = "Your Name", user.email = "your.email@somewhere.com")`. Lo [script `03_core_files.R`](#git-config) mostra come verificarli in seguito.
+
+## Rinominare il branch predefinito in `devel`
+
+`usethis::git_default_branch_rename(to = "devel")` rinomina il tuo branch principale di Git in `devel`, che è il nome che Bioconductor usa per il branch con la versione di sviluppo del tuo pacchetto. Usare lo stesso nome su GitHub rende più facile [sincronizzare in seguito i tuoi repository GitHub e Bioconductor](https://contributions.bioconductor.org/git-version-control.html#sync-existing-repositories) (in inglese). È anche il branch che il workflow di GitHub Actions di `use_bioc_github_action()` usa per impostazione predefinita per pubblicare il tuo sito web di documentazione e la copertura dei test.
+
+## Collegare R a GitHub
+
+Prima che R possa creare repository su GitHub per te, ha bisogno di un token di accesso personale (PAT) di GitHub.
+
+* `usethis::gh_token_help()` ti dice se R ha già un token, e cosa fare in caso contrario.
+* `usethis::create_github_token()` apre GitHub nel tuo browser, con i permessi consigliati selezionati, così puoi creare un token.
+* `gitcreds::gitcreds_set()` chiede quel token e lo salva in modo sicuro nell'archivio delle credenziali di Git. Incolla il token, non la tua password di GitHub.
+
+Su alcuni sistemi Linux, `gitcreds::gitcreds_set()` non funziona. In tal caso, puoi salvare il token nel tuo file `.Renviron` (che `usethis::edit_r_environ()` apre) come una riga del tipo `GITHUB_PAT=your_token`, seguita da una riga vuota, e riavviare R. Funziona, ma conserva il token come testo semplice, quindi usalo solo quando `r CRANpkg("gitcreds")` non funziona. La [guida di usethis alla gestione delle credenziali di Git](https://usethis.r-lib.org/articles/git-credentials.html) (in inglese) ha più dettagli.
+
+## Creare il repository GitHub
+
+`usethis::use_github()` crea un repository su GitHub per il tuo pacchetto, lo collega al tuo repository locale e fa il push dei tuoi commit. Aggiunge anche gli URL di GitHub al tuo file `DESCRIPTION`. Usa il suo argomento `organisation` per creare il repository in un'organizzazione GitHub invece che nel tuo account. Bioconductor esamina i pacchetti da repository GitHub pubblici, quindi mantieni il valore predefinito `private = FALSE` se prevedi di inviarlo. Se poi Git ti chiede di impostare un branch upstream, esegui `git push --set-upstream origin devel` nel terminale.
+
+# `03_core_files.R`: configurare i file principali {#core-files}
+
+Questo script crea i file che hanno la maggior parte dei pacchetti Bioconductor. Puoi eseguire i passaggi in qualsiasi ordine e saltare quelli di cui non hai bisogno.
+
+## `DESCRIPTION`
+
+Il file `DESCRIPTION` contiene le informazioni principali sul tuo pacchetto. `biocthis::use_bioc_description()` lo sostituisce con uno che segue le [linee guida di Bioconductor per `DESCRIPTION`](https://contributions.bioconductor.org/description.html) (in inglese):
+
+* `Version: 0.99.0`. Bioconductor richiede che la versione dei nuovi pacchetti inizi con `0.99`. Quando il tuo pacchetto entra a far parte di una release di Bioconductor, Bioconductor ne cambia la versione in `1.0.0`.
+* `biocViews`, che sono i [termini di Bioconductor](https://bioconductor.org/packages/release/BiocViews.html) che descrivono il tuo pacchetto. Il valore predefinito è `Software`. Usa l'argomento `biocViews` per i pacchetti `AnnotationHub` o `ExperimentHub`, e sostituiscilo più avanti con termini più specifici.
+* `License: Artistic-2.0`, che molti pacchetti Bioconductor usano. Puoi scegliere qualsiasi licenza compatibile con Bioconductor.
+* `Date`, che `citation()` usa quando il tuo pacchetto non ha un file `CITATION`.
+* `URL` e `BugReports`, che puntano al tuo repository GitHub se il tuo pacchetto ne ha uno.
+
+Dato che `use_bioc_description()` sostituisce l'intero file, `r CRANpkg("usethis")` ti chiede conferma prima di sovrascriverlo. Poi modifica tu stesso il titolo, la descrizione e gli autori.
+
+## `README.Rmd`
+
+`biocthis::use_bioc_readme_rmd()` crea un file `README.Rmd` con le istruzioni di installazione da Bioconductor, le informazioni di citazione e un posto per i badge. GitHub mostra il file `README.md`, che crei da `README.Rmd` con `devtools::build_readme()`. Modifica `README.Rmd`, non `README.md`, e ricostruiscilo ogni volta che lo cambi. Se usi Git, `use_bioc_readme_rmd()` aggiunge anche un hook di Git che ti impedisce di fare il commit delle modifiche a `README.Rmd` a meno che il tuo `README.md` non sia aggiornato e tu non faccia il commit di entrambi i file insieme.
+
+## `NEWS.md`
+
+`biocthis::use_bioc_news_md()` crea un file `NEWS.md` per descrivere i cambiamenti di ogni versione del tuo pacchetto. Bioconductor usa questi file per preparare gli annunci delle release, quindi segui le [linee guida di Bioconductor per `NEWS`](https://contributions.bioconductor.org/news.html) (in inglese) in modo che `utils::news()` possa leggere il tuo.
+
+## File per utenti e contributori
+
+Questi passaggi aggiungono file che aiutano le persone a usare il tuo pacchetto e a contribuirvi. GitHub li mostra in vari punti, per esempio quando qualcuno apre una issue.
+
+* `biocthis::use_bioc_coc()` aggiunge il [codice di condotta di Bioconductor](https://bioconductor.github.io/bioc_coc_multilingual/).
+* `usethis::use_tidy_contributing()` aggiunge una guida per i contributori proveniente dal tidyverse. Menziona la guida di stile del tidyverse: potresti voler menzionare invece `biocthis::bioc_style()` (vedi [`04_update.R`](#update)).
+* `biocthis::use_bioc_support()` aggiunge un file di supporto che rimanda al [sito di supporto di Bioconductor](https://support.bioconductor.org/) e al tag del tuo pacchetto su quel sito.
+* `biocthis::use_bioc_issue_template()` e `biocthis::use_bioc_feature_request_template()` aggiungono modelli per le issue di GitHub che chiedono le informazioni di cui avrai bisogno, come un esempio riproducibile e le informazioni di sessione.
+* `biocthis::use_bioc_citation()` aggiunge un file `inst/CITATION`, che `citation("yourpackage")` usa. Aggiornalo quando pubblichi un articolo o un preprint sul tuo pacchetto.
+
+## Badge
+
+I badge sono le piccole immagini in cima al tuo file `README.md`. `usethis::use_lifecycle_badge("Experimental")` mostra la [fase del ciclo di vita](https://lifecycle.r-lib.org/articles/stages.html) (in inglese) del tuo pacchetto. `biocthis::use_bioc_badges()` aggiunge i badge di Bioconductor per lo stato della build, i controlli di R-universe, i download, le domande di supporto, gli anni in Bioconductor, l'ultimo commit e le dipendenze. Questi badge di Bioconductor funzionano solo dopo che Bioconductor ha accettato il tuo pacchetto, e sono pensati per i pacchetti *software*: per i pacchetti di annotazione, di dati sperimentali o di workflow, modifica i loro URL. `usethis::use_github_actions_badge("check-bioc.yml")` mostra se gli ultimi controlli di GitHub Actions sono stati superati. `biocthis::use_bioc_runiverse_action()` aggiunge un workflow di GitHub Actions che esegue gli stessi controlli che R-universe esegue per i pacchetti Bioconductor, e `usethis::use_github_actions_badge("r-universe.yml")` mostra il suo ultimo risultato. A differenza del badge di R-universe di `biocthis::use_bioc_badges()`, che mostra i risultati dell'R-universe di Bioconductor per la versione che Bioconductor possiede, questo badge riguarda l'ultima versione del tuo codice su GitHub, quindi funziona prima che Bioconductor accetti il tuo pacchetto.
+
+## Test unitari
+
+I test unitari verificano che le tue funzioni funzionino come ti aspetti, e che continuino a funzionare mentre le modifichi. Bioconductor [li incoraggia fortemente](https://contributions.bioconductor.org/tests.html) (in inglese).
+
+* `usethis::use_testthat()` configura `r CRANpkg("testthat")`.
+* `usethis::use_test("example_test")` crea il tuo primo file di test. Crea un file di test per ciascuno dei file nella tua directory `R` con `usethis::use_test()`.
+* `usethis::use_coverage()` configura [Codecov](https://about.codecov.io/), che mostra quali righe del tuo codice sono usate dai tuoi test. Serve almeno un test. Accedi a Codecov con il tuo account GitHub per vedere i risultati.
+
+Ricostruisci il tuo file `README.md` con `devtools::build_readme()` per mostrare i nuovi badge.
+
+## Vignette
+
+Bioconductor richiede almeno una vignette: una guida estesa che mostra come usare il tuo pacchetto con codice reale. `biocthis::use_bioc_vignette()` ne crea una con il nome del tuo pacchetto, che usa `r Biocpkg("BiocStyle")` e mostra come citare i pacchetti R e visualizzare le informazioni di sessione. Aggiunge inoltre al tuo file `DESCRIPTION` i pacchetti di cui ha bisogno. Consulta le [linee guida di Bioconductor per le vignette](https://contributions.bioconductor.org/docs.html#vignettes) (in inglese).
+
+## Dati
+
+Se il tuo pacchetto include dati, consulta prima le [linee guida di Bioconductor sui dati](https://contributions.bioconductor.org/data.html) (in inglese), dato che i dataset grandi vanno invece in `r Biocpkg("ExperimentHub")` o `r Biocpkg("AnnotationHub")`. `biocthis::use_bioc_data_raw()` crea uno script in `inst/scripts` per documentare come hai creato i tuoi dati, come richiede Bioconductor, e `biocthis::use_bioc_data()` li salva nella directory `data`.
+
+## GitHub Actions {#github-actions}
+
+`biocthis::use_bioc_github_action()` crea un workflow di GitHub Actions in `.github/workflows/check-bioc.yml`. Ogni volta che fai un push su GitHub, esegue `R CMD check` e `BiocCheck::BiocCheck()` su Linux, macOS e Windows con la stessa versione di Bioconductor delle build di Bioconductor. Sul tuo branch `devel`, può anche calcolare la copertura dei test, costruire il tuo sito web di documentazione e costruire un'immagine Docker. La [sezione `use_bioc_github_action()` della vignette principale](https://lcolladotor.github.io/biocthis/articles/it/biocthis_it.html#use_bioc_github_action) spiega tutte le funzionalità di questo workflow.
+
+Lo script chiama `use_bioc_github_action(pkgdown = TRUE, testthat = TRUE)`, dato che i passaggi precedenti configurano `r CRANpkg("testthat")` e i successivi configurano `r CRANpkg("pkgdown")`. Ogni opzione è una variabile d'ambiente in cima al file del workflow, quindi puoi anche cambiarle in seguito modificandolo:
+
+* `has_testthat`: mostra i risultati di `r CRANpkg("testthat")`. Impostala a `'false'` se il tuo pacchetto non usa `r CRANpkg("testthat")`.
+* `run_covr`: calcola e carica su Codecov la copertura dei test.
+* `run_pkgdown`: costruisce e pubblica il tuo sito web di documentazione.
+* `run_docker`: costruisce un'immagine Docker con il tuo pacchetto. Per usarla, imposta `docker = TRUE`, che crea anche un `Dockerfile`, e aggiungi il tuo nome utente di Docker Hub e il [token di accesso](https://hub.docker.com/settings/security) come [secret del repository](https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions) (in inglese) `DOCKERHUB_USERNAME` e `DOCKERHUB_TOKEN` su GitHub. Se il tuo pacchetto include un'app shiny, imposta anche `docker_shiny = TRUE` per creare un'immagine Docker che esegue la tua app con Shiny Server.
+* `check_os`: i sistemi operativi su cui eseguire i test. Per risparmiare tempo, puoi usare `'linux'` per la maggior parte del tempo e testare tutti e tre ogni tanto.
+
+Per pubblicare il tuo sito web di documentazione, il workflow deve fare un push sul branch `gh-pages` del tuo repository. GitHub non lo permette per impostazione predefinita, quindi vai nelle *Settings* del tuo repository GitHub, poi *Actions*, *General*, *Workflow permissions*, scegli *Read and write permissions* e clicca *Save*. Lo script contiene il link diretto a questa pagina per il tuo repository.
+
+Se preferisci usare sempre alcune di queste opzioni, puoi impostarle nel tuo file `.Rprofile`, come mostrato nella [vignette principale](https://lcolladotor.github.io/biocthis/articles/it/biocthis_it.html#configure-options).
+
+## Configurazione di Git {#git-config}
+
+`usethis::edit_git_config()` apre il tuo file di configurazione globale di Git, così puoi verificare che il tuo nome e la tua email corrispondano al tuo account GitHub. GitHub usa la tua email per collegare i tuoi commit al tuo account.
+
+## Sito web di documentazione
+
+[`pkgdown`](https://pkgdown.r-lib.org/) (in inglese) crea un sito web di documentazione per il tuo pacchetto a partire dai file `README.md`, dalle pagine di aiuto, dalle vignette e da `NEWS.md`. `biocthis::use_bioc_pkgdown_css()` crea un file `pkgdown/extra.css` per usare i colori di Bioconductor sul tuo sito web.
+
+Poi, `devtools::install()` installa il tuo pacchetto, di cui `r CRANpkg("pkgdown")` ha bisogno per costruire il tuo sito web, e `pkgdown::deploy_to_branch()` costruisce il sito web e lo invia con un push al branch `gh-pages` del tuo repository GitHub. Devi farlo solo una volta: in seguito, il workflow di GitHub Actions aggiorna il tuo sito web ogni volta che fai un push su `devel`.
+
+`pkgdown::deploy_to_branch()` lavora direttamente con i branch Git del tuo repository, quindi **fai il commit di tutte le tue modifiche prima di eseguirlo**, oppure potresti perderle. Poi, vai nelle *Settings* del tuo repository GitHub, poi *Pages*, e verifica che GitHub serva il tuo sito web dal branch `gh-pages`. Potresti anche voler aggiungere l'URL del tuo sito web al campo `URL` del tuo file `DESCRIPTION`.
+
+# `04_update.R`: aggiornare il pacchetto prima di un commit {#update}
+
+Userai questo script molte volte: ogni volta che stai per fare un commit delle modifiche al tuo pacchetto.
+
+## Formattare il codice
+
+`styler::style_pkg(transformers = biocthis::bioc_style())` riformatta il codice R del tuo pacchetto per seguire lo [stile di Bioconductor](https://contributions.bioconductor.org/r-code.html#coding-style) (in inglese), ad esempio usando 4 spazi per l'indentazione. Le righe successive fanno lo stesso per i tuoi script `dev`, le vignette e il file `README.Rmd`. Formatta spesso il tuo codice, e prima di fare un commit, in modo che i tuoi commit non mescolino modifiche di stile con altre modifiche.
+
+Puoi anche formattare il codice che selezioni in RStudio con l'addin *Style selection* di `r CRANpkg("styler")`. Per fargli usare `bioc_style()`, aggiungi `options(styler.addins_style_transformer = "biocthis::bioc_style()")` al tuo file `.Rprofile`.
+
+## Aggiornare la documentazione
+
+`devtools::document()` usa `r CRANpkg("roxygen2")` per aggiornare le tue pagine di aiuto nella directory `man` e il tuo file `NAMESPACE` a partire dai commenti che iniziano con `#'` nei tuoi file R. Eseguilo ogni volta che cambi questi commenti o aggiungi una funzione. Se hai modificato il tuo file `README.Rmd`, aggiorna il tuo `README.md` con `devtools::build_readme()`.
+
+## Controllare il pacchetto
+
+Lo script non include questo passaggio, dato che il tuo workflow di GitHub Actions lo esegue a ogni push. Tuttavia, è più veloce trovare i problemi controllando prima il tuo pacchetto sul tuo computer con `devtools::check()` e `BiocCheck::BiocCheck()`, in particolare prima di inviare il tuo pacchetto a Bioconductor.
+
+## Dopo una nuova release di Bioconductor
+
+Bioconductor rilascia una nuova versione due volte l'anno, di solito ad aprile e a ottobre. Di solito non devi cambiare nulla. La [vignette principale](https://lcolladotor.github.io/biocthis/articles/it/biocthis_it.html#after-a-new-bioconductor-release) spiega cosa controllare.
+
+# Riproducibilità
+
+Questa guida è stata generata il `r Sys.time()` con la seguente sessione di R.
+
+```{r "session_info"}
+sessioninfo::session_info()
+```

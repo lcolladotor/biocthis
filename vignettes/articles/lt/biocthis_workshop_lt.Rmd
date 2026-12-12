@@ -1,0 +1,977 @@
+---
+title: "Dirbtuvės: R/Bioconductor paketų kūrimas su biocthis"
+author:
+  - name: Leonardo Collado-Torres
+    affiliation:
+    - &libd Lieber Institute for Brain Development, Johns Hopkins Medical Campus
+    - &ccb Center for Computational Biology, Johns Hopkins University
+    email: lcolladotor@gmail.com
+output:
+  BiocStyle::html_document:
+    self_contained: yes
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    code_folding: show
+date: "`r doc_date()`"
+package: "`r pkg_ver('biocthis')`"
+vignette: >
+  %\VignetteIndexEntry{Dirbtuvės: R/Bioconductor paketų kūrimas su biocthis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse = TRUE,
+    comment = "#>",
+    crop = NULL ## Susiję su https://stat.ethz.ch/pipermail/bioc-devel/2020-April/016656.html
+)
+```
+
+```{css, echo = FALSE}
+.poll, .challenge, .instructor {
+    padding: 0.6em 1em;
+    margin: 1em 0;
+    border-radius: 4px;
+}
+.poll {
+    border-left: 6px solid #1a81c2;
+    background-color: #eef6fb;
+}
+.challenge {
+    border-left: 6px solid #87b13f;
+    background-color: #f3f8ec;
+}
+.instructor {
+    border-left: 6px solid #9b9b9b;
+    background-color: #f5f5f5;
+}
+```
+
+Tai lietuviškas [angliškos vinjetės](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop.html) vertimas, parengtas dirbtinio intelekto pagalba ir dar neperžiūrėtas gimtakalbio. Jei pastebėjote vertimo klaidą, praneškite apie ją [GitHub issue](https://github.com/lcolladotor/biocthis/issues).
+
+Ši vinjetė taip pat prieinama: [English](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop.html), [Català](https://lcolladotor.github.io/biocthis/articles/ca/biocthis_workshop_ca.html), [Dansk](https://lcolladotor.github.io/biocthis/articles/da/biocthis_workshop_da.html), [Deutsch](https://lcolladotor.github.io/biocthis/articles/de/biocthis_workshop_de.html), [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop_es.html), [فارسی](https://lcolladotor.github.io/biocthis/articles/fa/biocthis_workshop_fa.html), [Suomi](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_workshop_fi.html), [Français](https://lcolladotor.github.io/biocthis/articles/fr/biocthis_workshop_fr.html), [Italiano](https://lcolladotor.github.io/biocthis/articles/it/biocthis_workshop_it.html), [日本語](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_workshop_ja.html), [한국어](https://lcolladotor.github.io/biocthis/articles/ko/biocthis_workshop_ko.html), [Nederlands](https://lcolladotor.github.io/biocthis/articles/nl/biocthis_workshop_nl.html), [Nynorsk](https://lcolladotor.github.io/biocthis/articles/nn/biocthis_workshop_nn.html), [Polski](https://lcolladotor.github.io/biocthis/articles/pl/biocthis_workshop_pl.html), [Português (Brasil)](https://lcolladotor.github.io/biocthis/articles/pt_BR/biocthis_workshop_pt_BR.html), [Русский](https://lcolladotor.github.io/biocthis/articles/ru/biocthis_workshop_ru.html), [Türkçe](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_workshop_tr.html), [简体中文](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_workshop_zh_CN.html), [繁體中文](https://lcolladotor.github.io/biocthis/articles/zh_TW/biocthis_workshop_zh_TW.html).
+
+# Apžvalga
+
+Šis dokumentas yra dviejų dienų dirbtuvių, kuriose mokoma R/Bioconductor paketų kūrimo pagrindų, planas; galima pridėti ir neprivalomą trečią dieną. Jis skirtas lektoriams, norintiems vesti dirbtuves, ir dalyviams, norintiems sekti kartu arba mokytis savarankiškai. Dirbtuvėse laikomasi [Carpentries](https://carpentries.org/) mokymo stiliaus: kiekviena sesija, arba *epizodas*, turi mokymosi tikslus, tiesioginį kodavimą, kurį dalyviai renka kartu su lektoriumi, trumpus pratimus ir trumpus klausimus, padedančius lektoriui patikrinti, kaip sekasi visiems.
+
+Auditorija – žmonės, kurie jau naudoja R ir Bioconductor savo analizėms ir nori pradėti dalytis savo kodu kaip R paketu. Dirbtuvių pabaigoje kiekvienas dalyvis turės:
+
+* parašytas R funkcijas, kurios tikrina savo įvestį ir pateikia naudingus klaidų pranešimus,
+* sukurtą R paketą su dokumentacija ir vienetų testais,
+* paketą, pasidalytą GitHub su Bioconductor tinkamu GitHub Actions darbo srautu, kuris jį tikrina automatiškai,
+* savo paketo dokumentacijos svetainę ir
+* planą, kaip pateikti paketą į Bioconductor.
+
+Dirbtuvėse naudojami `dev` skriptai iš `biocthis::use_bioc_pkg_templates()`, kurie veda jus žingsnis po žingsnio. [biocthis dev skriptų vadove](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_dev_scripts_lt.html) išsamiai paaiškintas kiekvienas šių skriptų žingsnis, o [pagrindinėje biocthis vinjetėje](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_lt.html) paaiškinta kiekviena `r Biocpkg("biocthis")` funkcija. Šios dirbtuvės jų nepakeičia: jos išdėsto medžiagą į sesijas, prideda R funkcijų rašymo pagrindus, pratimus ir klausimus. Taip pat pateikiamos nuorodos į du pagrindinius paketų kūrimo šaltinius: [Bioconductor paketų kūrėjų gaires](https://contributions.bioconductor.org/develop-overview.html) (anglų kalba) ir knygą [R Packages](https://r-pkgs.org/) (anglų kalba).
+
+## Rankų pakėlimas {#show-of-hands}
+
+Per visas dirbtuves lektorius užduoda trumpus klausimus, į kuriuos atsakoma „taip“ arba „ne“, ir visi atsako vienu metu:
+
+::: {.poll}
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ **Pakelkite ranką**, kad atsakytumėte *taip* arba *tiesa*.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ **Sukryžiuokite rankas**, kad atsakytumėte *ne* arba *netiesa*.
+:::
+
+Kadangi atsako visi, lektorius iš karto mato, ar reikia eiti greičiau, lėčiau, ar sustoti ir padėti. Todėl šie klausimai nėra testas: neteisingų atsakymų nėra, o atsakymas *ne* yra toks pat naudingas kaip *taip*. Kai kuriais klausimais prieš pradedant temą patikrinama, ką jau žinote, o kitais, pažymėtais kaip *tiesa ar netiesa*, po temos patikrinama, ar pagrindinė mintis suprasta. Į pastaruosius lektorius atsakymą atskleidžia, kai visi jau atsakė.
+
+::: {.instructor}
+**Pastabos lektoriui.** Po kiekvieno klausimo apžvelkite salę ir garsiai pasakykite, ką matote, pavyzdžiui: „maždaug pusė jūsų jau naudojote git, todėl eikime lėtai“. Internetinėse dirbtuvėse vietoj to naudokite savo vaizdo skambučių programos reakcijas *pakelti ranką*, *taip* ir *ne*. Kai kurie dalyviai gali negalėti pakelti rankos ar jas sukryžiuoti arba nenorėti to daryti: pasiūlykite alternatyvų, pavyzdžiui, spalvotas korteles ar pokalbių langą, ir aiškiai pasakykite, kad visi būdai vienodai tinka.
+:::
+
+## Tvarkaraštis
+
+Toliau pateikti laikai skirti dirbtuvėms nuo 9:00 iki 16:45 su pietų pertrauka ir dviem trumpomis pertraukomis kiekvieną dieną. Pritaikykite juos savo auditorijai: rankų pakėlimo klausimai parodys, kur skirti daugiau laiko.
+
+**1 diena: nuo funkcijų iki paketo**
+
+| Laikas | Epizodas |
+|:-----|:--------|
+| 9:00 | [Sveikinimas ir pasirengimo patikra](#welcome) |
+| 9:30 | [R paketai ir Bioconductor](#packages) |
+| 10:30 | *Pertrauka* |
+| 10:45 | [R funkcijų rašymas](#functions) |
+| 11:30 | [Vartotojui patogios funkcijos: klaidos, įspėjimai ir pranešimai](#errors) |
+| 12:15 | *Pietūs* |
+| 13:15 | [Jūsų paketo kūrimas](#create) |
+| 14:30 | *Pertrauka* |
+| 14:45 | [Jūsų funkcijų dokumentavimas](#document) |
+| 15:45 | [Jūsų funkcijų testavimas](#test) |
+| 16:30 | [Apibendrinimas ir atsiliepimai](#wrapup-day1) |
+
+**2 diena: dalijimasis paketu**
+
+| Laikas | Epizodas |
+|:-----|:--------|
+| 9:00 | [1 dienos apžvalga](#recap) |
+| 9:15 | [Git ir GitHub](#git) |
+| 10:30 | *Pertrauka* |
+| 10:45 | [Pagrindiniai Bioconductor paketo failai](#core) |
+| 12:15 | *Pietūs* |
+| 13:15 | [Jūsų paketo tikrinimas](#check) |
+| 14:15 | [GitHub Actions](#gha) |
+| 15:15 | *Pertrauka* |
+| 15:30 | [Dokumentacijos svetainė ir paketo priežiūra](#website) |
+| 16:15 | [Tolesni žingsniai: pateikimas į Bioconductor](#submission) |
+| 16:30 | [Apibendrinimas ir atsiliepimai](#wrapup-day2) |
+
+[Neprivaloma trečia diena](#day3) skirta darbui su paties dalyvių kodu, padedant lektoriams.
+
+## Prieš dirbtuves {#setup}
+
+Paprašykite dalyvių pasiruošti kompiuterius prieš dirbtuves ir pasiūlykite laiką prieš pirmą dieną, kad padėtumėte tiems, kuriems kyla problemų. Dalyviams reikia:
+
+* Naujausios R versijos iš [CRAN](https://cran.r-project.org/), geriausia tos, kurią naudoja dabartinis Bioconductor leidimas (žr. [Bioconductor diegimo instrukcijas](https://bioconductor.org/install/) (anglų kalba)).
+* [RStudio Desktop](https://posit.co/download/rstudio-desktop/) (anglų kalba). [Positron](https://positron.posit.co/) (anglų kalba) daugumai žingsnių taip pat tinka.
+* [git](https://git-scm.com/downloads) (anglų kalba) ir nemokamos [GitHub](https://github.com/) paskyros. Knygoje [Happy Git and GitHub for the useR](https://happygitwithr.com/) (anglų kalba) paaiškinta, kaip įdiegti git kiekvienoje operacinėje sistemoje.
+* R paketų, naudojamų `dev` skriptuose, kuriuos galima įdiegti paleidus:
+
+```{r "setup_packages", eval = FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+BiocManager::install(c(
+    "available", "BiocCheck", "BiocStyle", "biocthis", "devtools", "knitr",
+    "pkgdown", "RefManageR", "rmarkdown", "rstudioapi", "sessioninfo",
+    "styler", "testthat", "usethis"
+))
+## Patikrinkite, ar jūsų Bioconductor diegimas tinkamas
+BiocManager::valid()
+```
+
+Jei jūsų auditorijai patogiau kita kalba nei anglų, `dev` skriptų komentarai pateikiami keliomis kalbomis, pavyzdžiui, lietuvių su `use_bioc_pkg_templates(lang = "lt")`. Visą sąrašą rasite `?biocthis::use_bioc_pkg_templates`.
+
+::: {.instructor}
+**Pastabos lektoriui.** Planuokite po vieną padėjėją 8–10 dalyvių. Padėjėjai vaikšto po salę arba internete stebi pokalbių langą ir padeda strigusiems dalyviams, kad lektorius galėtų tęsti. Susitarkite dėl elgesio kodekso, pavyzdžiui, [Bioconductor Code of Conduct](https://bioconductor.org/about/code-of-conduct/) (anglų kalba), ir pasidalykite juo prieš dirbtuves.
+:::
+
+# 1 diena: nuo funkcijų iki paketo
+
+## Sveikinimas ir pasirengimo patikra {#welcome}
+
+*30 minučių.*
+
+**Tikslai:** susipažinti su auditorija, aptarti elgesio kodeksą ir patikrinti, ar visų kompiuteriai paruošti.
+
+Pristatykite lektorius ir padėjėjus, tvarkaraštį ir [elgesio kodeksą](https://bioconductor.org/about/code-of-conduct/) (anglų kalba). Paaiškinkite, kaip veikia [rankų pakėlimo](#show-of-hands) klausimai, ir pasipraktikuokite su pirmaisiais:
+
+::: {.poll}
+**Ar naudojate R bent kartą per savaitę?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne.
+:::
+
+::: {.poll}
+**Ar esate įdiegę paketą iš Bioconductor naudodami `BiocManager::install()`?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne.
+:::
+
+::: {.poll}
+**Ar `BiocManager::valid()` pranešė, kad jūsų diegimas yra tinkamas?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne arba jei nesate tikri. Padėjėjas ateis pas jus.
+:::
+
+## R paketai ir Bioconductor {#packages}
+
+*60 minučių.*
+
+**Tikslai:** paaiškinti, kodėl kuriamas R paketas, iš ko jis susideda ir kuo paketas tampa Bioconductor paketu.
+
+::: {.poll}
+**Ar esate nukopijavę funkciją iš vieno savo skripto į kitą?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne.
+:::
+
+::: {.poll}
+**Ar esate žiūrėję R paketo šaltinio kodą, pavyzdžiui, GitHub?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne.
+:::
+
+Pagrindinės mintys:
+
+* R paketas yra standartinis būdas dalytis R kodu. Jame sujungtos jūsų funkcijos, jų dokumentacija, testai ir pavyzdžiai, taip pat išvardyti kiti reikalingi paketai. Net jei niekada juo nesidalysite, paketas padeda lengviau pakartotinai naudoti, testuoti ir taisyti jūsų pačių kodą.
+* Parodykite [R paketo struktūrą](https://r-pkgs.org/structure.html) (anglų kalba): failą `DESCRIPTION`, katalogus `R`, `man`, `tests` ir `vignettes` bei failą `NAMESPACE`. Kaip pavyzdį atidarykite [biocthis saugyklą GitHub](https://github.com/lcolladotor/biocthis).
+* [Bioconductor](https://bioconductor.org/) (anglų kalba) yra projektas, kuriame yra tūkstančiai R paketų biologiniams duomenims analizuoti. Jo paketai laikosi [bendrų gairių](https://contributions.bioconductor.org/develop-overview.html) (anglų kalba), kurios užtikrina, kad jie gerai veiktų kartu, pavyzdžiui, naudoti bendras duomenų klases, turėti vinjetę ir sėkmingai praeiti `R CMD check` bei `BiocCheck` visose palaikomose operacinėse sistemose.
+* Bioconductor naują leidimą išleidžia du kartus per metus, paprastai balandį ir spalį. Kiekvienas paketas turi *release* versiją vartotojams ir *devel* versiją, kurioje kūrėjai dirba prie kito leidimo. Todėl paketų versijos laikosi [tam tikros numeracijos](https://contributions.bioconductor.org/versionnum.html) (anglų kalba): nauji paketai prasideda nuo `0.99.0`.
+* `r Biocpkg("biocthis")` nedaro nieko, ko negalėtumėte padaryti patys. Jis sutaupo jūsų laiko, nes sukuria failus pagal Bioconductor gaires, o užkulisiuose naudoja `r CRANpkg("usethis")` ir `r CRANpkg("devtools")`.
+
+::: {.poll}
+**Tiesa ar netiesa: Bioconductor paketai turi veikti Linux, macOS ir Windows.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei tiesa.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei netiesa.
+:::
+
+<details>
+<summary>Atsakymas</summary>
+Tiesa, apskritai. Bioconductor kuria ir tikrina savo paketus šiose operacinėse sistemose. Paketas gali būti apribotas kai kuriomis iš jų, jei to tikrai reikia, pavyzdžiui, kai jis priklauso nuo programinės įrangos, egzistuojančios tik Linux, bet tai yra išimtis.
+</details>
+
+**Pagrindiniai punktai:** R paketas yra standartinis būdas organizuoti R kodą ir juo dalytis, o Bioconductor paketai laikosi papildomų gairių, kad gerai veiktų kartu.
+
+## R funkcijų rašymas {#functions}
+
+*45 minutės.*
+
+**Tikslai:** parašyti R funkciją su argumentais ir numatytosiomis reikšmėmis ir padaryti, kad ji veiktų su vektoriais.
+
+::: {.poll}
+**Ar esate parašę savo R funkciją?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei dar ne.
+:::
+
+::: {.poll}
+**Ar esate parašę R funkciją, turinčią argumentą su numatytąja reikšme?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei dar ne.
+:::
+
+Dirbtuvių pagrindinis pavyzdys yra funkcija, skaičiuojanti G ir C bazių dalį, *GC kiekį*, DNR sekose. Pradėkite nuo paprasčiausios veikiančios versijos:
+
+```{r "gc_v1"}
+gc_content <- function(sequence) {
+    bases <- strsplit(sequence, "")[[1]]
+    sum(bases %in% c("G", "C")) / length(bases)
+}
+gc_content("ATGCGC")
+```
+
+Tada paprašykite dalyvių rasti įvestis, su kuriomis ji neveikia taip, kaip tikėtumėtės:
+
+```{r "gc_v1_problems"}
+## Mažosios raidės neskaičiuojamos
+gc_content("atgcgc")
+## Naudojama tik pirmoji seka
+gc_content(c("ATGC", "GGGG"))
+```
+
+Ištaisykite šias problemas naudodami `toupper()` raidžių dydžiui pakeisti ir `vapply()` kiekvienos sekos GC kiekiui apskaičiuoti. Paaiškinkite, kodėl `vapply()` saugesnė nei `sapply()`: ji visada grąžina jūsų paprašytą tipą ir ilgį. Pridėkite antrą argumentą su numatytąja reikšme, kad parodytumėte, kaip veikia numatytosios reikšmės:
+
+```{r "gc_v2"}
+gc_content <- function(sequences, percent = FALSE) {
+    bases <- strsplit(toupper(sequences), "")
+    gc <- vapply(bases, function(b) {
+        sum(b %in% c("G", "C")) / length(b)
+    }, numeric(1))
+    if (percent) {
+        gc <- gc * 100
+    }
+    gc
+}
+gc_content(c(seq1 = "atgcgc", seq2 = "GGGG"))
+gc_content(c(seq1 = "atgcgc", seq2 = "GGGG"), percent = TRUE)
+```
+
+::: {.challenge}
+**Pratimas (10 minučių).** Ką `gc_content()` grąžina tuščiai sekai `""`? O `1234`? Užsirašykite, ką norėtumėte, kad ji grąžintų vietoj to.
+
+<details>
+<summary>Sprendimas</summary>
+`gc_content("")` grąžina `NaN`, nes dalija 0 iš 0. `gc_content(1234)` grąžina `0`: R paverčia skaičių tekstu `"1234"`, kuriame nėra nei G, nei C. Nė vienas rezultatas nepasako vartotojams, kad kažkas negerai, o kaip tik apie tai kitas epizodas.
+</details>
+:::
+
+Kitos temos, kurias galima paminėti, priklausomai nuo auditorijos: funkcijos grąžina paskutinės išraiškos reikšmę, argumentus galima priskirti pagal vardą arba padėtį, o funkcijoje sukurti objektai egzistuoja tik toje funkcijoje. Šias idėjas paaiškina [funkcijų skyrius knygoje R for Data Science](https://r4ds.hadley.nz/functions.html) ir [funkcijų skyrius knygoje Advanced R](https://adv-r.hadley.nz/functions.html), abu anglų kalba.
+
+**Pagrindiniai punktai:** funkcijos leidžia pakartotinai naudoti kodą. Suteikite joms aiškius pavadinimus ir argumentus su prasmingomis numatytosiomis reikšmėmis ir padarykite, kad jos veiktų su vektoriais.
+
+## Vartotojui patogios funkcijos: klaidos, įspėjimai ir pranešimai {#errors}
+
+*45 minutės.*
+
+**Tikslai:** tikrinti funkcijos įvestį ir rašyti klaidų pranešimus, įspėjimus ir pranešimus, padedančius vartotojams išspręsti problemą.
+
+::: {.poll}
+**Ar esate matę R klaidos pranešimą, kurio nesupratote?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne.
+:::
+
+::: {.poll}
+**Ar savo kode esate naudoję `stop()` arba `stopifnot()`?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne.
+:::
+
+R turi tris sąlygų rūšis, kuriomis funkcijos bendrauja su vartotojais:
+
+* **Klaidos** sustabdo funkciją, nes ji negali tęsti. Pavyzdžiui, įvestis yra netinkamo tipo.
+* **Įspėjimai** leidžia funkcijai tęsti darbą, bet praneša vartotojams, kad gali būti kažkas negerai. Pavyzdžiui, kai kurios reikšmės buvo ignoruotos.
+* **Pranešimai** pateikia informaciją, pavyzdžiui, apie eigą. Vartotojai gali juos išjungti su `suppressMessages()`.
+
+Gerame klaidos pranešime pasakoma, kokia problema, kur ji ir, jei įmanoma, kaip ją ištaisyti. [tidyverse klaidų pranešimų stiliaus vadove](https://style.tidyverse.org/errors.html) (anglų kalba) pateikta daug pavyzdžių. Paketai `r CRANpkg("cli")` ir `r CRANpkg("rlang")` palengvina tokių pranešimų rašymą: `cli::cli_abort()`, `cli::cli_warn()` ir `cli::cli_inform()` formatuoja pranešimus, pavyzdžiui, su `{.arg sequences}` argumentų pavadinimams, o `{?s}` prireikus paverčia daugiskaita. `rlang::arg_match()` patikrina, ar argumentas yra viena iš kelių parinkčių.
+
+Štai `gc_content()` versija, tikrinanti savo įvestį:
+
+```{r "gc_v3"}
+gc_content <- function(sequences, type = c("proportion", "percent")) {
+    type <- rlang::arg_match(type)
+    if (!is.character(sequences)) {
+        cli::cli_abort(c(
+            "{.arg sequences} must be a character vector.",
+            "x" = "You supplied an object of class {.cls {class(sequences)}}."
+        ))
+    }
+    sequences <- toupper(sequences)
+    invalid <- grepl("[^ACGTN]", sequences)
+    if (any(invalid)) {
+        cli::cli_abort(c(
+            "{.arg sequences} can only use the letters A, C, G, T, and N.",
+            "x" = "{sum(invalid)} sequence{?s} ha{?s/ve} other characters."
+        ))
+    }
+    has_n <- grepl("N", sequences)
+    if (any(has_n)) {
+        cli::cli_warn("Ignoring the N bases of {sum(has_n)} sequence{?s}.")
+    }
+    bases <- strsplit(sequences, "")
+    gc <- vapply(bases, function(b) {
+        b <- b[b != "N"]
+        sum(b %in% c("G", "C")) / length(b)
+    }, numeric(1))
+    if (type == "percent") {
+        gc <- gc * 100
+    }
+    gc
+}
+```
+
+Parodykite pranešimus, kuriuos dabar gauna vartotojai:
+
+```{r "gc_v3_errors", error = TRUE}
+gc_content(c(seq1 = "ATGC", seq2 = "GGNN"))
+gc_content(1234)
+gc_content(c("ATGC", "ATXG", "hello"))
+gc_content("ATGC", type = "percentage")
+```
+
+Palyginkite juos su `stopifnot()` pranešimais, kurie trumpi, bet dažnai sunkiau suprantami:
+
+```{r "stopifnot", error = TRUE}
+gc_content_short <- function(sequences) {
+    stopifnot(is.character(sequences))
+    sequences
+}
+gc_content_short(1234)
+```
+
+Klaidos iš `cli::cli_abort()` turi klasę `rlang_error`, todėl kitas kodas gali jas apdoroti tiksliai. Pavyzdžiui, `tryCatch()` gali vietoj to grąžinti numatytąją reikšmę:
+
+```{r "trycatch"}
+tryCatch(gc_content(1234), error = function(e) NA_real_)
+```
+
+::: {.challenge}
+**Pratimas (15 minučių).** Pakeiskite `gc_content()` taip, kad tuščia seka, `""`, arba seka, turinti tik N bazes, sukeltų informatyvų įspėjimą ir grąžintų `NA`, o ne `NaN`.
+
+<details>
+<summary>Sprendimas</summary>
+Vienas variantas – pridėti šias eilutes apskaičiavus `gc`:
+
+```r
+empty <- is.nan(gc)
+if (any(empty)) {
+    cli::cli_warn(
+        "{sum(empty)} sequence{?s} ha{?s/ve} no A, C, G, or T bases, so the
+        GC content is {.val {NA}}."
+    )
+    gc[empty] <- NA_real_
+}
+```
+</details>
+:::
+
+::: {.poll}
+**Tiesa ar netiesa: vartotojai gali paslėpti įspėjimus su `suppressMessages()`.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei tiesa.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei netiesa.
+:::
+
+<details>
+<summary>Atsakymas</summary>
+Netiesa. `suppressMessages()` paslepia pranešimus, o `suppressWarnings()` – įspėjimus. Todėl įspėjimus reikėtų naudoti tik tam, ką vartotojai privalo žinoti.
+</details>
+
+Norėdami sužinoti daugiau, žr. [sąlygų skyrių knygoje Advanced R](https://adv-r.hadley.nz/conditions.html) (anglų kalba) ir [cli dokumentaciją](https://cli.r-lib.org/articles/semantic-cli.html) (anglų kalba).
+
+**Pagrindiniai punktai:** tikrinkite funkcijų įvestį anksti. Rašykite klaidų pranešimus, kurie paaiškina, kas nepavyko ir kaip tai ištaisyti. Įspėjimus naudokite taupiai, o pranešimus – informacijai, kurią vartotojai gali išjungti.
+
+## Jūsų paketo kūrimas {#create}
+
+*75 minutės.*
+
+**Tikslai:** sukurti R paketą su `dev` skriptais, pridėti į jį funkciją ir ją įkelti.
+
+::: {.poll}
+**Ar esate sukūrę RStudio projektą?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne.
+:::
+
+Kiekvienas dalyvis sukuria savo paketą. Toliau pateiktuose pavyzdžiuose paketo pavadinimas yra `gcDemo`: kiekvienas dalyvis turėtų pasirinkti savo. Sekite [pirmąjį `dev` skriptą](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_dev_scripts_lt.html#create-pkg), `01_create_pkg.R`, kurį galite gauti paleidę `biocthis::use_bioc_pkg_templates()` iš bet kurio RStudio projekto. Jame parodoma, kaip:
+
+```{r "create_package", eval = FALSE}
+## Patikrinkite, ar niekas kitas nenaudoja jūsų paketo pavadinimo
+available::available("gcDemo")
+## Sukurkite paketą, kuris atidaro naują RStudio langą
+usethis::create_package("gcDemo")
+## Naujame lange: sukurkite dev skriptus savo pakete
+biocthis::use_bioc_pkg_templates()
+```
+
+Paaiškinkite, kad `r CRANpkg("usethis")` funkcijos keičia *aktyvų projektą*, t. y. RStudio atidarytą paketą, ir kad katalogas `dev` nėra paketo dalis.
+
+Toliau pridėkite funkciją `gc_content()` iš ankstesnio epizodo. Tada užpildykite failą `DESCRIPTION` Bioconductor laukais ir deklaruokite paketus, kuriuos naudoja `gc_content()`:
+
+```{r "add_function", eval = FALSE}
+## Sukurkite R/gc_content.R ir įklijuokite ten funkciją
+usethis::use_r("gc_content")
+## Užpildykite failą DESCRIPTION Bioconductor tinkamomis numatytosiomis reikšmėmis
+biocthis::use_bioc_description()
+## gc_content() naudoja cli ir rlang
+usethis::use_package("cli")
+usethis::use_package("rlang")
+## Įkelkite visas savo paketo funkcijas, tarsi jis būtų įdiegtas
+devtools::load_all()
+gc_content("ATGC")
+```
+
+Žingsnis `biocthis::use_bioc_description()` yra iš trečiojo `dev` skripto, [`03_core_files.R`](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_dev_scripts_lt.html#core-files). Jį atliekame dabar, kad jūsų paketas būtų paruoštas kitiems epizodams. Atidarykite failą `DESCRIPTION` ir kartu su dalyviais peržiūrėkite kiekvieną lauką: juos paaiškina [DESCRIPTION skyrius knygoje R Packages](https://r-pkgs.org/description.html) (anglų kalba) ir [Bioconductor DESCRIPTION gairės](https://contributions.bioconductor.org/description.html) (anglų kalba). Ypač paaiškinkite skirtumą tarp `Imports`, skirto paketams, kurių reikia jūsų paketui, ir `Suggests`, skirto paketams, naudojamiems tik pavyzdžiuose, testuose ar vinjetėse.
+
+::: {.challenge}
+**Pratimas (15 minučių).** Redaguokite savo failo `DESCRIPTION` laukus `Title`, `Description` ir `Authors@R`. Tada paleiskite `devtools::load_all()` ir naudokite `gc_content()`.
+:::
+
+::: {.poll}
+**Tiesa ar netiesa: `devtools::load_all()` įdiegia jūsų paketą.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei tiesa.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei netiesa.
+:::
+
+<details>
+<summary>Atsakymas</summary>
+Netiesa. `devtools::load_all()` įkelia dabartinę jūsų kodo versiją į jūsų R sesiją, o tai greičiau norint išbandyti pakeitimus. Norėdami įdiegti savo paketą, naudokite `devtools::install()`.
+</details>
+
+**Pagrindiniai punktai:** `dev` skriptai veda jus per paketo kūrimą. Jūsų funkcijos patenka į katalogą `R`, o failas `DESCRIPTION` aprašo jūsų paketą ir jam reikalingus paketus.
+
+## Jūsų funkcijų dokumentavimas {#document}
+
+*60 minučių.*
+
+**Tikslai:** parašyti savo funkcijų žinyno puslapius su `r CRANpkg("roxygen2")` ir eksportuoti funkcijas, kurių reikia vartotojams.
+
+::: {.poll}
+**Ar esate skaitę funkcijos žinyno puslapį su `?`, pavyzdžiui, `?mean`?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne.
+:::
+
+::: {.poll}
+**Ar esate parašę savo funkcijos žinyno puslapį?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei dar ne.
+:::
+
+Su `r CRANpkg("roxygen2")` funkcijos dokumentaciją rašote komentaruose, prasidedančiuose `#'`, tiesiai virš funkcijos. RStudio įdėkite žymeklį į funkciją ir pradėkite naudodami *Code* > *Insert Roxygen Skeleton*. Pavyzdžiui:
+
+```{r "roxygen", eval = FALSE}
+#' Compute the GC content of DNA sequences
+#'
+#' Computes the proportion of G and C bases of each DNA sequence, ignoring the
+#' N bases.
+#'
+#' @param sequences A `character()` vector of DNA sequences that only use the
+#' letters A, C, G, T, and N, in upper or lower case.
+#' @param type A `character(1)`: `"proportion"` (the default) or `"percent"`.
+#'
+#' @return A `numeric()` vector with the GC content of each sequence.
+#' @export
+#'
+#' @examples
+#' gc_content(c(seq1 = "ATGC", seq2 = "GGCC"))
+#' gc_content("ATGC", type = "percent")
+gc_content <- function(sequences, type = c("proportion", "percent")) {
+    ## Funkcijos kodas
+}
+```
+
+Tada sukurkite žinyno puslapį ir atnaujinkite failą `NAMESPACE`:
+
+```{r "document", eval = FALSE}
+devtools::document()
+?gc_content
+```
+
+Paaiškinkite, kad `@export` prideda funkciją į failą `NAMESPACE`, kuriame išvardytos funkcijos, kurias vartotojai gali iškviesti po `library(gcDemo)`. Funkcijos be `@export` yra vidinės: jūsų paketas gali jas naudoti, bet vartotojai jų nemato. Bioconductor tikisi, kad eksportuojamų funkcijų žinyno puslapiuose bus veikiančių pavyzdžių. [Funkcijų dokumentacijos skyrius knygoje R Packages](https://r-pkgs.org/man.html) (anglų kalba) išsamiau paaiškina `r CRANpkg("roxygen2")`.
+
+::: {.challenge}
+**Pratimas (20 minučių).** Dokumentuokite savo funkciją `gc_content()`, įskaitant pavyzdį. Paleiskite `devtools::document()`, atidarykite jos žinyno puslapį ir paleiskite pavyzdį su nuoroda *Run examples* žinyno puslapio apačioje.
+:::
+
+**Pagrindiniai punktai:** dokumentuokite savo funkcijas šalia jų kodo su `r CRANpkg("roxygen2")` ir kaskart pakeitę šią dokumentaciją paleiskite `devtools::document()`. Eksportuokite tik tas funkcijas, kurių reikia vartotojams.
+
+## Jūsų funkcijų testavimas {#test}
+
+*45 minutės.*
+
+**Tikslai:** rašyti vienetų testus su `r CRANpkg("testthat")` ir juos paleisti.
+
+::: {.poll}
+**Ar pakeitę funkciją esate sugadinę kažką, kas anksčiau veikė?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne.
+:::
+
+Vienetų testai yra maži kodo gabalėliai, tikrinantys, ar jūsų funkcijos pateikia tikėtus rezultatus. Kai juos turite, galite keisti savo kodą ir paleisti testus, kad patikrintumėte, ar nieko nesugadinote. Tai ir gera vieta saugoti rastas bei ištaisytas problemas, kad jos negrįžtų.
+
+```{r "testthat", eval = FALSE}
+## Nustatykite testthat savo paketui
+usethis::use_testthat()
+## Sukurkite tests/testthat/test-gc_content.R
+usethis::use_test("gc_content")
+```
+
+Kartu parašykite pirmuosius testus:
+
+```{r "test_example", eval = FALSE}
+test_that("gc_content() computes the GC content", {
+    expect_equal(gc_content("GGCC"), 1)
+    expect_equal(
+        gc_content(c(a = "ATGC", b = "aaaa")),
+        c(a = 0.5, b = 0)
+    )
+    expect_equal(gc_content("ATGC", type = "percent"), 50)
+})
+
+test_that("gc_content() gives informative errors and warnings", {
+    expect_error(gc_content(1234), class = "rlang_error")
+    expect_error(gc_content("hello"), "can only use the letters")
+    expect_warning(gc_content("GGNN"), "Ignoring the N bases")
+})
+```
+
+Paleiskite savo paketo testus su `devtools::test()`. Tada tyčia ką nors pakeiskite `gc_content()`, pavyzdžiui, pašalinkite `toupper()`, ir vėl paleiskite testus, kad pamatytumėte, kaip jie nepavyksta. [Testavimo skyrius knygoje R Packages](https://r-pkgs.org/testing-basics.html) (anglų kalba) paaiškina, kaip organizuoti testus.
+
+::: {.challenge}
+**Pratimas (15 minučių).** Pridėkite testą atvejui iš [ankstesnio epizodo](#errors) pratimo: tuščia seka, `""`, turėtų grąžinti `NA` su įspėjimu. Ar jūsų testas praeina?
+:::
+
+::: {.poll}
+**Tiesa ar netiesa: jei visi jūsų testai praeina, jūsų pakete nėra klaidų.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei tiesa.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei netiesa.
+:::
+
+<details>
+<summary>Atsakymas</summary>
+Netiesa. Testai tikrina tik tuos atvejus, apie kuriuos pagalvojote. Kaskart radę klaidą, pridėkite jai testą, kad jūsų testai laikui bėgant gerėtų.
+</details>
+
+**Pagrindiniai punktai:** vienetų testai patikrina, ar jūsų funkcijos veikia kaip tikėtasi, ir leidžia užtikrintai keisti kodą. Pridėkite testą kiekvienai ištaisytai klaidai.
+
+## Apibendrinimas ir atsiliepimai {#wrapup-day1}
+
+*15 minučių.*
+
+Apibendrinkite, ką šiandien padarė visi: nuo funkcijos skripte iki paketo su dokumentacija ir testais. Paprašykite visų užsirašyti vieną dalyką, kuris pavyko, ir vieną, kurį būtų galima patobulinti, ant popieriaus arba anoniminėje internetinėje formoje. Perskaitykite juos prieš antrą dieną ir pradėkite antrą dieną pasakydami, ką pakeisite.
+
+::: {.poll}
+**Ar šiandien baigėte turėdami paketą, kuris praeina savo testus?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne. Rytoj ryte turėsite laiko pasivyti.
+:::
+
+# 2 diena: dalijimasis paketu
+
+## 1 dienos apžvalga {#recap}
+
+*15 minučių.*
+
+Peržiūrėkite 1 dienos atsiliepimus. Tada pakartokite pagrindines idėjas su šiais klausimais:
+
+::: {.poll}
+**Tiesa ar netiesa: `usethis::use_package("cli")` prideda `cli` į failo `DESCRIPTION` lauką `Imports`.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei tiesa.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei netiesa.
+:::
+
+<details>
+<summary>Atsakymas</summary>
+Tiesa. Tai numatytasis elgesys. Su `usethis::use_package("cli", type = "Suggests")` jis vietoj to prideda jį į lauką `Suggests`.
+</details>
+
+::: {.poll}
+**Tiesa ar netiesa: pakeitę funkcijos `#'` komentarus, turite paleisti `devtools::document()`.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei tiesa.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei netiesa.
+:::
+
+<details>
+<summary>Atsakymas</summary>
+Tiesa. Kitaip jūsų žinyno puslapiai ir failas `NAMESPACE` nepasikeičia.
+</details>
+
+## Git ir GitHub {#git}
+
+*75 minutės.*
+
+**Tikslai:** pradėti sekti savo paketo versijas su git ir pasidalyti juo GitHub.
+
+::: {.poll}
+**Ar esate naudoję git?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne.
+:::
+
+::: {.poll}
+**Ar turite GitHub paskyrą?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne. Sukurkite ją dabar adresu <https://github.com/signup>, o padėjėjas pas jus užsuks.
+:::
+
+Pagrindinės mintys:
+
+* git saugo jūsų failų istoriją. Kiekvienas *commit* yra jūsų failų momentinė nuotrauka su žinute, paaiškinančia, kas pasikeitė. Galite grįžti prie bet kurio commit'o.
+* GitHub talpina git saugyklas internete, todėl galite dalytis savo paketu, daryti jo atsargines kopijas ir bendradarbiauti su kitais per issues ir pull request'us.
+* Bioconductor taip pat naudoja git: kai jūsų paketas priimtas, savo pakeitimus *push*'inate į Bioconductor git serverį ir galite sinchronizuoti su juo GitHub.
+
+Sekite [antrąjį `dev` skriptą](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_dev_scripts_lt.html#git-github-setup), `02_git_github_setup.R`. Jis ignoruoja `*.Rproj` failus, kurių Bioconductor neleidžia, padaro jūsų pirmą commit'ą, pervadina jūsų pagrindinį *branch*'ą į `devel`, kaip daro Bioconductor, ir sukuria jūsų GitHub saugyklą:
+
+```{r "git_github", eval = FALSE}
+usethis::use_git_ignore("*.Rproj")
+usethis::use_git()
+usethis::git_default_branch_rename(to = "devel")
+## Sukurkite GitHub asmeninį prieigos raktą (PAT) ir jį išsaugokite
+usethis::create_github_token()
+gitcreds::gitcreds_set()
+## Sukurkite GitHub saugyklą
+usethis::use_github()
+```
+
+::: {.instructor}
+**Pastabos lektoriui.** GitHub asmeninio prieigos rakto (angl. personal access token) nustatymas yra vieta, kur dalyviai strigsta dažniausiai. Turėkite paruoštų padėjėjų ir nukreipkite dalyvius į [usethis straipsnį apie git kredencialus](https://usethis.r-lib.org/articles/git-credentials.html) (anglų kalba) ir į [Happy Git and GitHub for the useR](https://happygitwithr.com/) (anglų kalba). Priminkite dalyviams niekada nesidalyti savo raktu, pavyzdžiui, pokalbių lange.
+:::
+
+Parodykite ciklą, kurį dalyviai nuo šiol kartos: pakeiskite kelis failus, peržiūrėkite pakeitimus RStudio skydelyje *Git*, padarykite jų commit'ą su prasminga žinute ir juos *push*'inkite į GitHub. Tada peržiūrėkite commit'ą GitHub svetainėje.
+
+::: {.challenge}
+**Pratimas (15 minučių).** Patobulinkite `gc_content()` žinyno puslapį, paleiskite `devtools::document()`, padarykite savo pakeitimų commit'ą ir juos push'inkite. Tada suraskite savo commit'ą GitHub ir pažiūrėkite, kurios eilutės pasikeitė.
+:::
+
+::: {.poll}
+**Ar matote savo paketą GitHub?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne. Padėjėjas ateis pas jus.
+:::
+
+**Pagrindiniai punktai:** git saugo jūsų paketo istoriją, o GitHub leidžia ja dalytis. Darykite commit'us dažnai, su žinutėmis, paaiškinančiomis, kodėl ką nors pakeitėte.
+
+## Pagrindiniai Bioconductor paketo failai {#core}
+
+*90 minučių.*
+
+**Tikslai:** pridėti failus, kurių iš paketo tikisi vartotojai ir Bioconductor: README, NEWS failą, vinjetę, citavimo informaciją ir informaciją prisidedantiesiems.
+
+::: {.poll}
+**Ar esate skaitę paketo vinjetę, pavyzdžiui, su `browseVignettes()`?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne.
+:::
+
+Sekite [trečiąjį `dev` skriptą](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_dev_scripts_lt.html#core-files), `03_core_files.R`, iki GitHub Actions žingsnio, kuris yra vėlesnio epizodo tema. Daugiausia laiko skirkite vinjetei:
+
+* **`README.Rmd`**, sukurtas su `biocthis::use_bioc_readme_rmd()`, yra jūsų paketo titulinis puslapis GitHub. Redaguojate `README.Rmd` ir sukuriate `README.md` su `devtools::build_readme()`.
+* **`NEWS.md`**, sukurtas su `biocthis::use_bioc_news_md()`, praneša vartotojams, kas pasikeitė kiekvienoje versijoje, naudodamas [Bioconductor tikimą formatą](https://contributions.bioconductor.org/news.html) (anglų kalba).
+* **Vinjetė**, sukurta su `biocthis::use_bioc_vignette()`, yra išsamus vadovas, rodantis, kaip naudoti jūsų paketą analizėje. Bioconductor reikalauja bent vienos vinjetės. Paaiškinkite, kaip joje maišomas tekstas ir R kodas, kuris vykdomas kaskart kuriant vinjetę, ir kaip cituoti kitus paketus. [Bioconductor vinječių gairėse](https://contributions.bioconductor.org/docs.html#vignettes) (anglų kalba) aprašyta, ką ji turėtų apimti.
+* **Citavimo informacija**, sukurta su `biocthis::use_bioc_citation()`, pasako vartotojams, kaip cituoti jūsų paketą su `citation("gcDemo")`.
+* **Bendruomenės failai**, sukurti su `biocthis::use_bioc_coc()`, `biocthis::use_bioc_support()`, `biocthis::use_bioc_issue_template()` ir `biocthis::use_bioc_feature_request_template()`, pasako žmonėms, kaip prašyti pagalbos, pranešti apie klaidas ir prisidėti.
+* **Ženkleliai**, sukurti su `biocthis::use_bioc_badges()` ir kitomis funkcijomis, rodo jūsų paketo būseną failo README viršuje.
+
+::: {.challenge}
+**Pratimas (30 minučių).** Parašykite trumpą savo paketo vinjetę su vienu pavyzdžiu, kuriame `gc_content()` taikoma kelioms DNR sekoms. Sukurkite ją su `devtools::build_rmd("vignettes/gcDemo.Rmd")`, peržiūrėkite rezultatą, padarykite pakeitimų commit'ą ir juos push'inkite.
+:::
+
+::: {.poll}
+**Tiesa ar netiesa: jūsų vinjetės kodas vykdomas kaskart tikrinant jūsų paketą.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei tiesa.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei netiesa.
+:::
+
+<details>
+<summary>Atsakymas</summary>
+Tiesa. Todėl vinjetės yra ir testų rūšis: jei pakeitimas sugadina jūsų vinjetę, `R CMD check` nepavyksta.
+</details>
+
+**Pagrindiniai punktai:** README, NEWS failas, vinjetė ir citavimo informacija padeda vartotojams rasti, naudoti ir cituoti jūsų paketą. Vinjetės reikalauja Bioconductor, o jos kodas vykdomas kaskart tikrinant jūsų paketą.
+
+## Jūsų paketo tikrinimas {#check}
+
+*60 minučių.*
+
+**Tikslai:** paleisti `R CMD check` ir `BiocCheck` ir ištaisyti jų rastas problemas.
+
+::: {.poll}
+**Ar esate girdėję apie `R CMD check`?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne.
+:::
+
+`R CMD check` yra standartinis R paketų tikrinimas. Jis įdiegia jūsų paketą, paleidžia jūsų pavyzdžius, testus ir vinjetes ir tikrina, ar jūsų dokumentacija atitinka kodą, be [daugelio kitų patikrų](https://r-pkgs.org/R-CMD-check.html) (anglų kalba). `r Biocpkg("BiocCheck")` prideda Bioconductor specifines patikras, pavyzdžiui, ar yra vinjetė, failas `NEWS` ir ar kodas atitinka [Bioconductor kodo stilių](https://contributions.bioconductor.org/r-code.html) (anglų kalba). Abu rezultatus pateikia kaip *ERROR*, *WARNING* ir *NOTE*.
+
+```{r "check", eval = FALSE}
+## R CMD check
+devtools::check()
+## Bioconductor specifinės patikros
+BiocCheck::BiocCheck()
+```
+
+Peržiūrėkite vieno dalyvio paketo rezultatus ekrane ir parodykite, kaip ištaisyti dažniausias problemas: trūkstamą paketą faile `DESCRIPTION`, nepaleidžiamą pavyzdį ir ilgesnes nei 80 simbolių eilutes. Kodo stiliui parodykite `styler::style_pkg(transformers = biocthis::bioc_style())` iš [ketvirtojo `dev` skripto](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_dev_scripts_lt.html#update).
+
+::: {.challenge}
+**Pratimas (25 minutės).** Paleiskite `devtools::check()` ir `BiocCheck::BiocCheck()` savo pakete. Ištaisykite kuo daugiau problemų, pradėdami nuo ERROR, ir padarykite pakeitimų commit'ą bei juos push'inkite.
+:::
+
+::: {.poll}
+**Ar `devtools::check()` baigėsi be ERROR ar WARNING?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne. Pasakykite mums, ties kuria problema strigote.
+:::
+
+**Pagrindiniai punktai:** `R CMD check` ir `BiocCheck` suranda problemas anksčiau nei jūsų vartotojai ar Bioconductor recenzentai. Pirmiausia ištaisykite ERROR ir WARNING.
+
+## GitHub Actions {#gha}
+
+*60 minučių.*
+
+**Tikslai:** paaiškinti, kas yra GitHub Actions, ir nustatyti Bioconductor tinkamus darbo srautus iš `r Biocpkg("biocthis")`.
+
+::: {.poll}
+**Ar esate matę žalią varnelę arba raudoną kryžiuką prie commit'o GitHub?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne.
+:::
+
+Pagrindinės mintys:
+
+* [GitHub Actions](https://docs.github.com/en/actions) vykdo kodą GitHub kompiuteriuose, kai jūsų saugykloje kas nors įvyksta, pavyzdžiui, push. Viešoms saugykloms jos nemokamos.
+* *Darbo srautas* (angl. workflow) yra YAML failas aplanke `.github/workflows`, nurodantis, kada vykdyti (`on:`), kuriuose kompiuteriuose (`runs-on:`) ir kuriuos *žingsnius* vykdyti. Atidarykite vieną ir peržiūrėkite šias dalis.
+* Tikrinant paketą po kiekvieno push'o, problemas randate vos jas padarę, Linux, macOS ir Windows sistemose, net jei turite tik vieną iš jų.
+
+`r Biocpkg("biocthis")` turi du darbo srautus. `biocthis::use_bioc_github_action()` sukuria `.github/workflows/check-bioc.yml`, kuris paleidžia `R CMD check` ir `BiocCheck` su Bioconductor release arba devel versijomis ir gali apskaičiuoti jūsų testų aprėptį, paskelbti jūsų dokumentacijos svetainę ir sukurti Docker atvaizdą. `biocthis::use_bioc_runiverse_action()` sukuria `.github/workflows/r-universe.yml`, kuris vykdo tą patį procesą, kurį [R-universe](https://docs.r-universe.dev/bioconductor/index.html) (anglų kalba) vykdo Bioconductor paketams, kaip siūlo [Bioconductor gairės](https://contributions.bioconductor.org/build-check-bioccheck.html) (anglų kalba). Galite naudoti abu.
+
+```{r "gha", eval = FALSE}
+## Darbo srautas, naudojamas dev skriptuose
+biocthis::use_bioc_github_action(pkgdown = TRUE, testthat = TRUE)
+## R-universe darbo srautas
+biocthis::use_bioc_runiverse_action()
+```
+
+Atidarykite `check-bioc.yml` ir paaiškinkite parinktis viršuje, pavyzdžiui, `check_os`, kurią vėliau galite redaguoti. [GitHub Actions skyrius pagrindinėje vinjetėje](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_lt.html#use_bioc_github_action) paaiškina kiekvieną šio darbo srauto funkciją. Tada sekite `dev` skripto žingsnius: savo saugyklos *Actions* nustatymuose įjunkite *Read and write permissions*, kad darbo srautas galėtų paskelbti jūsų svetainę, pridėkite ženklelį į savo README failą ir padarykite commit'ą bei push'ą.
+
+::: {.challenge}
+**Pratimas (20 minučių).** Push'inkite savo darbo srautus į GitHub ir atidarykite savo saugyklos skirtuką *Actions*. Kol jie vykdomi, spustelėkite žingsnį, kad pamatytumėte jo išvestį. Ar jie praėjo? Jei ne, ar galite rasti klaidą išvestyje?
+:::
+
+::: {.poll}
+**Tiesa ar netiesa: GitHub Actions vykdo patikras tik kompiuteryje, kuriame push'inate pakeitimus.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei tiesa.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei netiesa.
+:::
+
+<details>
+<summary>Atsakymas</summary>
+Netiesa. Jos vykdomos GitHub kompiuteriuose, todėl gali tikrinti jūsų paketą operacinėse sistemose, kurių neturite.
+</details>
+
+**Pagrindiniai punktai:** GitHub Actions automatiškai tikrina jūsų paketą po kiekvieno push'o visose Bioconductor palaikomose operacinėse sistemose. `r Biocpkg("biocthis")` sukuria darbo srautus, atitinkančius Bioconductor sąranką.
+
+## Dokumentacijos svetainė ir paketo priežiūra {#website}
+
+*45 minutės.*
+
+**Tikslai:** sukurti dokumentacijos svetainę su `r CRANpkg("pkgdown")` ir išmokti rutiną, kurios reikia laikytis prieš kiekvieną commit'ą.
+
+::: {.poll}
+**Ar esate lankęsi R paketo dokumentacijos svetainėje, pavyzdžiui, <https://lcolladotor.github.io/biocthis/>?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne.
+:::
+
+`r CRANpkg("pkgdown")` paverčia jūsų README, žinyno puslapius, vinjetes ir NEWS svetaine. `dev` skriptas ją vieną kartą paskelbia iš jūsų kompiuterio, o toliau GitHub Actions darbo srautas atnaujina ją po kiekvieno push'o į jūsų `devel` branch'ą:
+
+```{r "pkgdown", eval = FALSE}
+## Naudokite Bioconductor spalvas savo svetainei
+biocthis::use_bioc_pkgdown_css()
+## Įdiekite paketą ir vieną kartą paskelbkite svetainę. Pirmiausia padarykite commit'ą!
+devtools::install()
+pkgdown::deploy_to_branch()
+```
+
+Tada parodykite [ketvirtąjį `dev` skriptą](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_dev_scripts_lt.html#update), `04_update.R`, kurį dalyviai naudos daug kartų: sutvarkykite kodo stilių, atnaujinkite dokumentaciją ir patikrinkite paketą prieš commit'ą. [Svetainės skyriuje knygoje R Packages](https://r-pkgs.org/website.html) (anglų kalba) rasite daugiau informacijos apie `r CRANpkg("pkgdown")`.
+
+::: {.poll}
+**Ar galite atidaryti savo paketo dokumentacijos svetainę?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne. Savo saugyklos nustatymuose patikrinkite, ar GitHub Pages naudoja `gh-pages` branch'ą.
+:::
+
+**Pagrindiniai punktai:** dokumentacijos svetainė palengvina paketo atradimą ir naudojimą, o GitHub Actions ją atnaujina. Prieš kiekvieną commit'ą sutvarkykite stilių, atnaujinkite dokumentaciją ir patikrinkite paketą.
+
+## Tolesni žingsniai: pateikimas į Bioconductor {#submission}
+
+*15 minučių.*
+
+**Tikslai:** žinoti, kas vyksta pateikiant paketą į Bioconductor, ir kur gauti pagalbos.
+
+::: {.poll}
+**Ar planuojate per ateinančius metus pateikti paketą į Bioconductor?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne.
+:::
+
+Peržiūrėkite [pateikimo procesą](https://contributions.bioconductor.org/submission-overview.html) (anglų kalba): atidarote issue [Bioconductor Contributions saugykloje](https://github.com/Bioconductor/Contributions), recenzentas patikrina jūsų paketą pagal gaires ir pasiūlo pakeitimų, o kai jis priimamas, jūsų paketas tampa kito Bioconductor leidimo dalimi. Prieš pateikdami įsitikinkite, kad `R CMD check` ir `BiocCheck` praeina ir kad jūsų paketas savo duomenims, kur įmanoma, naudoja esamas Bioconductor klases, pavyzdžiui, `SummarizedExperiment`. Po pateikimo jūs prižiūrite savo paketą: atsakote į klausimus [Bioconductor pagalbos svetainėje](https://support.bioconductor.org/) (anglų kalba) ir užtikrinate, kad jis veiktų su kiekvienu nauju leidimu.
+
+Kitos vietos pagalbai gauti yra [Bioconductor Slack](https://slack.bioconductor.org/) (anglų kalba) ir [bioc-devel pašto sąrašas](https://stat.ethz.ch/mailman/listinfo/bioc-devel) (anglų kalba).
+
+**Pagrindiniai punktai:** Bioconductor recenzentai padeda jums patobulinti paketą, o bendruomenė padeda jam jį priėmus. Šių dirbtuvių darbas apima daugelį pateikimo reikalavimų.
+
+## Apibendrinimas ir atsiliepimai {#wrapup-day2}
+
+*15 minučių.*
+
+Apibendrinkite abi dienas ir vėl paprašykite atsiliepimų, šįkart apie visas dirbtuves. Padėkokite padėjėjams.
+
+::: {.poll}
+**Ar jaučiatės pasirengę pradėti paketą su savo funkcijomis?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei dar ne. [Neprivaloma trečia diena](#day3) skirta jums!
+:::
+
+::: {.poll}
+**Ar rekomenduotumėte šias dirbtuves kolegai?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne. Prašome atsiliepimuose pasakyti, kodėl.
+:::
+
+# Neprivaloma trečia diena: jūsų kodas {#day3}
+
+Trečia diena yra praktinė sesija, kurioje dalyviai dirba su savo kodu, o lektoriai ir padėjėjai vaikšto po salę. Pradėkite dieną paklausę, prie ko kiekvienas nori dirbti, ir sugrupuokite dalyvius su panašiais tikslais:
+
+::: {.poll}
+**Ar turite R funkcijų iš savo darbo, kurias norite sudėti į paketą?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne.
+:::
+
+::: {.poll}
+**Ar jūsų pakete reikia pateikti duomenų?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Pakelkite ranką, jei taip.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Sukryžiuokite rankas, jei ne.
+:::
+
+Galimos temos, priklausomai nuo atsakymų:
+
+* **Savo funkcijų perkėlimas į paketą**, pridedant įvesties patikras, dokumentaciją ir testus, kaip 1 dieną.
+* **Duomenys paketuose:** `biocthis::use_bioc_data_raw()` sukuria skriptą, skirtą dokumentuoti, kaip sukūrėte savo duomenis, o `biocthis::use_bioc_data()` juos išsaugo pagal [Bioconductor duomenų gaires](https://contributions.bioconductor.org/data.html) (anglų kalba). Didesnius duomenų rinkinius gali būti geriau talpinti `r Biocpkg("ExperimentHub")` pakete.
+* **Bioconductor klasių naudojimas**, pavyzdžiui, `r Biocpkg("SummarizedExperiment")`, kaip jūsų funkcijų įvesties ir išvesties, kad jūsų paketas gerai veiktų su kitais.
+* **Kodo peržiūra:** dalyviai peržiūri vieni kitų paketus atidarydami issues ir pull request'us GitHub.
+* **Bandomasis pateikimas:** dalyviai paleidžia `BiocCheck::BiocCheck()`, peržiūri [pateikimo kontrolinį sąrašą](https://contributions.bioconductor.org/submission-overview.html) (anglų kalba) ir ištaiso, ko trūksta.
+
+# Ištekliai
+
+* [biocthis dev skriptų vadovas](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_dev_scripts_lt.html)
+* [Pagrindinė biocthis vinjetė](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_lt.html)
+* [Bioconductor paketų kūrėjų gairės](https://contributions.bioconductor.org/develop-overview.html) (anglų kalba)
+* [Knyga R Packages](https://r-pkgs.org/) (anglų kalba)
+* [Advanced R](https://adv-r.hadley.nz/) (anglų kalba), apie funkcijas ir sąlygas
+* [Happy Git and GitHub for the useR](https://happygitwithr.com/) (anglų kalba)
+* [The Carpentries](https://carpentries.org/) (anglų kalba), apie tai, kaip vesti tokias dirbtuves
+
+# Atkuriamumas
+
+Šis dokumentas sugeneruotas `r Sys.time()` su šia R sesija.
+
+```{r "session_info"}
+sessioninfo::session_info()
+```

@@ -1,0 +1,228 @@
+---
+title: "Opas biocthisin dev-skripteihin"
+author:
+  - name: Leonardo Collado-Torres
+    affiliation:
+    - &libd Lieber Institute for Brain Development, Johns Hopkins Medical Campus
+    - &ccb Center for Computational Biology, Johns Hopkins University
+    email: lcolladotor@gmail.com
+output:
+  BiocStyle::html_document:
+    self_contained: yes
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    code_folding: show
+date: "`r doc_date()`"
+package: "`r pkg_ver('biocthis')`"
+vignette: >
+  %\VignetteIndexEntry{Opas biocthisin dev-skripteihin}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse = TRUE,
+    comment = "#>",
+    crop = NULL ## Related to https://stat.ethz.ch/pipermail/bioc-devel/2020-April/016656.html
+)
+```
+
+Tämä on suomenkielinen käännös [englanninkielisestä vignettestä](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html). Käännös on laadittu tekoälyn avulla, eikä äidinkielinen puhuja ole vielä tarkistanut sitä. Jos löydät käännöksestä virheen, ilmoita siitä [GitHub-issuessa](https://github.com/lcolladotor/biocthis/issues).
+
+Tämä vignette on saatavilla myös seuraavilla kielillä: [English](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html), [Català](https://lcolladotor.github.io/biocthis/articles/ca/biocthis_dev_scripts_ca.html), [Dansk](https://lcolladotor.github.io/biocthis/articles/da/biocthis_dev_scripts_da.html), [Deutsch](https://lcolladotor.github.io/biocthis/articles/de/biocthis_dev_scripts_de.html), [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html), [فارسی](https://lcolladotor.github.io/biocthis/articles/fa/biocthis_dev_scripts_fa.html), [Français](https://lcolladotor.github.io/biocthis/articles/fr/biocthis_dev_scripts_fr.html), [Italiano](https://lcolladotor.github.io/biocthis/articles/it/biocthis_dev_scripts_it.html), [日本語](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_dev_scripts_ja.html), [한국어](https://lcolladotor.github.io/biocthis/articles/ko/biocthis_dev_scripts_ko.html), [Lietuvių](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_dev_scripts_lt.html), [Nederlands](https://lcolladotor.github.io/biocthis/articles/nl/biocthis_dev_scripts_nl.html), [Nynorsk](https://lcolladotor.github.io/biocthis/articles/nn/biocthis_dev_scripts_nn.html), [Polski](https://lcolladotor.github.io/biocthis/articles/pl/biocthis_dev_scripts_pl.html), [Português (Brasil)](https://lcolladotor.github.io/biocthis/articles/pt_BR/biocthis_dev_scripts_pt_BR.html), [Русский](https://lcolladotor.github.io/biocthis/articles/ru/biocthis_dev_scripts_ru.html), [Türkçe](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_dev_scripts_tr.html), [简体中文](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_dev_scripts_zh_CN.html), [繁體中文](https://lcolladotor.github.io/biocthis/articles/zh_TW/biocthis_dev_scripts_zh_TW.html).
+
+# Yleiskatsaus
+
+`biocthis::use_bioc_pkg_templates()` luo paketisi `dev`-hakemistoon neljä R-skriptiä. Kun ajat ne järjestyksessä, ne vievät sinut tyhjästä hakemistosta Bioconductor-yhteensopivaan R-pakettiin, jolla on GitHub-repositorio, dokumentaatiosivusto ja automaattiset tarkistukset. Jokainen skripti on sarja vaiheita lyhyine kommentteineen. Tämä opas on näiden kommenttien pitkä versio: jokaisesta vaiheesta se selittää, mitä funktiot tekevät, miksi vaihe on olemassa ja mihin kannattaa kiinnittää huomiota. Jokainen skripti linkittää tämän oppaan vastaavaan osioon.
+
+Tämä opas ei korvaa [Bioconductorin paketinkehittäjän ohjeita](https://contributions.bioconductor.org/) (englanniksi), jotka kuvaavat, mitä Bioconductor-paketti tarvitsee, eikä [R Packages -kirjaa](https://r-pkgs.org/) (englanniksi), joka selittää, miten R-paketit toimivat. Sen sijaan se selittää `dev`-skripteissä käytetyt työkalut ja viittaa näihin lähteisiin, kun tarvitset lisätietoja. Jos haluat opettaa näitä skriptejä kurssilla, tutustu [työpajan suunnitelmaan](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_workshop_fi.html), joka käyttää tätä opasta.
+
+Näin luot `dev`-skriptit. Tässä oppaassa käytämme esimerkkipakettia väliaikaisessa hakemistossa. Omassa paketissasi ajaisit `use_bioc_pkg_templates()`-funktion paketin sisällä, kuten [ensimmäisessä skriptissä](#create-pkg) kuvataan.
+
+```{r "create_example_pkg", message = FALSE, results = "hide"}
+library("biocthis")
+
+## Create an example package for illustrative purposes.
+## Note: you do not need to run this for your own package!
+pkgdir <- biocthis_example_pkg("biocthisdev")
+```
+
+```{r "create_dev_scripts", message = FALSE}
+## Create the dev scripts
+use_bioc_pkg_templates(open = FALSE)
+list.files(file.path(pkgdir, "dev"))
+```
+
+Muutama asia, jotka kannattaa tietää ennen aloittamista:
+
+* **Skriptit ovat saatavilla usealla kielellä.** Käytä esimerkiksi `use_bioc_pkg_templates(lang = "fi")` saadaksesi kommentit suomeksi. Muut kielet ovat englanti (`"en"`, oletus), espanja (`"es"`), hollanti (`"nl"`), italia (`"it"`), japani (`"ja"`), katalaani (`"ca"`), korea (`"ko"`), liettua (`"lt"`), norjan nynorsk (`"nn"`), persia (`"fa"`), puola (`"pl"`), portugali (Brasilia, `"pt_BR"`), ranska (`"fr"`), saksa (`"de"`), tanska (`"da"`), turkki (`"tr"`), venäjä (`"ru"`), yksinkertaistettu kiina (`"zh_CN"`) ja perinteinen kiina (`"zh_TW"`). Nämä ovat samat koodit, joita R käyttää omissa käännöksissään. R-koodi on sama kaikilla kielillä, ja Git-termit, kuten commit, branch, push ja pull request, pysyvät englanniksi, kuten ne näkyvät RStudiossa ja GitHubissa. Jokainen skripti linkittää tähän oppaaseen omalla kielellään, jos käännös on olemassa, ja muuten tähän englanninkieliseen versioon.
+* **Aja skriptit rivi kerrallaan**, älä `source()`-funktiolla. Monet vaiheet avaavat selaimen, kysyvät sinulta jotakin tai käynnistävät R:n uudelleen. Jotkin vaiheet koskevat vain tiettyjä paketteja.
+* **Skriptit ovat sinua varten, eivät pakettiasi varten.** `use_bioc_pkg_templates()` lisää `dev`-hakemiston sekä `.Rbuildignore`- että `.gitignore`-tiedostoon, joten skriptit eivät kuulu pakettiisi eikä git seuraa niitä. Jos haluat pitää niihin tekemäsi muutokset versionhallinnassa, poista `dev`-rivi `.gitignore`-tiedostosta.
+* **Skriptit käyttävät [RStudion](https://posit.co/download/rstudio-desktop/) ominaisuuksia**, kuten `rstudioapi::navigateToFile()`-funktiota seuraavan skriptin avaamiseen. [Positron](https://positron.posit.co/) tukee myös monia näistä funktioista. Muilla editoreilla avaat tiedostot itse.
+* **Monet vaiheet käyttävät pakettia `r CRANpkg("usethis")`**, joka muokkaa *aktiivisen projektisi* tiedostoja. Se on pakettisi, kun avaat sen RStudiossa tai ajat `usethis::proj_set()`-funktion. Kun `r CRANpkg("usethis")` on ylikirjoittamassa tiedostoa, se kysyy ensin sinulta.
+
+# `01_create_pkg.R`: luo R-paketti {#create-pkg}
+
+## Asenna työkalut
+
+Tarvitset [R:n](https://cran.r-project.org/) ja editorin, kuten [RStudio Desktopin](https://posit.co/download/rstudio-desktop/). Molemmat ovat ilmaisia. Jos käytät Windowsia, tarvitset myös [Rtoolsin](https://cran.r-project.org/bin/windows/Rtools/), jotta voit asentaa paketteja, jotka sisältävät C-, C++- tai Fortran-koodia. macOS:llä saatat tarvita [Xcoden komentorivityökalut](https://mac.r-project.org/tools/).
+
+Skripti asentaa sitten R-paketit, joita muut skriptit käyttävät, jos sinulla ei vielä ole niitä. Se käyttää kaikkiin `BiocManager::install()`-funktiota, koska se asentaa sekä CRAN- että Bioconductor-paketteja ja varmistaa, että niiden versiot vastaavat Bioconductor-versiotasi. Jos sinulla oli jo joitakin näistä paketeista, voit tarkistaa, ovatko ne ajan tasalla, funktiolla `BiocManager::valid()`.
+
+## Valitse paketin nimi
+
+`available::available()` tarkistaa, onko paketin nimi kelvollinen ja onko se jo käytössä CRANissa, Bioconductorissa tai GitHubissa. Se myös hakee nimeä verkosta varoittaakseen sinua merkityksistä, joita et ehkä tunne. Bioconductorilla on [sääntöjä paketin nimille](https://contributions.bioconductor.org/package-name.html) (englanniksi): esimerkiksi nimi ei saa olla jo käytössä CRANissa tai Bioconductorissa, ei edes eri isoilla ja pienillä kirjaimilla kirjoitettuna, ja sen tulee vastata GitHub-repositoriosi nimeä. Valitse nimesi huolellisesti, sillä Bioconductor ei suosittele pakettien nimeämistä uudelleen sen jälkeen, kun ne on hyväksytty.
+
+## Luo paketti
+
+`usethis::create_package()` luo R-paketin perusrakenteen: `DESCRIPTION`-tiedoston, `NAMESPACE`-tiedoston ja `R`-hakemiston. RStudiossa se avaa uuden pakettisi projektina uudessa ikkunassa, jolloin siitä tulee aktiivinen projekti. Jatka skriptin loppuosaa tässä uudessa ikkunassa.
+
+Jos luot paketteja usein, voit tallentaa nimesi, sähköpostiosoitteesi ja [ORCID-tunnuksesi](https://orcid.org/), jotta `r CRANpkg("usethis")` ja `r Biocpkg("biocthis")` lisäävät ne jokaiseen uuteen `DESCRIPTION`-tiedostoon. Tee tämä asettamalla `usethis.description`-asetus `.Rprofile`-tiedostossasi, jonka voit avata komennolla `usethis::edit_r_profile()`. Esimerkki löytyy funktion `usethis::use_description()` dokumentaatiosta.
+
+## Luo `dev`-skriptit
+
+`biocthis::use_bioc_pkg_templates()` luo neljä `dev`-skriptiä uuteen pakettiisi. Luet parhaillaan opasta sen luomiin skripteihin.
+
+# `02_git_github_setup.R`: määritä Git ja GitHub {#git-github-setup}
+
+Git pitää kirjaa jokaisesta paketillesi tekemästäsi muutoksesta, ja GitHub jakaa pakettisi ja sen historian verkossa. Myös Bioconductor käyttää Gitiä: kun [lähetät pakettisi](https://contributions.bioconductor.org/submission-overview.html) (englanniksi), annat Bioconductorille sen GitHub-repositorion osoitteen, ja kun paketti on hyväksytty, pushaat päivityksesi Bioconductorin Git-palvelimelle. Jos Git on sinulle uusi, lue [Happy Git and GitHub for the useR](https://happygitwithr.com/) (englanniksi), joka selittää, miten Git asennetaan ja yhdistetään RStudioon ja GitHubiin.
+
+## Aloita Gitin käyttö
+
+`usethis::use_git_ignore("*.Rproj")` kehottaa Gitiä ohittamaan RStudion projektitiedoston, koska Bioconductor ei salli `*.Rproj`-tiedostoja paketeissa. Kun teet tämän ensin, tiedosto pysyy poissa Git-historiastasi alusta alkaen.
+
+`usethis::use_git()` muuttaa pakettisi Git-repositorioksi. Se tarjoutuu tekemään ensimmäisen commitin ja sitten käynnistämään RStudion uudelleen, jotta se näyttää *Git*-paneelin. Git tarvitsee nimesi ja sähköpostiosoitteesi commitien tekemiseen. Jos se ei vielä tunne niitä, `usethis::git_sitrep()` kertoo siitä, ja voit asettaa ne komennolla `usethis::use_git_config(user.name = "Your Name", user.email = "your.email@somewhere.com")`. [`03_core_files.R`-skripti](#git-config) näyttää, miten tarkistat ne myöhemmin.
+
+## Nimeä oletus-branch uudelleen nimeksi `devel`
+
+`usethis::git_default_branch_rename(to = "devel")` nimeää Gitin pää-branchin uudelleen nimeksi `devel`, jota Bioconductor käyttää pakettisi kehitysversion branchista. Saman nimen käyttäminen GitHubissa helpottaa [GitHub- ja Bioconductor-repositorioidesi synkronointia](https://contributions.bioconductor.org/git-version-control.html#sync-existing-repositories) (englanniksi) myöhemmin. Se on myös se branch, jota `use_bioc_github_action()`-funktion GitHub Actions -työnkulku käyttää oletuksena dokumentaatiosivustosi ja testikattavuutesi julkaisemiseen.
+
+## Yhdistä R GitHubiin
+
+Ennen kuin R voi luoda repositorioita GitHubiin puolestasi, se tarvitsee GitHubin henkilökohtaisen käyttöoikeustunnisteen (personal access token, PAT).
+
+* `usethis::gh_token_help()` kertoo, onko R:llä jo tunniste ja mitä tehdä, jos ei ole.
+* `usethis::create_github_token()` avaa GitHubin selaimessasi suositelluilla oikeuksilla valittuina, jotta voit luoda tunnisteen.
+* `gitcreds::gitcreds_set()` pyytää tätä tunnistetta ja tallentaa sen turvallisesti Gitin tunnistetietovarastoon. Liitä tunniste, älä GitHub-salasanaasi.
+
+Joissakin Linux-järjestelmissä `gitcreds::gitcreds_set()` ei toimi. Silloin voit tallentaa tunnisteen `.Renviron`-tiedostoosi (jonka `usethis::edit_r_environ()` avaa) rivinä, kuten `GITHUB_PAT=your_token`, jonka perään tulee tyhjä rivi, ja käynnistää R:n uudelleen. Tämä toimii, mutta tallentaa tunnisteesi selkotekstinä, joten käytä sitä vain, kun `r CRANpkg("gitcreds")` ei toimi. [usethisin opas Git-tunnistetietojen hallintaan](https://usethis.r-lib.org/articles/git-credentials.html) (englanniksi) sisältää lisätietoja.
+
+## Luo GitHub-repositorio
+
+`usethis::use_github()` luo paketillesi repositorion GitHubiin, yhdistää sen paikalliseen repositorioosi ja pushaa commitisi. Se lisää myös GitHub-URL-osoitteet `DESCRIPTION`-tiedostoosi. Käytä sen `organisation`-argumenttia luodaksesi repositorion GitHub-organisaatioon tilisi sijaan. Bioconductor tarkistaa paketit julkisista GitHub-repositorioista, joten pidä oletusarvo `private = FALSE`, jos aiot lähettää paketin. Jos Git pyytää sen jälkeen asettamaan upstream-branchin, aja terminaalissa `git push --set-upstream origin devel`.
+
+# `03_core_files.R`: määritä ydintiedostot {#core-files}
+
+Tämä skripti luo tiedostot, jotka useimmilla Bioconductor-paketeilla on. Voit ajaa vaiheet missä tahansa järjestyksessä ja ohittaa ne, joita et tarvitse.
+
+## `DESCRIPTION`
+
+`DESCRIPTION`-tiedosto sisältää paketin tärkeimmät tiedot. `biocthis::use_bioc_description()` korvaa sen tiedostolla, joka noudattaa [Bioconductorin `DESCRIPTION`-ohjeita](https://contributions.bioconductor.org/description.html) (englanniksi):
+
+* `Version: 0.99.0`. Bioconductor edellyttää, että uusien pakettien versio alkaa `0.99`:llä. Kun pakettisi tulee osaksi Bioconductor-julkaisua, Bioconductor muuttaa sen version arvoon `1.0.0`.
+* `biocViews`, jotka ovat [Bioconductorin termejä](https://bioconductor.org/packages/release/BiocViews.html) pakettisi kuvaamiseen. Oletus on `Software`. Käytä `biocViews`-argumenttia `AnnotationHub`- tai `ExperimentHub`-paketeille ja korvaa se myöhemmin tarkemmilla termeillä.
+* `License: Artistic-2.0`, jota monet Bioconductor-paketit käyttävät. Voit valita minkä tahansa Bioconductorin kanssa yhteensopivan lisenssin.
+* `Date`, jota `citation()` käyttää, kun paketillasi ei ole `CITATION`-tiedostoa.
+* `URL` ja `BugReports`, jotka osoittavat GitHub-repositoriosi, jos paketillasi on sellainen.
+
+Koska `use_bioc_description()` korvaa koko tiedoston, `r CRANpkg("usethis")` kysyy sinulta ennen ylikirjoittamista. Sen jälkeen muokkaa otsikko, kuvaus ja tekijät itse.
+
+## `README.Rmd`
+
+`biocthis::use_bioc_readme_rmd()` luo `README.Rmd`-tiedoston, jossa on Bioconductorin asennusohjeet, viittaustiedot ja paikka badgeille. GitHub näyttää `README.md`-tiedoston, jonka luot `README.Rmd`-tiedostosta komennolla `devtools::build_readme()`. Muokkaa `README.Rmd`-tiedostoa, älä `README.md`-tiedostoa, ja rakenna se uudelleen aina, kun muutat sitä. Jos käytät Gitiä, `use_bioc_readme_rmd()` lisää myös Git-koukun (hook), joka estää sinua committaamasta `README.Rmd`-muutoksia, ellei `README.md` ole ajan tasalla ja ellet committaa molempia tiedostoja yhdessä.
+
+## `NEWS.md`
+
+`biocthis::use_bioc_news_md()` luo `NEWS.md`-tiedoston kuvaamaan pakettisi jokaisen version muutokset. Bioconductor käyttää näitä tiedostoja julkaisutiedotteiden laatimiseen, joten noudata [Bioconductorin `NEWS`-ohjeita](https://contributions.bioconductor.org/news.html) (englanniksi), jotta `utils::news()` osaa lukea omasi.
+
+## Tiedostot käyttäjille ja avustajille
+
+Nämä vaiheet lisäävät tiedostoja, jotka auttavat ihmisiä käyttämään pakettiasi ja osallistumaan sen kehittämiseen. GitHub näyttää ne useissa paikoissa, esimerkiksi kun joku avaa issuen.
+
+* `biocthis::use_bioc_coc()` lisää [Bioconductorin käytösohjeet](https://bioconductor.github.io/bioc_coc_multilingual/).
+* `usethis::use_tidy_contributing()` lisää tidyversen avustajaoppaan. Se viittaa tidyversen tyylioppaaseen: saatat haluta viitata sen sijaan `biocthis::bioc_style()`-funktioon (katso [`04_update.R`](#update)).
+* `biocthis::use_bioc_support()` lisää tukitiedoston, joka osoittaa [Bioconductorin tukisivustolle](https://support.bioconductor.org/) ja pakettisi tagiin siellä.
+* `biocthis::use_bioc_issue_template()` ja `biocthis::use_bioc_feature_request_template()` lisäävät GitHub-issue-pohjat, jotka kysyvät tarvitsemiasi tietoja, kuten toistettavan esimerkin ja istunnon tiedot.
+* `biocthis::use_bioc_citation()` lisää `inst/CITATION`-tiedoston, jota `citation("yourpackage")` käyttää. Päivitä se, kun julkaiset artikkelin tai preprintin paketistasi.
+
+## Badget
+
+Badget ovat pienet kuvat `README.md`-tiedostosi alussa. `usethis::use_lifecycle_badge("Experimental")` näyttää pakettisi [elinkaaren vaiheen](https://lifecycle.r-lib.org/articles/stages.html) (englanniksi). `biocthis::use_bioc_badges()` lisää Bioconductorin badget build-tilalle, R-universe-tarkistuksille, latauksille, tukikysymyksille, Bioconductorissa vietetyille vuosille, viimeiselle commitille ja riippuvuuksille. Nämä Bioconductor-badget toimivat vasta, kun Bioconductor on hyväksynyt pakettisi, ja ne on tehty *software*-paketeille: annotaatio-, koe- tai työnkulkupaketeissa muokkaa niiden URL-osoitteita. `usethis::use_github_actions_badge("check-bioc.yml")` näyttää, läpäisivätkö viimeisimmät GitHub Actions -tarkistukset. `biocthis::use_bioc_runiverse_action()` lisää GitHub Actions -työnkulun, joka ajaa samat tarkistukset kuin R-universe ajaa Bioconductor-paketeille, ja `usethis::use_github_actions_badge("r-universe.yml")` näyttää sen viimeisimmän tuloksen. Toisin kuin `biocthis::use_bioc_badges()`-funktion R-universe-badge, joka näyttää Bioconductorin R-universen tulokset Bioconductorin hallussa olevalle versiolle, tämä badge koskee koodisi uusinta versiota GitHubissa, joten se toimii jo ennen kuin Bioconductor hyväksyy pakettisi.
+
+## Yksikkötestit
+
+Yksikkötestit tarkistavat, että funktiosi toimivat odottamallasi tavalla ja jatkavat toimimistaan, kun muokkaat niitä. Bioconductor [suosittelee niitä vahvasti](https://contributions.bioconductor.org/tests.html) (englanniksi).
+
+* `usethis::use_testthat()` ottaa käyttöön paketin `r CRANpkg("testthat")`.
+* `usethis::use_test("example_test")` luo ensimmäisen testitiedostosi. Luo yksi testitiedosto jokaiselle `R`-hakemistosi tiedostolle komennolla `usethis::use_test()`.
+* `usethis::use_coverage()` ottaa käyttöön [Codecovin](https://about.codecov.io/), joka näyttää, mitä koodisi rivejä testisi käyttävät. Se tarvitsee vähintään yhden testin. Kirjaudu Codecoviin GitHub-tililläsi nähdäksesi tulokset.
+
+Rakenna `README.md`-tiedostosi uudelleen komennolla `devtools::build_readme()`, jotta uudet badget näkyvät.
+
+## Vignette
+
+Bioconductor edellyttää vähintään yhtä vignettea: pitkämuotoista opasta, joka näyttää todellisella koodilla, miten pakettiasi käytetään. `biocthis::use_bioc_vignette()` luo pakettisi mukaan nimetyn vignetten, joka käyttää pakettia `r Biocpkg("BiocStyle")` ja näyttää, miten R-paketteihin viitataan ja miten istunnon tiedot näytetään. Se lisää myös tarvitsemansa paketit `DESCRIPTION`-tiedostoosi. Tutustu [Bioconductorin vignette-ohjeisiin](https://contributions.bioconductor.org/docs.html#vignettes) (englanniksi).
+
+## Data
+
+Jos pakettisi sisältää dataa, tutustu ensin [Bioconductorin dataohjeisiin](https://contributions.bioconductor.org/data.html) (englanniksi), sillä suuret aineistot kuuluvat sen sijaan pakettiin `r Biocpkg("ExperimentHub")` tai `r Biocpkg("AnnotationHub")`. `biocthis::use_bioc_data_raw()` luo `inst/scripts`-hakemistoon skriptin, joka dokumentoi, miten loit datasi, kuten Bioconductor edellyttää, ja `biocthis::use_bioc_data()` tallentaa sen `data`-hakemistoon.
+
+## GitHub Actions {#github-actions}
+
+`biocthis::use_bioc_github_action()` luo GitHub Actions -työnkulun tiedostoon `.github/workflows/check-bioc.yml`. Joka kerta, kun pushaat GitHubiin, se ajaa `R CMD check`- ja `BiocCheck::BiocCheck()`-tarkistukset Linuxilla, macOS:llä ja Windowsilla samalla Bioconductor-versiolla kuin Bioconductorin omissa buildeissa. `devel`-branchillasi se voi myös laskea testikattavuutesi, rakentaa dokumentaatiosivustosi ja rakentaa Docker-imagen. [Pääasiallisen vignetten `use_bioc_github_action()`-osio](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_fi.html#use_bioc_github_action) selittää kaikki tämän työnkulun ominaisuudet.
+
+Skripti kutsuu `use_bioc_github_action(pkgdown = TRUE, testthat = TRUE)`, koska edelliset vaiheet ottavat käyttöön paketin `r CRANpkg("testthat")` ja seuraavat paketin `r CRANpkg("pkgdown")`. Jokainen vaihtoehto on ympäristömuuttuja työnkulkutiedoston alussa, joten voit muuttaa niitä myöhemmin myös muokkaamalla sitä:
+
+* `has_testthat`: näytä paketin `r CRANpkg("testthat")` tulokset. Aseta arvoksi `'false'`, jos pakettisi ei käytä pakettia `r CRANpkg("testthat")`.
+* `run_covr`: laske testikattavuus ja lähetä se Codecoviin.
+* `run_pkgdown`: rakenna ja julkaise dokumentaatiosivustosi.
+* `run_docker`: rakenna Docker-image paketistasi. Käyttääksesi sitä aseta `docker = TRUE`, mikä luo myös `Dockerfile`-tiedoston, ja lisää Docker Hub -käyttäjätunnuksesi ja [käyttöoikeustunnisteesi](https://hub.docker.com/settings/security) GitHubiin [repositorion salaisuuksina](https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions) (englanniksi) nimillä `DOCKERHUB_USERNAME` ja `DOCKERHUB_TOKEN`. Jos pakettisi sisältää shiny-sovelluksen, aseta myös `docker_shiny = TRUE`, jotta syntyy Docker-image, joka ajaa sovelluksesi Shiny Serverillä.
+* `check_os`: käyttöjärjestelmät, joilla testataan. Säästääksesi aikaa voit käyttää useimmiten arvoa `'linux'` ja testata kaikki kolme silloin tällöin.
+
+Julkaistakseen dokumentaatiosivustosi työnkulun täytyy pushata repositoriosi `gh-pages`-branchiin. GitHub ei salli sitä oletuksena, joten mene GitHub-repositoriosi *Settings*-sivulle, sitten *Actions*, *General*, *Workflow permissions*, valitse *Read and write permissions* ja napsauta *Save*. Skriptissä on suora linkki tälle sivulle repositoriollesi.
+
+Jos haluat käyttää joitakin näistä vaihtoehdoista aina, voit asettaa ne `.Rprofile`-tiedostossasi, kuten [pääasiallisessa vignettessä](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_fi.html#configure-options) näytetään.
+
+## Gitin asetukset {#git-config}
+
+`usethis::edit_git_config()` avaa globaalin Git-asetustiedostosi, jotta voit tarkistaa, että nimesi ja sähköpostiosoitteesi vastaavat GitHub-tiliäsi. GitHub käyttää sähköpostiosoitettasi yhdistääkseen commitisi tiliisi.
+
+## Dokumentaatiosivusto
+
+[`pkgdown`](https://pkgdown.r-lib.org/) luo paketillesi dokumentaatiosivuston `README.md`-tiedostosta, ohjesivuista, vignetteistä ja `NEWS.md`-tiedostoista. `biocthis::use_bioc_pkgdown_css()` luo `pkgdown/extra.css`-tiedoston, jotta sivustollasi käytetään Bioconductorin värejä.
+
+Sitten `devtools::install()` asentaa pakettisi, jota `r CRANpkg("pkgdown")` tarvitsee sivustosi rakentamiseen, ja `pkgdown::deploy_to_branch()` rakentaa sivuston ja pushaa sen GitHub-repositoriosi `gh-pages`-branchiin. Tämä tarvitsee tehdä vain kerran: sen jälkeen GitHub Actions -työnkulku päivittää sivustosi aina, kun pushaat `devel`-branchiin.
+
+`pkgdown::deploy_to_branch()` toimii suoraan repositoriosi Git-brancheilla, joten **committaa kaikki muutoksesi ennen sen ajamista**, tai voit menettää ne. Mene sen jälkeen GitHub-repositoriosi *Settings*-sivulle, sitten *Pages*, ja tarkista, että GitHub tarjoaa sivustosi `gh-pages`-branchista. Voit myös lisätä sivustosi URL-osoitteen `DESCRIPTION`-tiedoston `URL`-kenttään.
+
+# `04_update.R`: päivitä pakettisi ennen committia {#update}
+
+Käytät tätä skriptiä monta kertaa: aina, kun olet aikeissa committaa muutoksia pakettiisi.
+
+## Tyylittele koodisi
+
+`styler::style_pkg(transformers = biocthis::bioc_style())` muotoilee pakettisi R-koodin uudelleen noudattamaan [Bioconductorin tyyliä](https://contributions.bioconductor.org/r-code.html#coding-style) (englanniksi), esimerkiksi käyttämällä sisennyksessä 4 välilyöntiä. Seuraavat rivit tekevät saman `dev`-skripteillesi, vignetteillesi ja `README.Rmd`-tiedostollesi. Tyylittele koodisi usein ja ennen committia, jotta commitisi eivät sekoita tyylimuutoksia muihin muutoksiin.
+
+Voit myös tyylitellä RStudiossa valitsemasi koodin paketin `r CRANpkg("styler")` *Style selection* -lisäosalla. Saadaksesi sen käyttämään `bioc_style()`-funktiota lisää `options(styler.addins_style_transformer = "biocthis::bioc_style()")` `.Rprofile`-tiedostoosi.
+
+## Päivitä dokumentaatio
+
+`devtools::document()` käyttää pakettia `r CRANpkg("roxygen2")` päivittääkseen `man`-hakemiston ohjesivut ja `NAMESPACE`-tiedostosi R-tiedostojesi `#'`-alkuisista kommenteista. Aja se aina, kun muutat näitä kommentteja tai lisäät funktion. Jos muutit `README.Rmd`-tiedostoasi, päivitä `README.md` komennolla `devtools::build_readme()`.
+
+## Tarkista pakettisi
+
+Skripti ei sisällä tätä vaihetta, koska GitHub Actions -työnkulkusi tekee sen joka kerta, kun pushaat. On kuitenkin nopeampaa löytää ongelmat tarkistamalla pakettisi ensin omalla koneellasi komennoilla `devtools::check()` ja `BiocCheck::BiocCheck()`, erityisesti ennen kuin lähetät pakettisi Bioconductoriin.
+
+## Uuden Bioconductor-julkaisun jälkeen
+
+Bioconductor julkaisee uuden version kahdesti vuodessa, tyypillisesti huhti- ja lokakuussa. Yleensä sinun ei tarvitse muuttaa mitään. [Pääasiallinen vignette](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_fi.html#after-a-new-bioconductor-release) selittää, mitä kannattaa tarkistaa.
+
+# Toistettavuus
+
+Tämä opas luotiin `r Sys.time()` seuraavalla R-istunnolla.
+
+```{r "session_info"}
+sessioninfo::session_info()
+```

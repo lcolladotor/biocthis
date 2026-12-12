@@ -1,3 +1,28 @@
+# biocthis 1.24.22
+
+NEW FEATURES
+
+* The `biocthis`, `biocthis_dev_scripts`, and `biocthis_workshop` vignettes
+are now available on the documentation website in all the other languages of
+the `dev` scripts: Brazilian Portuguese (`pt_BR`), Catalan (`ca`), Danish
+(`da`), Dutch (`nl`), Finnish (`fi`), German (`de`), Italian (`it`), Japanese
+(`ja`), Korean (`ko`), Lithuanian (`lt`), Norwegian Nynorsk (`nn`), Persian
+(`fa`), Polish (`pl`), Russian (`ru`), Simplified Chinese (`zh_CN`),
+Traditional Chinese (`zh_TW`), and Turkish (`tr`). They are at
+`articles/<lang>/`, such as `articles/de/`, and each language has its own
+section in the *Articles* menu. Like the French translations, they are only on
+the website and are not part of the package. These translations were drafted
+with AI assistance and have not yet been reviewed by native speakers; please
+report any errors on GitHub. The `dev` scripts in each of these languages now
+link to the translated guides.
+
+MINOR IMPROVEMENTS
+
+* Every vignette and its translations now link to all the available
+languages: English first, then the others in the order of their language
+codes. The translations now use consistent terms for "vignette" in Italian
+and Catalan, and consistently mark links to pages that are only in English.
+
 # biocthis 1.24.21
 
 NEW FEATURES

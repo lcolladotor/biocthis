@@ -5,8 +5,8 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "01_create_pkg.R"))
 ## Git ve GitHub'ı kurun
 ## *********************
 
-## Bu betikteki her adımın ayrıntılı açıklaması (İngilizce) için bakın:
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#git-github-setup
+## Bu betikteki her adımın ayrıntılı açıklaması için bakın:
+## https://lcolladotor.github.io/biocthis/articles/tr/biocthis_dev_scripts_tr.html#git-github-setup
 
 ## Bioconductor'ın *.Rproj dosyalarına izin vermediğini unutmayın,
 ## bu yüzden her şeyden önce bu dosyaları yok saymamız gerekiyor

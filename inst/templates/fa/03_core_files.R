@@ -5,8 +5,8 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "02_git_github_setup.R"))
 ## فایل‌های اصلی بسته‌ی سازگار با Bioconductor خود را راه‌اندازی کنید
 ## ********************************************************************
 
-## برای توضیح مفصل هر مرحله از این اسکریپت (به زبان انگلیسی)، این صفحه را ببینید:
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#core-files
+## برای توضیح مفصل هر مرحله از این اسکریپت، این صفحه را ببینید:
+## https://lcolladotor.github.io/biocthis/articles/fa/biocthis_dev_scripts_fa.html#core-files
 
 ## فایل DESCRIPTION بسته‌ی خود را ویرایش کنید
 ## برای جزئیات بیشتر، این صفحه‌ها را ببینید:

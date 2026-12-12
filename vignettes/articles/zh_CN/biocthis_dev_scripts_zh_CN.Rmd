@@ -1,0 +1,228 @@
+---
+title: "biocthis dev 脚本指南"
+author:
+  - name: Leonardo Collado-Torres
+    affiliation:
+    - &libd Lieber Institute for Brain Development, Johns Hopkins Medical Campus
+    - &ccb Center for Computational Biology, Johns Hopkins University
+    email: lcolladotor@gmail.com
+output:
+  BiocStyle::html_document:
+    self_contained: yes
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    code_folding: show
+date: "`r doc_date()`"
+package: "`r pkg_ver('biocthis')`"
+vignette: >
+  %\VignetteIndexEntry{biocthis dev 脚本指南}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse = TRUE,
+    comment = "#>",
+    crop = NULL ## 相关内容见 https://stat.ethz.ch/pipermail/bioc-devel/2020-April/016656.html
+)
+```
+
+这是[英文 vignette](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html) 的简体中文翻译。本翻译在 AI 的辅助下完成，尚未经过母语人士审校。如果你发现翻译中的错误，请在 [GitHub issue](https://github.com/lcolladotor/biocthis/issues) 中报告。
+
+本 vignette 还有以下语言版本：[English](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html), [Català](https://lcolladotor.github.io/biocthis/articles/ca/biocthis_dev_scripts_ca.html), [Dansk](https://lcolladotor.github.io/biocthis/articles/da/biocthis_dev_scripts_da.html), [Deutsch](https://lcolladotor.github.io/biocthis/articles/de/biocthis_dev_scripts_de.html), [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html), [فارسی](https://lcolladotor.github.io/biocthis/articles/fa/biocthis_dev_scripts_fa.html), [Suomi](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_dev_scripts_fi.html), [Français](https://lcolladotor.github.io/biocthis/articles/fr/biocthis_dev_scripts_fr.html), [Italiano](https://lcolladotor.github.io/biocthis/articles/it/biocthis_dev_scripts_it.html), [日本語](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_dev_scripts_ja.html), [한국어](https://lcolladotor.github.io/biocthis/articles/ko/biocthis_dev_scripts_ko.html), [Lietuvių](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_dev_scripts_lt.html), [Nederlands](https://lcolladotor.github.io/biocthis/articles/nl/biocthis_dev_scripts_nl.html), [Nynorsk](https://lcolladotor.github.io/biocthis/articles/nn/biocthis_dev_scripts_nn.html), [Polski](https://lcolladotor.github.io/biocthis/articles/pl/biocthis_dev_scripts_pl.html), [Português (Brasil)](https://lcolladotor.github.io/biocthis/articles/pt_BR/biocthis_dev_scripts_pt_BR.html), [Русский](https://lcolladotor.github.io/biocthis/articles/ru/biocthis_dev_scripts_ru.html), [Türkçe](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_dev_scripts_tr.html), [繁體中文](https://lcolladotor.github.io/biocthis/articles/zh_TW/biocthis_dev_scripts_zh_TW.html).
+
+# 概述
+
+`biocthis::use_bioc_pkg_templates()` 会在你的包的 `dev` 目录中创建四个 R 脚本。按顺序运行这些脚本，你就能从一个空目录开始，得到一个适用于 Bioconductor 的 R 包，并且带有 GitHub 仓库、文档网站和自动检查。每个脚本都由一系列步骤和简短的注释组成。本指南是这些注释的详细版本：对于每个步骤，它会说明函数的作用、为什么需要这个步骤，以及需要注意什么。每个脚本都链接到本指南中对应的章节。
+
+本指南不能取代 [Bioconductor 包开发者指南](https://contributions.bioconductor.org/)（英文），后者说明了 Bioconductor 包需要满足哪些要求；也不能取代 [R Packages 一书](https://r-pkgs.org/)（英文），后者解释了 R 包的工作原理。本指南说明的是 `dev` 脚本中用到的工具，并在你需要更多细节时链接到这些资源。如果你想在课程中讲授这些脚本，请查看使用本指南的[工作坊计划](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_workshop_zh_CN.html)。
+
+下面是创建 `dev` 脚本的方法。在本指南中，我们使用一个位于临时目录中的示例包。对于你自己的包，你需要在包中运行 `use_bioc_pkg_templates()`，如[第一个脚本](#create-pkg)中所述。
+
+```{r "create_example_pkg", message = FALSE, results = "hide"}
+library("biocthis")
+
+## 创建一个示例包，仅用于演示。
+## 注意：你不需要为你自己的包运行这段代码！
+pkgdir <- biocthis_example_pkg("biocthisdev")
+```
+
+```{r "create_dev_scripts", message = FALSE}
+## 创建 dev 脚本
+use_bioc_pkg_templates(open = FALSE)
+list.files(file.path(pkgdir, "dev"))
+```
+
+开始之前，有几点需要了解：
+
+* **这些脚本有多种语言版本。** 例如，使用 `use_bioc_pkg_templates(lang = "zh_CN")` 可以得到简体中文注释。其他语言包括巴西葡萄牙语 (`"pt_BR"`)、加泰罗尼亚语 (`"ca"`)、丹麦语 (`"da"`)、荷兰语 (`"nl"`)、芬兰语 (`"fi"`)、法语 (`"fr"`)、德语 (`"de"`)、意大利语 (`"it"`)、日语 (`"ja"`)、韩语 (`"ko"`)、立陶宛语 (`"lt"`)、新挪威语 (`"nn"`)、波斯语 (`"fa"`)、波兰语 (`"pl"`)、俄语 (`"ru"`)、西班牙语 (`"es"`)、繁体中文 (`"zh_TW"`) 和土耳其语 (`"tr"`)。这些代码与 R 自身翻译所用的代码相同。所有语言版本中的 R 代码都相同，而 commit、branch、push 和 pull request 等 Git 术语保持英文，与它们在 RStudio 和 GitHub 中的显示一致。如果本指南有该语言的翻译，每个脚本会链接到该语言的版本，否则会链接到英文版本。
+* **请逐行运行这些脚本**，不要使用 `source()`。许多步骤会打开浏览器、向你提问或重启 R。有些步骤只适用于某些包。
+* **这些脚本是给你用的，而不是你的包的一部分。** `use_bioc_pkg_templates()` 会把 `dev` 目录添加到 `.Rbuildignore` 和 `.gitignore` 中，因此这些脚本不属于你的包，git 也不会跟踪它们。如果你想对你修改过的脚本进行版本控制，请从 `.gitignore` 中删除 `dev` 这一行。
+* **这些脚本使用了 [RStudio](https://posit.co/download/rstudio-desktop/) 的功能**，例如用 `rstudioapi::navigateToFile()` 打开下一个脚本。[Positron](https://positron.posit.co/) 也支持其中的许多函数。如果使用其他编辑器，请自己打开这些文件。
+* **许多步骤使用 `r CRANpkg("usethis")`**，它会修改你的*活动项目 (active project)* 中的文件。在 RStudio 中打开你的包之后，或者运行 `usethis::proj_set()` 之后，活动项目就是你的包。当 `r CRANpkg("usethis")` 要覆盖某个文件时，它会先询问你。
+
+# `01_create_pkg.R`：创建 R 包 {#create-pkg}
+
+## 安装工具
+
+你需要 [R](https://cran.r-project.org/) 和一个编辑器，例如 [RStudio Desktop](https://posit.co/download/rstudio-desktop/)。两者都是免费的。如果你使用 Windows，还需要 [Rtools](https://cran.r-project.org/bin/windows/Rtools/) 来安装包含 C、C++ 或 Fortran 代码的包。在 macOS 上，你可能需要 [Xcode 命令行工具](https://mac.r-project.org/tools/)（英文）。
+
+接着，脚本会安装其余脚本所用的 R 包（如果你还没有安装的话）。它对所有这些包都使用 `BiocManager::install()`，因为这个函数既可以安装 CRAN 包，也可以安装 Bioconductor 包，并确保它们的版本与你的 Bioconductor 版本相匹配。如果你已经安装了其中一些包，可以用 `BiocManager::valid()` 检查它们是否为最新版本。
+
+## 选择包名
+
+`available::available()` 会检查包名是否有效，以及它是否已经在 CRAN、Bioconductor 或 GitHub 上被使用。它还会在网上查找这个名称，提醒你注意你可能不知道的含义。Bioconductor 对[包名有一些规则](https://contributions.bioconductor.org/package-name.html)（英文）：例如，包名不能已经在 CRAN 或 Bioconductor 上被使用（即使大小写不同也不行），并且应该与你的 GitHub 仓库名一致。请谨慎选择包名，因为 Bioconductor 不建议在包被接收之后再重命名。
+
+## 创建包
+
+`usethis::create_package()` 会创建 R 包的基本结构：`DESCRIPTION` 文件、`NAMESPACE` 文件和 `R` 目录。在 RStudio 中，它会在新窗口中把你的新包作为项目打开，使其成为活动项目。请在这个新窗口中继续运行脚本的其余部分。
+
+如果你经常创建包，可以保存你的姓名、电子邮件和 [ORCID](https://orcid.org/)，这样 `r CRANpkg("usethis")` 和 `r Biocpkg("biocthis")` 就会把它们写入每个新的 `DESCRIPTION` 文件中。为此，请在你的 `.Rprofile` 文件中设置 `usethis.description` 选项，可以用 `usethis::edit_r_profile()` 打开该文件。示例请参阅 `usethis::use_description()` 的帮助文档。
+
+## 创建 `dev` 脚本
+
+`biocthis::use_bioc_pkg_templates()` 会在你的新包中创建四个 `dev` 脚本。你现在阅读的就是它所创建的脚本的指南。
+
+# `02_git_github_setup.R`：设置 Git 和 GitHub {#git-github-setup}
+
+Git 会记录你对包所做的每一处修改，而 GitHub 会在网上分享你的包及其历史。Bioconductor 也使用 Git：当你[提交你的包](https://contributions.bioconductor.org/submission-overview.html)（英文）时，你需要向 Bioconductor 提供其 GitHub 仓库的地址；包被接收之后，你要把更新 push 到 Bioconductor 的 Git 服务器。如果你刚开始使用 Git，请阅读 [Happy Git and GitHub for the useR](https://happygitwithr.com/)（英文），其中说明了如何安装 Git 并将其连接到 RStudio 和 GitHub。
+
+## 开始使用 Git
+
+`usethis::use_git_ignore("*.Rproj")` 告诉 Git 忽略 RStudio 项目文件，因为 Bioconductor 不允许包中有 `*.Rproj` 文件。首先完成这一步，可以让这个文件从一开始就不出现在你的 Git 历史中。
+
+`usethis::use_git()` 会把你的包变成一个 Git 仓库。它会提议进行第一次 commit，然后重启 RStudio，使其显示 *Git* 面板。Git 需要知道你的姓名和电子邮件才能进行 commit。如果它还不知道，`usethis::git_sitrep()` 会告诉你，你可以用 `usethis::use_git_config(user.name = "Your Name", user.email = "your.email@somewhere.com")` 进行设置。[`03_core_files.R` 脚本](#git-config)展示了之后如何检查这些设置。
+
+## 把默认 branch 改名为 `devel`
+
+`usethis::git_default_branch_rename(to = "devel")` 会把你的主 Git branch 改名为 `devel`，这是 Bioconductor 用于存放包的开发版本的 branch 名称。在 GitHub 上使用相同的名称，可以让你之后更容易[同步你的 GitHub 和 Bioconductor 仓库](https://contributions.bioconductor.org/git-version-control.html#sync-existing-repositories)（英文）。这也是 `use_bioc_github_action()` 生成的 GitHub Actions workflow 默认用来部署文档网站和测试覆盖率的 branch。
+
+## 将 R 连接到 GitHub
+
+在 R 能够为你在 GitHub 上创建仓库之前，它需要一个 GitHub 个人访问令牌 (PAT)。
+
+* `usethis::gh_token_help()` 会告诉你 R 是否已经有令牌，如果没有，应该怎么做。
+* `usethis::create_github_token()` 会在浏览器中打开 GitHub，并选好推荐的权限，以便你创建令牌。
+* `gitcreds::gitcreds_set()` 会要求你输入该令牌，并将其安全地保存在 Git 凭据存储中。请粘贴令牌，而不是你的 GitHub 密码。
+
+在某些 Linux 系统上，`gitcreds::gitcreds_set()` 无法使用。这时，你可以把令牌保存在 `.Renviron` 文件中（可以用 `usethis::edit_r_environ()` 打开），写成 `GITHUB_PAT=your_token` 这样的一行，后面再加一个空行，然后重启 R。这种方法可行，但它会以纯文本形式保存你的令牌，所以只有在 `r CRANpkg("gitcreds")` 无法使用时才这样做。[usethis 关于管理 Git 凭据的指南](https://usethis.r-lib.org/articles/git-credentials.html)（英文）中有更多细节。
+
+## 创建 GitHub 仓库
+
+`usethis::use_github()` 会在 GitHub 上为你的包创建一个仓库，把它连接到你的本地仓库，并 push 你的 commit。它还会把 GitHub 网址添加到你的 `DESCRIPTION` 文件中。使用它的 `organisation` 参数，可以在 GitHub 组织 (organization) 中而不是在你的账户中创建仓库。Bioconductor 审核的是公开 GitHub 仓库中的包，所以如果你打算提交包，请保留默认的 `private = FALSE`。如果之后 Git 要求你设置 upstream branch，请在终端中运行 `git push --set-upstream origin devel`。
+
+# `03_core_files.R`：设置核心文件 {#core-files}
+
+这个脚本会创建大多数 Bioconductor 包都有的文件。你可以按任意顺序运行这些步骤，并跳过不需要的步骤。
+
+## `DESCRIPTION`
+
+`DESCRIPTION` 文件包含你的包的主要信息。`biocthis::use_bioc_description()` 会用一个遵循 [Bioconductor `DESCRIPTION` 规范](https://contributions.bioconductor.org/description.html)（英文）的文件替换它：
+
+* `Version: 0.99.0`。Bioconductor 要求新包的版本号以 `0.99` 开头。当你的包成为 Bioconductor 某个发布版本的一部分时，Bioconductor 会把它的版本号改为 `1.0.0`。
+* `biocViews`，即描述你的包的 [Bioconductor 术语](https://bioconductor.org/packages/release/BiocViews.html)。默认值是 `Software`。对于 `AnnotationHub` 或 `ExperimentHub` 包，请使用 `biocViews` 参数，之后再替换为更具体的术语。
+* `License: Artistic-2.0`，许多 Bioconductor 包都使用这个许可证。你可以选择任何与 Bioconductor 兼容的许可证。
+* `Date`，当你的包没有 `CITATION` 文件时，`citation()` 会使用它。
+* `URL` 和 `BugReports`，如果你的包有 GitHub 仓库，它们会指向该仓库。
+
+由于 `use_bioc_description()` 会替换整个文件，`r CRANpkg("usethis")` 会在覆盖之前询问你。之后，请自己编辑标题、描述和作者信息。
+
+## `README.Rmd`
+
+`biocthis::use_bioc_readme_rmd()` 会创建一个 `README.Rmd` 文件，其中包含从 Bioconductor 安装的说明、引用信息，以及放置徽章的位置。GitHub 显示的是 `README.md` 文件，你可以用 `devtools::build_readme()` 从 `README.Rmd` 生成它。请编辑 `README.Rmd`，而不是 `README.md`，并在每次修改后重新生成。如果你使用 Git，`use_bioc_readme_rmd()` 还会添加一个 Git hook，除非你的 `README.md` 是最新的并且你把两个文件一起 commit，否则它会阻止你 commit 对 `README.Rmd` 的修改。
+
+## `NEWS.md`
+
+`biocthis::use_bioc_news_md()` 会创建一个 `NEWS.md` 文件，用来描述你的包每个版本中的变化。Bioconductor 使用这些文件来撰写发布公告，所以请遵循 [Bioconductor `NEWS` 规范](https://contributions.bioconductor.org/news.html)（英文），以便 `utils::news()` 能够读取你的文件。
+
+## 面向用户和贡献者的文件
+
+这些步骤会添加一些文件，帮助人们使用你的包并为其做出贡献。GitHub 会在多个地方显示这些文件，例如有人创建 issue 的时候。
+
+* `biocthis::use_bioc_coc()` 会添加 [Bioconductor 行为准则](https://bioconductor.github.io/bioc_coc_multilingual/)。
+* `usethis::use_tidy_contributing()` 会添加一份来自 tidyverse 的贡献者指南。其中提到了 tidyverse 的代码风格指南：你可能想改为提及 `biocthis::bioc_style()`（参见 [`04_update.R`](#update)）。
+* `biocthis::use_bioc_support()` 会添加一个支持文件，指向 [Bioconductor 支持网站](https://support.bioconductor.org/)以及你的包在该网站上的标签。
+* `biocthis::use_bioc_issue_template()` 和 `biocthis::use_bioc_feature_request_template()` 会添加 GitHub issue 模板，向用户索取你需要的信息，例如可重现的示例和会话信息。
+* `biocthis::use_bioc_citation()` 会添加一个 `inst/CITATION` 文件，`citation("yourpackage")` 会使用它。当你发表了关于你的包的论文或预印本后，请更新这个文件。
+
+## 徽章
+
+徽章 (badges) 是 `README.md` 文件顶部的小图片。`usethis::use_lifecycle_badge("Experimental")` 显示你的包的[生命周期阶段](https://lifecycle.r-lib.org/articles/stages.html)（英文）。`biocthis::use_bioc_badges()` 会添加 Bioconductor 的徽章，显示构建状态、R-universe 检查、下载量、支持问题、在 Bioconductor 中的年数、最近一次 commit 以及依赖关系。这些 Bioconductor 徽章只有在 Bioconductor 接收你的包之后才能使用，而且它们是为*软件*包设计的：对于注释包、实验数据包或 workflow 包，请编辑它们的网址。`usethis::use_github_actions_badge("check-bioc.yml")` 显示最新的 GitHub Actions 检查是否通过。`biocthis::use_bioc_runiverse_action()` 会添加一个 GitHub Actions workflow，运行与 R-universe 对 Bioconductor 包所运行的相同的检查，而 `usethis::use_github_actions_badge("r-universe.yml")` 会显示其最新结果。`biocthis::use_bioc_badges()` 中的 R-universe 徽章显示的是 Bioconductor R-universe 对 Bioconductor 中现有版本的检查结果；与之不同，这个徽章针对的是你在 GitHub 上的最新代码，所以在 Bioconductor 接收你的包之前就能使用。
+
+## 单元测试
+
+单元测试检查你的函数是否按预期工作，并在你修改它们时保持正常工作。Bioconductor [强烈鼓励编写单元测试](https://contributions.bioconductor.org/tests.html)（英文）。
+
+* `usethis::use_testthat()` 会设置 `r CRANpkg("testthat")`。
+* `usethis::use_test("example_test")` 会创建你的第一个测试文件。请用 `usethis::use_test()` 为 `R` 目录中的每个文件创建一个测试文件。
+* `usethis::use_coverage()` 会设置 [Codecov](https://about.codecov.io/)，它会显示你的测试覆盖了代码中的哪些行。它至少需要一个测试。用你的 GitHub 账户登录 Codecov 即可查看结果。
+
+用 `devtools::build_readme()` 重新生成你的 `README.md` 文件，以显示新的徽章。
+
+## Vignette
+
+Bioconductor 要求至少有一个 vignette：一份用真实代码展示如何使用你的包的长篇指南。`biocthis::use_bioc_vignette()` 会创建一个以你的包命名的 vignette，它使用 `r Biocpkg("BiocStyle")`，并展示如何引用 R 包以及显示会话信息。它还会把所需的包添加到你的 `DESCRIPTION` 文件中。请查看 [Bioconductor 的 vignette 规范](https://contributions.bioconductor.org/docs.html#vignettes)（英文）。
+
+## 数据
+
+如果你的包包含数据，请先查看 [Bioconductor 的数据规范](https://contributions.bioconductor.org/data.html)（英文），因为大型数据集应该放在 `r Biocpkg("ExperimentHub")` 或 `r Biocpkg("AnnotationHub")` 中。`biocthis::use_bioc_data_raw()` 会在 `inst/scripts` 中创建一个脚本，按照 Bioconductor 的要求记录你是如何生成数据的，而 `biocthis::use_bioc_data()` 会把数据保存在 `data` 目录中。
+
+## GitHub Actions {#github-actions}
+
+`biocthis::use_bioc_github_action()` 会在 `.github/workflows/check-bioc.yml` 创建一个 GitHub Actions workflow。每次你 push 到 GitHub 时，它都会在 Linux、macOS 和 Windows 上，使用与 Bioconductor 自身构建相同的 Bioconductor 版本，运行 `R CMD check` 和 `BiocCheck::BiocCheck()`。在你的 `devel` branch 上，它还可以计算测试覆盖率、构建文档网站以及构建 Docker 镜像。[主 vignette 中关于 `use_bioc_github_action()` 的章节](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_zh_CN.html#use_bioc_github_action)说明了这个 workflow 的所有功能。
+
+脚本调用的是 `use_bioc_github_action(pkgdown = TRUE, testthat = TRUE)`，因为前面的步骤设置了 `r CRANpkg("testthat")`，接下来的步骤会设置 `r CRANpkg("pkgdown")`。每个选项都是 workflow 文件顶部的一个环境变量，所以你之后也可以通过编辑该文件来修改它们：
+
+* `has_testthat`：显示 `r CRANpkg("testthat")` 的结果。如果你的包不使用 `r CRANpkg("testthat")`，请将其设为 `'false'`。
+* `run_covr`：计算测试覆盖率并上传到 Codecov。
+* `run_pkgdown`：构建并部署你的文档网站。
+* `run_docker`：构建包含你的包的 Docker 镜像。要使用它，请设置 `docker = TRUE`（这也会创建一个 `Dockerfile`），并在 GitHub 上把你的 Docker Hub 用户名和[访问令牌](https://hub.docker.com/settings/security)添加为 `DOCKERHUB_USERNAME` 和 `DOCKERHUB_TOKEN` [仓库 secrets](https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions)（英文）。如果你的包包含 shiny 应用，还要设置 `docker_shiny = TRUE`，以生成一个用 Shiny Server 运行你的应用的 Docker 镜像。
+* `check_os`：要测试的操作系统。为了节省时间，你可以在大多数时候使用 `'linux'`，偶尔再测试全部三个系统。
+
+为了部署你的文档网站，这个 workflow 需要 push 到你的仓库的 `gh-pages` branch。GitHub 默认不允许这样做，所以请进入你的 GitHub 仓库的 *Settings*，然后依次进入 *Actions*、*General*、*Workflow permissions*，选择 *Read and write permissions*，并点击 *Save*。脚本中有指向你的仓库这个页面的直接链接。
+
+如果你希望总是使用其中的某些选项，可以在你的 `.Rprofile` 文件中设置它们，如[主 vignette](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_zh_CN.html#configure-options) 中所示。
+
+## Git 配置 {#git-config}
+
+`usethis::edit_git_config()` 会打开你的全局 Git 配置文件，以便你检查你的姓名和电子邮件是否与你的 GitHub 账户一致。GitHub 使用你的电子邮件把你的 commit 关联到你的账户。
+
+## 文档网站
+
+[`pkgdown`](https://pkgdown.r-lib.org/) 会根据你的 `README.md`、帮助页面、vignette 和 `NEWS.md` 文件为你的包创建一个文档网站。`biocthis::use_bioc_pkgdown_css()` 会创建一个 `pkgdown/extra.css` 文件，使你的网站使用 Bioconductor 的配色。
+
+然后，`devtools::install()` 会安装你的包（`r CRANpkg("pkgdown")` 构建网站时需要它），而 `pkgdown::deploy_to_branch()` 会构建网站并将其 push 到你的 GitHub 仓库的 `gh-pages` branch。你只需要这样做一次：之后，每次你 push 到 `devel` 时，GitHub Actions workflow 都会更新你的网站。
+
+`pkgdown::deploy_to_branch()` 会直接操作你的仓库的 Git branch，所以**运行它之前请先 commit 你所有的修改**，否则你可能会丢失这些修改。之后，请进入你的 GitHub 仓库的 *Settings*，然后进入 *Pages*，检查 GitHub 是否从 `gh-pages` branch 提供你的网站。你可能还需要把网站的网址添加到 `DESCRIPTION` 文件的 `URL` 字段中。
+
+# `04_update.R`：在 commit 之前更新你的包 {#update}
+
+你会多次使用这个脚本：每次你要 commit 对包的修改之前都会用到。
+
+## 格式化你的代码
+
+`styler::style_pkg(transformers = biocthis::bioc_style())` 会重新格式化你的包中的 R 代码，使其遵循 [Bioconductor 代码风格](https://contributions.bioconductor.org/r-code.html#coding-style)（英文），例如使用 4 个空格缩进。接下来的几行会对你的 `dev` 脚本、vignette 和 `README.Rmd` 文件做同样的处理。请经常格式化你的代码，并在 commit 之前进行，这样你的 commit 就不会把风格修改和其他修改混在一起。
+
+你也可以使用 `r CRANpkg("styler")` 的 *Style selection* 插件来格式化你在 RStudio 中选中的代码。要让它使用 `bioc_style()`，请在你的 `.Rprofile` 文件中添加 `options(styler.addins_style_transformer = "biocthis::bioc_style()")`。
+
+## 更新文档
+
+`devtools::document()` 使用 `r CRANpkg("roxygen2")`，根据你的 R 文件中以 `#'` 开头的注释，更新 `man` 目录中的帮助页面和你的 `NAMESPACE` 文件。每次修改这些注释或添加函数时，都要运行它。如果你修改了 `README.Rmd` 文件，请用 `devtools::build_readme()` 更新你的 `README.md`。
+
+## 检查你的包
+
+脚本中没有包含这一步，因为你的 GitHub Actions workflow 在你每次 push 时都会执行检查。不过，先在你自己的电脑上用 `devtools::check()` 和 `BiocCheck::BiocCheck()` 检查你的包，可以更快地发现问题，尤其是在你向 Bioconductor 提交包之前。
+
+## Bioconductor 发布新版本之后
+
+Bioconductor 每年发布两次新版本，通常在四月和十月。通常你不需要做任何修改。[主 vignette](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_zh_CN.html#after-a-new-bioconductor-release) 说明了需要检查哪些内容。
+
+# 可重复性
+
+本指南于 `r Sys.time()` 使用以下 R 会话生成。
+
+```{r "session_info"}
+sessioninfo::session_info()
+```

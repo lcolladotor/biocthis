@@ -2,8 +2,8 @@
 ## Erstelle das R-Paket
 ## ********************
 
-## Ausführliche Erklärung jedes Schritts in diesem Skript (auf Englisch) unter
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#create-pkg
+## Ausführliche Erklärung jedes Schritts in diesem Skript unter
+## https://lcolladotor.github.io/biocthis/articles/de/biocthis_dev_scripts_de.html#create-pkg
 
 ## Installiere zu Beginn R von https://cran.r-project.org/
 ## und RStudio Desktop von https://posit.co/download/rstudio-desktop/

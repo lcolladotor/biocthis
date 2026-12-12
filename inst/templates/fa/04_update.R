@@ -6,8 +6,8 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "03_core_files.R"))
 ## پیش از یک git commit، کد بسته‌ی خود را به‌روز کنید
 ## ****************************************************
 
-## برای توضیح مفصل هر مرحله از این اسکریپت (به زبان انگلیسی)، این صفحه را ببینید:
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#update
+## برای توضیح مفصل هر مرحله از این اسکریپت، این صفحه را ببینید:
+## https://lcolladotor.github.io/biocthis/articles/fa/biocthis_dev_scripts_fa.html#update
 
 ## سبک کد بسته‌ی خود را به‌طور خودکار به قالبی سازگار با Bioconductor
 ## تغییر دهید
@@ -33,6 +33,6 @@ devtools::build_readme()
 
 ## پس از هر انتشار جدید Bioconductor (معمولاً در آوریل و اکتبر)، ببینید
 ## چه چیزی را ممکن است لازم باشد به‌روز کنید (معمولاً هیچ چیز):
-## https://lcolladotor.github.io/biocthis/articles/biocthis.html#after-a-new-bioconductor-release
+## https://lcolladotor.github.io/biocthis/articles/fa/biocthis_fa.html#after-a-new-bioconductor-release
 
 ## این الگو با استفاده از https://lcolladotor.github.io/biocthis/ ساخته شده است

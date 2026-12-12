@@ -1,0 +1,521 @@
+---
+title: "biocthis 簡介"
+author: 
+  - name: Leonardo Collado-Torres
+    affiliation:
+    - &libd Lieber Institute for Brain Development, Johns Hopkins Medical Campus
+    - &ccb Center for Computational Biology, Johns Hopkins University
+    email: lcolladotor@gmail.com
+output: 
+  BiocStyle::html_document:
+    self_contained: yes
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    code_folding: show
+date: "`r doc_date()`"
+package: "`r pkg_ver('biocthis')`"
+vignette: >
+  %\VignetteIndexEntry{biocthis 簡介}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}  
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse = TRUE,
+    comment = "#>",
+    crop = NULL ## 相關說明：https://stat.ethz.ch/pipermail/bioc-devel/2020-April/016656.html
+)
+```
+
+
+```{r vignetteSetup, echo=FALSE, message=FALSE, warning = FALSE}
+## 記錄產生 vignette 所花費的時間
+startTime <- Sys.time()
+
+## 設定參考文獻
+library("RefManageR")
+
+## 寫入參考文獻資訊
+bib <- c(
+    R = citation(),
+    BiocStyle = citation("BiocStyle")[1],
+    biocthis = citation("biocthis")[1],
+    covr = citation("covr")[1],
+    devtools = citation("devtools")[1],
+    fs = citation("fs")[1],
+    glue = citation("glue")[1],
+    knitr = citation("knitr")[1],
+    pkgdown = citation("pkgdown")[1],
+    rlang = citation("rlang")[1],
+    RefManageR = citation("RefManageR")[1],
+    rmarkdown = citation("rmarkdown")[1],
+    sessioninfo = citation("sessioninfo")[1],
+    styler = citation("styler")[1],
+    testthat = citation("testthat")[1],
+    usethis = citation("usethis")[1]
+)
+```
+
+這是[英文 vignette](https://lcolladotor.github.io/biocthis/articles/biocthis.html) 的繁體中文翻譯。本翻譯是在 AI 的協助下完成的，尚未經過以中文為母語的人士審閱。如果你發現翻譯有錯誤，請在 [GitHub issue](https://github.com/lcolladotor/biocthis/issues) 中回報。
+
+本 vignette 也提供以下語言版本：[English](https://lcolladotor.github.io/biocthis/articles/biocthis.html), [Català](https://lcolladotor.github.io/biocthis/articles/ca/biocthis_ca.html), [Dansk](https://lcolladotor.github.io/biocthis/articles/da/biocthis_da.html), [Deutsch](https://lcolladotor.github.io/biocthis/articles/de/biocthis_de.html), [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_es.html), [فارسی](https://lcolladotor.github.io/biocthis/articles/fa/biocthis_fa.html), [Suomi](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_fi.html), [Français](https://lcolladotor.github.io/biocthis/articles/fr/biocthis_fr.html), [Italiano](https://lcolladotor.github.io/biocthis/articles/it/biocthis_it.html), [日本語](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_ja.html), [한국어](https://lcolladotor.github.io/biocthis/articles/ko/biocthis_ko.html), [Lietuvių](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_lt.html), [Nederlands](https://lcolladotor.github.io/biocthis/articles/nl/biocthis_nl.html), [Nynorsk](https://lcolladotor.github.io/biocthis/articles/nn/biocthis_nn.html), [Polski](https://lcolladotor.github.io/biocthis/articles/pl/biocthis_pl.html), [Português (Brasil)](https://lcolladotor.github.io/biocthis/articles/pt_BR/biocthis_pt_BR.html), [Русский](https://lcolladotor.github.io/biocthis/articles/ru/biocthis_ru.html), [Türkçe](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_tr.html), [简体中文](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_zh_CN.html).
+
+請注意，`r Biocpkg("biocthis")` 不是 Bioconductor 核心套件，因此也不是 Bioconductor 的官方套件。它是由 Leonardo Collado-Torres 為了自己能更輕鬆地維護和建立 Bioconductor 套件（列於 [lcolladotor.github.io/pkgs/](https://lcolladotor.github.io/pkgs/)）而開發的。希望 `r Biocpkg("biocthis")` 對你也有幫助。
+
+# 基礎知識
+
+## 安裝 `biocthis`
+
+`R` 是一個開放原始碼的統計環境，可以透過套件輕鬆擴充其功能。`r Biocpkg("biocthis")` 是一個可以從 [Bioconductor](http://bioconductor.org) 套件儲存庫取得的 `R` 套件。`R` 可以從 [CRAN](https://cran.r-project.org/) 安裝在任何作業系統上，之後你可以在 `R` 工作階段中使用下列指令安裝 `r Biocpkg("biocthis")`：
+
+```{r "install", eval = FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+
+BiocManager::install("biocthis")
+
+## 檢查你的 Bioconductor 安裝是否有效
+BiocManager::valid()
+```
+
+你可以從 [GitHub](https://github.com/) 安裝開發版本：
+
+```{r 'install_dev', eval = FALSE}
+BiocManager::install("lcolladotor/biocthis")
+```
+
+## 需要的背景知識
+
+`r Biocpkg("biocthis")` 建立在許多其他套件之上，特別是那些實作了建立 tidyverse 風格 R 套件所需基礎設施的套件，也就是 `r CRANpkg("usethis")` `r Citep(bib[["usethis"]])`、`r CRANpkg("devtools")` `r Citep(bib[["devtools"]])` 和 `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])`。如果你熟悉 `r CRANpkg("styler")` `r Citep(bib[["styler"]])` 也會有所幫助。最後，我們強烈建議你在 [RStudio Desktop](https://www.rstudio.com/products/rstudio/download) 中執行 `r Biocpkg("biocthis")`。
+
+如果你正在問自己「我該從哪裡開始使用 Bioconductor？」，你可能會對[這篇部落格文章](http://lcolladotor.github.io/2014/10/16/startbioc/#.VkOKbq6rRuU)（英文）感興趣。
+
+## 尋求協助
+
+身為套件開發者，我們盡量清楚地說明如何使用我們的套件，以及應該依照什麼順序使用其中的函式。但 `R` 和 `Bioconductor` 的學習曲線很陡峭，因此知道該去哪裡尋求協助非常重要。上面提到的部落格文章列出了一些管道，但我們特別推薦以 [Bioconductor 支援網站](https://support.bioconductor.org/)作為尋求協助的主要資源：記得使用 `biocthis` 標籤，並查看[以前的文章](https://support.bioconductor.org/tag/biocthis/)。你也可以使用其他管道，例如建立 GitHub issue 或在社群媒體上發文。不過請注意，如果你希望得到協助，應該遵守[發文指南](http://www.bioconductor.org/help/support/posting-guide/)（英文）。特別重要的是，你要提供一個小型的可重現範例以及你的工作階段資訊，讓套件開發者能夠找出錯誤的來源。
+
+## 引用 `biocthis`
+
+我們希望 `r Biocpkg("biocthis")` 對你的工作有幫助。請使用以下資訊來引用本套件及其整體方法。謝謝！
+
+```{r "citation"}
+## 引用資訊
+citation("biocthis")
+```
+
+
+# `biocthis` 快速入門
+
+`r Biocpkg("biocthis")` 是一個 R 套件，它以適合 Bioconductor 的範本擴充了 `r CRANpkg("usethis")`。這些範本可以幫助你快速建立一個依賴 Bioconductor 套件、或是你打算日後提交到 Bioconductor 的 R 套件。`r Biocpkg("biocthis")` 的函式也可以改善你現有的 R 套件，無論它們已經由 Bioconductor 發布，或是依賴 Bioconductor 套件。`r Biocpkg("biocthis")` 也為你的 R 套件提供了適合 Bioconductor 的 [GitHub Actions](https://github.com/features/actions) 工作流程。若要使用本套件的函式，你需要如下所示載入它。
+
+```{r "start", message=FALSE}
+library("biocthis")
+
+## 載入本 vignette 中使用的其他 R 套件
+library("usethis")
+library("styler")
+```
+
+## 在你的 R 套件中使用 `biocthis`
+
+如果你還沒有建立 R 套件，可以使用 `r CRANpkg("usethis")` 建立：也就是以你選擇的套件名稱呼叫 `usethis::create_package()`。如果你使用 [RStudio Desktop](https://www.rstudio.com/products/rstudio/download)，這個函式會開啟一個新的 RStudio 視窗，並在正確的位置開啟 R。否則，你可能需要使用 `setwd()` 切換目錄。
+
+在本 vignette 中，我們會在暫存目錄中建立一個名為 `biocthispkg` 的範例套件，並在這個目錄中操作，以說明各個函式的運作方式。在實際情況下，你會在自己的 R 套件中工作，而不需要執行 `biocthis_example_pkg()`。
+
+
+```{r 'create_example_pkg'}
+## 建立一個範例套件，用於說明。
+## 注意：你自己的套件不需要執行這一步！
+pkgdir <- biocthis_example_pkg("biocthispkg", use_git = TRUE)
+```
+
+建立套件之後，你可以使用 `use_bioc_pkg_templates()` 在 `dev`（開發者）目錄中建立一組腳本。
+
+```{r 'create_dev'}
+## 建立 Bioconductor 範本
+biocthis::use_bioc_pkg_templates()
+```
+
+如果你在 RStudio Desktop 中執行 `use_bioc_pkg_templates()`，所有腳本都會在你的 RStudio 視窗中開啟。這些腳本中的註解也提供巴西葡萄牙文、加泰隆尼亞文、丹麥文、荷蘭文、芬蘭文、法文、德文、義大利文、日文、韓文、立陶宛文、新挪威文、波斯文、波蘭文、俄文、簡體中文、西班牙文、繁體中文和土耳其文版本（語言代碼請參閱 `?use_bioc_pkg_templates`）：例如使用 `use_bioc_pkg_templates(lang = "zh_TW")`，或在你的 `.Rprofile` 檔案中設定 `options(biocthis.lang = "zh_TW")`。每個腳本都包含註解，引導你完成建立適合 Bioconductor 的 R 套件所需的步驟。這些腳本是：
+
+* `01_create_pkg.R`
+  - 幫助你安裝使用這些範本腳本開發 R 套件所需的 R 套件。
+  - 幫助你檢查所選的 R 套件名稱是否可用。
+  - 包含直到執行 `use_bioc_pkg_templates()` 為止的步驟。
+* `02_git_github_setup.R`
+  - 忽略 `*.Rproj` 檔案，以符合 Bioconductor 的要求
+  - 初始化 git 儲存庫
+  - 建立對應的 GitHub 儲存庫
+* `03_core_files.R`
+  - 建立適合 Bioconductor 的 `README.Rmd` 和 `NEWS.md` 檔案
+  - 建立適合 Bioconductor 的 GitHub 範本，用於 issue、功能請求和支援請求
+  - 使用 tidyverse 風格的 GitHub 貢獻指南和行為準則檔案
+  - 建立適合 Bioconductor 的 `CITATION` 範本檔案
+  - 在 `README.Rmd` 檔案中加入數個徽章 ^[你可能也會想使用 `r CRANpkg("badger")`，它提供 Bioconductor 下載統計的徽章。有些徽章只適用於 Bioconductor 的*軟體*套件，因此對於註解（annotation）、實驗資料（experiment）和工作流程（workflow）套件，你需要自行修改。]
+  - 使用 `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])` 設定單元測試
+  - 加入適合 Bioconductor 的 GitHub Actions 工作流程
+  - 加入 `pkgdown/extra.css` 檔案，以 Bioconductor 的官方配色設定 `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])` 說明文件網站
+  - 使用 `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])` 部署初始的說明文件網站
+* `04_update.R`
+  - 使用 `r CRANpkg("styler")` `r Citep(bib[["styler"]])` 自動排版套件中的 R 程式碼
+  - 使用 `r CRANpkg("devtools")` `r Citep(bib[["devtools"]])` 更新說明文件檔案
+  
+其中許多步驟由 `r CRANpkg("usethis")` `r Citep(bib[["usethis"]])` 提供支援，有些則使用 `r Biocpkg("biocthis")` `r Citep(bib[["biocthis"]])`。[`biocthis dev 腳本指南` vignette](https://lcolladotor.github.io/biocthis/articles/zh_TW/biocthis_dev_scripts_zh_TW.html) 詳細說明了這些腳本的每個步驟，包括需要注意的地方。每個腳本都連結到該指南中對應的章節。如果你想用這些腳本教授 R/Bioconductor 套件開發，[`工作坊：使用 biocthis 開發 R/Bioconductor 套件` vignette](https://lcolladotor.github.io/biocthis/articles/zh_TW/biocthis_workshop_zh_TW.html) 提供了一個為期兩天的工作坊計畫。
+
+# `biocthis` 函式概覽
+
+`dev` 腳本會依照建議的順序使用 `r Biocpkg("biocthis")` 提供的各個函式。不過，下面我們簡要說明它們的用途。
+
+## `use_bioc_badges()`
+
+在你的 `README` 檔案中建立數個適用於軟體套件的 Bioconductor 徽章（對於 _實驗資料_、_註解_、_工作流程_ 或 _書籍_ 套件，你需要自行修改）。這些徽章與每個套件在 Bioconductor 首頁上顯示的徽章相同：Bioconductor release 和 devel 的建置狀態、下載排名、在 Bioconductor 支援網站上的活躍程度、在 Bioconductor 的年數、最後一次 commit 的日期，以及依賴套件的數量。它也會加入 [Bioconductor R-universe](https://bioc.r-universe.dev) 在 Linux、macOS 和 Windows 上執行的檢查狀態，你也可以使用 `use_bioc_runiverse_action()` 在 GitHub 上執行這些檢查。你也可以使用 `use_bioc_build_badge()` 或 `use_bioc_runiverse_badge()` 等函式逐一加入徽章，相關說明請參閱 `?bioc_badges`。
+
+徽章會加在 `README.Rmd` 檔案（例如由 `use_bioc_readme_rmd()` 建立的檔案）中的 `<!-- badges: start -->` 和 `<!-- badges: end -->` 兩行之間，所以記得使用 `devtools::build_readme()` 更新你的 `README.md`。由於徽章圖片來自 Bioconductor 及其 R-universe，它們只有在 Bioconductor 接受你的套件之後才會正常顯示。
+
+```{r 'bioc_badges'}
+## 在你的 README 檔案中建立一些 Bioconductor 軟體套件徽章
+biocthis::use_bioc_badges()
+```
+
+這個函式是由 [Milan Malfait (`@milanmlft`)](https://github.com/milanmlft) 在 [pull request 35](https://github.com/lcolladotor/biocthis/pull/35) 中貢獻的。
+
+## `bioc_style()`
+
+`bioc_style()` 幫助你使用 `r CRANpkg("styler")` `r Citep(bib[["styler"]])` 自動將程式碼風格套用到你的 R 套件檔案上。這個風格以 [tidyverse 程式碼風格指南](https://style.tidyverse.org/)（英文）為基礎，但經過修改，使其更接近 [Bioconductor 程式碼風格指南](http://bioconductor.org/developers/how-to/coding-style/)（英文）。
+
+```{r 'style_code'}
+## 自動排版範例套件
+styler::style_pkg(pkgdir, transformers = biocthis::bioc_style())
+```
+
+預設情況下，`bioc_style()` 會保留 Tidyverse 風格中具名引數 `=` 前後的空格，例如 `f(a = 1)`。Bioconductor 程式碼風格要求這裡不加空格，例如 `f(a=1)`，你可以使用 `biocthis::bioc_style(spaces_around_eq = FALSE)` 達成。如果你在現有的套件中切換這個設定，下次排版時所有的具名引數都會改變。這個選項是在 [Adityarup Laha (`@adityaruplaha`)](https://github.com/adityaruplaha) 於 [pull request 65](https://github.com/lcolladotor/biocthis/pull/65) 的貢獻之後加入的。
+
+## `use_bioc_citation()`
+
+`use_bioc_citation()` 會在 `inst/CITATION` 建立 R 套件的 `CITATION` 檔案，其中預先填入了你（未來的）Bioconductor 套件可能會用到的資訊，例如 Bioconductor 的 DOI，以及描述你套件的期刊文章參考資料（你可以考慮先以預印本的形式提交到 [bioRxiv](https://www.biorxiv.org/)）。你也可以使用 `usethis::use_citation()`。
+
+這個檔案控制 `citation("yourpackage")` 顯示的內容，這些內容也會顯示在你套件的 Bioconductor 首頁上。範本中有一個套件本身的條目，使用你 `DESCRIPTION` 檔案中的標題，以及你的套件被接受後會取得的 Bioconductor DOI；另有一個描述你套件的論文條目，其 DOI 以 `TODO` 作為預留位置。兩者都以你 GitHub 儲存庫的擁有者作為作者，所以請使用 `person()` 將其替換為實際的作者。更多細節請參閱 [Bioconductor 的 `CITATION` 指南](https://contributions.bioconductor.org/citation.html)（英文）。
+
+```{r 'bioc_citation'}
+## 建立適合 Bioconductor 的 CITATION 範本檔案
+biocthis::use_bioc_citation()
+```
+
+## `use_bioc_coc()`
+
+`use_bioc_coc()` 會建立 `.github/CODE_OF_CONDUCT.md` 檔案，簡要介紹 [Bioconductor 行為準則](https://bioconductor.org/about/code-of-conduct/)（英文），說明人們在與你的專案互動時應有的行為。GitHub 會向為你的儲存庫做出貢獻的人顯示這個檔案。這個函式也會印出一段你可以加入 `README.Rmd` 檔案的文字，不過 `use_bioc_readme_rmd()` 的範本中已經包含了這段文字。你也可以使用 `usethis::use_code_of_conduct()`。
+
+```{r 'bioc_coc'}
+## 根據 Bioconductor 的行為準則建立行為準則檔案
+biocthis::use_bioc_coc()
+```
+
+## `use_bioc_data()`
+
+`use_bioc_data()` 會將 R 物件以 `data/<object name>.rda` 檔案的形式儲存在你的套件中，類似 `usethis::use_data()`，但遵循 [Bioconductor 套件資料指南](https://contributions.bioconductor.org/data.html)（英文）。與 `usethis::use_data()` 不同，它不會在你的 `DESCRIPTION` 檔案中設定 `LazyData: true`，因為 Bioconductor 不建議這樣做，而且 `r Biocpkg("BiocCheck")` 會將其標記出來。它預設也使用 `"xz"` 壓縮，並印出一個在 `R/data.R` 中記錄每個資料集的範本，其中包含 `@usage data("<object name>")`，因為你的使用者需要使用 `data()` 載入你的資料。
+
+```{r 'bioc_data'}
+## 依照 Bioconductor 指南儲存範例資料集
+example_data <- data.frame(gene = c("A", "B", "C"), count = c(10L, 25L, 7L))
+biocthis::use_bioc_data(example_data)
+```
+
+## `use_bioc_data_raw()`
+
+`use_bioc_data_raw()` 會建立一個 R 腳本範本，用來記錄你如何建立套件中的資料，類似 `usethis::use_data_raw()`。Bioconductor 要求提供這些資訊，並且偏好將這個腳本放在 `inst/scripts/` 而不是 `data-raw/`，這樣它才會包含在你的套件中。範本也說明了如何將原始資料檔案放在 `inst/extdata/`，並在最後呼叫 `use_bioc_data()`。
+
+```{r 'bioc_data_raw'}
+## 建立準備資料用的腳本範本
+biocthis::use_bioc_data_raw("example_data")
+```
+
+## `use_bioc_description()`
+
+`use_bioc_description()` 會建立 R 套件的 `DESCRIPTION` 檔案，其中預先填入了你（未來的）Bioconductor 套件可能會用到的資訊，例如 Bioconductor 支援網站的連結和 `biocViews`。你仍然需要手動編輯這個檔案。你也可以使用 `usethis::use_description()`。
+
+具體來說，它會依照 Bioconductor 對新套件的要求將版本設為 `0.99.0`，並設定 `biocViews` 欄位（預設為 `Software`，或是 `AnnotationHub` 和 `ExperimentHub` 以及對應的 `Imports`）、許多 Bioconductor 套件使用的 `Artistic-2.0` 授權、`Date` 欄位，以及在你的套件有 GitHub 儲存庫時指向它的 `URL` 和 `BugReports` 欄位。使用 `report_bioc = TRUE` 可以讓 `BugReports` 改為指向 Bioconductor 支援網站。由於它會取代整個檔案，`r CRANpkg("usethis")` 在覆寫之前會先詢問你。之後，請編輯標題、描述和作者。更多細節請參閱 [Bioconductor 的 `DESCRIPTION` 指南](https://contributions.bioconductor.org/description.html)（英文）。
+
+```{r 'bioc_description'}
+## 建立適合 Bioconductor 的 DESCRIPTION 範本檔案
+biocthis::use_bioc_description()
+```
+
+## `use_bioc_feature_request_template()`
+
+這個函式與 `use_bioc_issue_template()` 相關，它會建立一個專為功能請求設計的 GitHub issue 範本檔案，其中預先填入了你可能希望使用者在提供這類回饋時提供的資訊。當有人在你的儲存庫中開啟新的 issue 時，GitHub 會顯示這個範本，請他們描述請求背後的問題、希望的解決方案，以及考慮過的其他替代方案。它也會引導他們到 Bioconductor 支援網站詢問如何使用你的套件。
+
+```{r 'bioc_feature_request_template'}
+## 建立適合 Bioconductor 的功能請求 GitHub 範本
+biocthis::use_bioc_feature_request_template()
+```
+
+這個函式是在 [Marcel Ramos (`@LiNk-NY`)](https://github.com/LiNk-NY) 於 [pull request 33](https://github.com/lcolladotor/biocthis/pull/33) 的相關貢獻之後加入的。
+
+
+## `use_bioc_github_action()` {#use_bioc_github_action}
+
+### 開始使用
+
+`use_bioc_github_action()` 會建立一個設定為適合 Bioconductor 的 GitHub Actions（GHA）工作流程檔案。你也可以使用 `usethis::use_github_action()` 取得由 `r-lib/actions` 維護的一般 GitHub Actions 工作流程。如果這是你第一次看到 _GitHub Actions_ 這個詞，我們強烈建議你觀看 [Jim Hester 在 `rstudio::conf(2020)` 上關於這個主題的演講](https://www.jimhester.com/talk/2020-rsc-github-actions/)（英文）。以下是將這個 GHA 工作流程加入你的 R 套件的方法：
+
+```{r 'bioc_github_action'}
+## 建立適合 Bioconductor 的 GitHub Actions 工作流程
+biocthis::use_bioc_github_action()
+```
+
+如果你也想執行 R-universe 對 Bioconductor 套件所做的相同檢查，請參閱 `use_bioc_runiverse_action()`。
+
+### GHA 工作流程的主要功能
+
+這個 [GitHub Actions](https://github.com/features/actions)（GHA）工作流程以 [r-lib/actions//examples/check-standard.yaml](https://github.com/r-lib/actions/blob/master/examples/check-standard.yaml) 等為基礎。目標是使用與 Bioconductor devel 和 release 分支類似的設定，隨時在 Linux、macOS 和 Windows 上執行 `R CMD check`。讓這個 GHA 工作流程適合 Bioconductor 的一些主要功能有：
+
+* 它在 Bioconductor 支援的相同平台（Linux、macOS 和 Windows）上執行 `R CMD check`。
+* 它在所有這些平台上執行 `BiocCheck::BiocCheck()`，這一點與 Bioconductor 的每夜建置不同。`r Biocpkg("BiocCheck")` 與 `R CMD check` 互補，可以幫助你改善你的 R 套件。
+* 它使用 [Bioconductor devel 和 release 的 docker 映像檔](https://www.bioconductor.org/help/docker/)（英文）在 Linux 上測試你的套件。由於 Bioconductor 套件所需的所有系統依賴項都已包含在這些 docker 映像檔中，你不太可能需要處理 Linux 系統依賴項。docker 映像檔的資訊接著會用來設定 macOS 和 Windows 的測試。
+
+### 其他功能
+
+此外，`use_bioc_github_action()` 的 GHA 工作流程還提供以下功能：
+
+* 它會執行 `r CRANpkg("covr")` `r Citep(bib[["covr"]])`，除非透過環境變數 **`run_covr`** 停用（請參閱工作流程的前幾行）。
+* 它會使用 `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])` 自動部署說明文件網站，除非透過環境變數 **`run_pkgdown`** 停用（請參閱工作流程的前幾行）。使用 `use_bioc_pkgdown_css()`，你也可以建立 `pkgdown/extra.css` 檔案，以 Bioconductor 的官方配色設定你的 `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])` 說明文件網站。
+* 它會顯示 `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])` 的資訊，除非透過環境變數 **`has_testthat`** 停用（請參閱工作流程的前幾行）。同樣地，**`has_RUnit`** 控制你是否要執行 [Bioconductor 單元測試指南](http://bioconductor.org/developers/how-to/unitTesting-guidelines/)（英文）中描述的 `RUnit` 測試。
+* 它會在 Linux、macOS 和 Windows 上執行 `R CMD check`，除非你修改環境變數 **`check_os`**（請參閱工作流程的前幾行）。例如，你可以將它設為 `'linux'`，大部分時間只在 Linux 上測試，偶爾再切換回 `'linux, macOS, windows'`。你也可以透過 `use_bioc_github_action()` 的 `os` 引數設定。若要在不修改 **`check_os`** 的情況下在其他作業系統上測試，請使用 GitHub 儲存庫 _Actions_ 分頁中的 **Run workflow** 按鈕，並只為該次執行選擇作業系統。只有在工作流程檔案位於儲存庫的預設 branch 中時，GitHub 才會顯示這個按鈕。
+* 當你 push 新的 commit 時，它會取消同一個 branch 或 pull request 中仍在進行的執行，因為它們的結果已經過時。這可以節省時間和 GitHub Actions 的分鐘數。如果你希望每次執行都完成，請使用 `use_bioc_github_action(cancel_outdated = FALSE)`，它會將工作流程頂端的 **`concurrency`** 幾行註解掉。
+* 如果你使用 `use_bioc_github_action(docker = TRUE)`，它可以建置包含你套件的 [Docker](https://www.docker.com/) 映像檔並 push 到 [Docker Hub](https://hub.docker.com/)，同時也會根據 [Bioconductor 的 docker 映像檔](https://www.bioconductor.org/help/docker/)（英文）建立 `Dockerfile`。這個步驟由環境變數 **`run_docker`** 控制，並需要 `DOCKERHUB_USERNAME` 和 `DOCKERHUB_TOKEN` 這兩個[儲存庫 secret](https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions)（英文）。如果你的套件包含 shiny 應用程式，請改用 `use_bioc_github_action(docker = TRUE, docker_shiny = TRUE)`：這樣 `Dockerfile` 會以 `bioconductor/shiny` 映像檔為基礎，並使用 Shiny Server 在連接埠 3838 上顯示你的應用程式。預設情況下，這個 `Dockerfile` 假設你的應用程式位於套件的 `inst/shiny` 目錄中，如果不是這樣，請查看其中的註解。
+* 它會快取 R 套件，並在之後的測試中重複使用，除非你在 commit 訊息中使用關鍵字 `/nocache`。使用 **`/nocache`** 有助於除錯。快取依平台、R 版本和 Bioconductor 版本而不同 ^[在某些情況下，你可能會想修改環境變數 **`cache_version`**，強制 GHA 使用新的快取。]。這些快取可以加快你的檢查速度，並會在建置成功後更新。
+* GitHub 提供的機器有 7GB 的 RAM、2 個核心和 14 GB 的磁碟空間，如其[說明頁面](https://help.github.com/en/actions/reference/virtual-environments-for-github-hosted-runners)（英文）所述。開放原始碼專案可以免費使用，你也可以付費在私人儲存庫上使用，如[其功能網站](https://github.com/features/actions)所說明。
+
+### 設定選項 {#configure-options}
+
+為了幫助你在 GHA 工作流程中設定其中一些環境變數，`use_bioc_github_action()` 有幾個引數，用來更新範本並針對你的儲存庫進行自訂。`use_bioc_github_action()` 中有幾個引數使用 `base::getOption()`，因此你可以使用 `usethis::edit_r_profile()` 編輯你的 R profile 檔案，並加入如下面程式碼中所示的幾行。
+
+```{r "biocthis_options"}
+## 使用 usethis::edit_r_profile() 開啟你的 .Rprofile 檔案
+
+## biocthis 的設定
+options("biocthis.pkgdown" = TRUE)
+options("biocthis.testthat" = TRUE)
+## 可選：修改預設要測試的作業系統
+# options("biocthis.os" = c("linux", "macOS", "windows"))
+## 可選：保留在你 push 新的 commit 後變得過時的執行
+# options("biocthis.cancel_outdated" = FALSE)
+## 可選：修改 use_bioc_runiverse_action() 要略過的平台
+# options("biocthis.runiverse_skip" = c("wasm", "macos", "windows"))
+```
+
+### 自動排程的測試
+
+你也可以編輯產生的 GHA 工作流程，加入一行 `cron`，讓它每隔幾天（例如每週一）自動執行，如 [GHA 官方說明文件](https://docs.github.com/en/free-pro-team@latest/actions/reference/workflow-syntax-for-github-actions#onschedule)（英文）所述。在某些情況下這可能對你有用，但你也應該知道，這會使用你的 GHA 運算時間，而運算時間可能會依你的 GitHub 帳號和儲存庫設定而有所限制。如果你要設定 `cron` 排程工作，[crontab.guru](https://crontab.guru/) 可能會很有用。
+
+總之，GHA 可以做很多事情，你可能會想以這個工作流程為基礎，建置 `r CRANpkg("bookdown")` 或 `r CRANpkg("rmarkdown")` 網站，甚至 `docker` 映像檔。一些範例如下：
+
+* [lcolladotor/bioc_team_ds](https://github.com/lcolladotor/bioc_team_ds/blob/master/.github/workflows/build_book_bioc_docker.yml)，用於 `r CRANpkg("bookdown")`。
+* [LieberInstitute/recountWorkshop2020](https://github.com/LieberInstitute/recountWorkshop2020/blob/master/.github/workflows/check-bioc.yml)，在最後建立 `docker` 映像檔。
+
+### Bioconductor 發布新版本之後 {#after-a-new-bioconductor-release}
+
+Bioconductor 每年發布兩次新版本，通常在四月和十月。從 `r Biocpkg("biocthis")` 1.17.4 版開始，`use_bioc_github_action()` 建立的 GHA 工作流程會自動適應 Bioconductor 的新版本。以下是你需要知道的事項。
+
+* **通常你不需要做任何事。** 如果工作流程頂端的環境變數 **`bioc_version`** 是 `"bioc-release"`（預設值）或 `"bioc-devel"`，每次執行都會讀取 <https://bioconductor.org/config.yaml>，以找出目前的 Bioconductor 版本、對應的 R 版本，以及要使用的 Bioconductor docker 映像檔。R 套件的快取依 Bioconductor 版本而不同，因此新版本發布後的第一次執行會建立新的快取，速度會比平常慢。
+* **固定的版本不會改變。** 如果你將 **`bioc_version`** 設為特定版本號，例如 `"3.22"`，工作流程會持續使用該 Bioconductor 版本進行測試，直到你修改它為止。這對 release branch 很有用（請見下文），但在其他情況下，你可能會想改回 `"bioc-release"`。
+* **重新執行 `use_bioc_github_action()` 是為了取得改進，而不是因為新版本的發布。** 工作流程檔案的頂端寫著建立它的 `r Biocpkg("biocthis")` 版本。在 1.17.4 版之前建立的工作流程（它們沒有 **`bioc_version`** 這一行）確實需要重新建立一次。之後，請查看 [`r Biocpkg("biocthis")` 的 NEWS](https://lcolladotor.github.io/biocthis/news/index.html)（英文）中工作流程的更新，例如它所使用的 GitHub actions 的新版本，然後更新 `r Biocpkg("biocthis")` 並再次執行 `use_bioc_github_action()`。這會取代你的工作流程檔案，所以請重新套用你對它所做的任何手動修改。
+* **如果你的套件已在 Bioconductor 上**，Bioconductor 團隊會在 `devel` branch 上提升你套件的版本，並在 <https://git.bioconductor.org> 上建立新的 `RELEASE_X_Y` branch。請使用 `git fetch upstream`、`git merge upstream/devel` 和 `git push origin devel` 將這些變更同步到 GitHub，如 [Bioconductor 的 git 說明文件](https://contributions.bioconductor.org/git-version-control.html#sync-existing-repositories)（英文）所述。如果你也想在 GitHub 上測試新的 `RELEASE_X_Y` branch，請將它 push 到 GitHub，並在該 branch 上將 **`bioc_version`** 設為其版本號，例如 `RELEASE_3_22` 對應 `"3.22"`。這樣，在下一次發布之後，它仍會持續使用該 Bioconductor 版本進行測試。
+* **在四月發布前後**，Bioconductor devel 會使用 R-devel，直到新的 R 版本發布為止。這時更有可能遇到下面描述的問題，特別是如果你使用 `"bioc-devel"`。
+
+### 關於 GHA 工作流程的注意事項
+
+無論你具體使用哪個 GHA 工作流程，在 Bioconductor-devel（一年中有六個月使用 R-devel）上使用 GitHub Actions 工作流程，都會讓你遇到在最新版本的 Bioconductor、CRAN、GitHub 等處安裝 R 套件的問題。在 [r-lib/actions#where-to-find-help](https://github.com/r-lib/actions#where-to-find-help)（英文）中，你可以找到為 R GHA 工作流程尋求協助的步驟清單。最終，你可能需要在以下地方尋求協助：
+
+* 以開發者為對象的郵件論壇，
+* 你在安裝時遇到問題的套件的 GitHub 儲存庫，
+* GitHub Actions 的儲存庫，以及其他地方。
+
+也就是說，`r Biocpkg("biocthis")` 提供的 GHA 工作流程可能會因上游的變更而無法運作。特別是在以下情況下，它可能會停止運作：
+
+* 在新的 R 版本發布前夕（除非 `r-lib/actions` 支援 R 的 `alpha` 版本），
+* 如果所需的 Bioconductor docker 映像檔無法取得（例如，由於依賴 `rocker` 和其他上游工具而導致建置這些映像檔時出現問題） ^[例如請參閱 [rocker-versioned2 issue 50](https://github.com/rocker-org/rocker-versioned2/issues/50)。]。
+
+我們強烈建議你關注 `r Githubpkg("r-lib/actions")` 的最新發展，因為 `r-lib` 團隊在維護他們的 GHA 工作流程方面做得非常出色。你可以訂閱他們儲存庫 commit 的 [RSS atom feed](https://github.com/r-lib/actions/commits/v2.atom)，它經由 [RSS FeedBurner](https://feeds.feedburner.com/recentcommitstoactionsv2) 處理，你也可以[透過電子郵件訂閱](https://feedburner.google.com/fb/a/mailverify?uri=RecentCommitsToActionsv2)。
+
+如果你有興趣進一步了解這個 GHA 工作流程是如何產生的，請參閱 [`biocthis developer notes` vignette](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_notes.html)（英文）。
+
+## `use_bioc_issue_template()`
+
+`use_bioc_issue_template()` 會建立 GitHub issue 範本檔案，其中預先填入了你（未來的）Bioconductor 套件可能會用到的資訊，例如 Bioconductor 支援網站的連結，以及你可以請使用者提供的資訊範例，讓你更容易幫助你的使用者。你也可以使用 `usethis::use_tidy_issue_template()`。
+
+當有人在你的儲存庫中開啟新的 issue 回報錯誤時，GitHub 會顯示這個範本。它會請對方提供使用 `r CRANpkg("reprex")` 製作的最小可重現範例、預期的行為、R 工作階段資訊，以及 `BiocManager::valid()` 是否為 `TRUE`，這可以告訴你他們的 Bioconductor 安裝是否有效。
+
+```{r 'bioc_issue_template'}
+## 建立適合 Bioconductor 的 GitHub issue 範本檔案
+biocthis::use_bioc_issue_template()
+```
+
+這個函式在 [Marcel Ramos (`@LiNk-NY`)](https://github.com/LiNk-NY) 於 [pull request 33](https://github.com/lcolladotor/biocthis/pull/33) 的貢獻中有大幅修改。
+
+## `use_bioc_news_md()`
+
+`use_bioc_news_md()` 會建立 `NEWS.md` 範本檔案，其中預先填入了你（未來的）Bioconductor 套件可能會用到的資訊。你也可以使用 `usethis::use_news_md()`。
+
+`NEWS.md` 檔案描述你套件每個版本的變更。Bioconductor 會用它來撰寫版本發布公告，使用者也可以使用 `utils::news(package = "yourpackage")` 閱讀。範本中有一個你套件目前版本的章節，包含 `NEW FEATURES`、`SIGNIFICANT USER-VISIBLE CHANGES` 和 `BUG FIXES` 標題。每次你修改套件版本時，請依照 [Bioconductor 的 `NEWS` 指南](https://contributions.bioconductor.org/news.html)（英文），在頂端加入一個新的章節。
+
+```{r 'bioc_news'}
+## 建立適合 Bioconductor 的 NEWS.md 範本檔案
+biocthis::use_bioc_news_md()
+```
+
+## `use_bioc_pkg_templates()`
+
+這個函式已經在前一個主要章節中詳細說明過了。關於它所建立的腳本中每個步驟的詳細說明，請參閱 [`biocthis dev 腳本指南` vignette](https://lcolladotor.github.io/biocthis/articles/zh_TW/biocthis_dev_scripts_zh_TW.html)。
+
+## `use_bioc_pkgdown_css()`
+
+`use_bioc_pkgdown_css()` 會建立 `pkgdown/extra.css` 檔案，以 Bioconductor 的官方配色設定你的 `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])` 說明文件網站。`r CRANpkg("pkgdown")` 在建置網站時會自動使用這個檔案，所以你不需要修改其他任何東西。它是為 `r CRANpkg("pkgdown")` 預設的 Bootstrap 3 範本所撰寫的，因此如果你使用 Bootstrap 5，有些顏色可能不會套用。
+
+```{r "bioc_pkgdown_css"}
+## 建立 pkgdown/extra.css 檔案，以
+## Bioconductor 的官方配色設定 pkgdown
+biocthis::use_bioc_pkgdown_css()
+```
+
+這個函式是在 [Kevin Rue-Albrecht (`@kevinrue`)](https://github.com/kevinrue) 提出 [issue 34](https://github.com/lcolladotor/biocthis/issues/34) 之後建立的。
+
+## `use_bioc_readme_rmd()`
+
+`use_bioc_readme_rmd()` 會建立 `README.Rmd` 範本檔案，其中預先填入了你（未來的）Bioconductor 套件可能會用到的資訊，例如 Bioconductor 的安裝說明、如何引用你的套件，以及你所使用的開發工具的連結。你也可以使用 `usethis::use_readme_rmd()`。
+
+`README.md` 檔案是人們在你的 GitHub 儲存庫和說明文件網站上看到的第一個東西。你編輯可以包含 R 程式碼的 `README.Rmd`，然後使用 `devtools::build_readme()` 產生 `README.md`。除了上述章節之外，範本還有放置徽章的位置（請參閱 `use_bioc_badges()`）、展示如何使用你套件的範例章節，以及行為準則章節。如果你的套件使用 git，這個函式也會加入一個 git pre-commit hook，防止你在 `README.md` 尚未更新時 commit `README.Rmd` 的變更。
+
+```{r 'bioc_readme_rmd'}
+## 建立適合 Bioconductor 的 README.Rmd 範本檔案
+biocthis::use_bioc_readme_rmd()
+```
+
+## `use_bioc_runiverse_action()`
+
+`use_bioc_runiverse_action()` 會建立 `.github/workflows/r-universe.yml` GitHub Actions 工作流程。它會在你的 GitHub 儲存庫上執行與 [R-universe](https://bioc.r-universe.dev) 對 Bioconductor 套件所執行相同的建置、`R CMD check` 和 `r Biocpkg("BiocCheck")` 流程，但不會將你的套件發布到 R-universe。[Bioconductor 貢獻指南](https://contributions.bioconductor.org/build-check-bioccheck.html)（英文）建議使用這個工作流程，在一個模擬審查新提交套件所用環境的環境中檢查你的套件。
+
+每次你 push 到 GitHub 以及在 pull request 上，這個工作流程都會使用 Bioconductor devel 的依賴套件執行。你也可以使用 GitHub 儲存庫 _Actions_ 分頁中的 **Run workflow** 按鈕執行它，例如在你的某個 Bioconductor 依賴套件變更之後。與 `use_bioc_github_action()` 的工作流程一樣，當你 push 新的 commit 時，它會取消已經過時的執行，除非你使用 `cancel_outdated = FALSE`。它與 `use_bioc_github_action()` 的工作流程互補，後者有更多設定方式，兩者可以在同一個儲存庫中使用。更多細節請參閱 [R-universe 說明文件](https://docs.r-universe.dev/bioconductor/index.html#testing-the-build-in-your-own-ci)（英文）。這個函式是在 [Francesc Català-Moll (`@xec-cm`)](https://github.com/xec-cm) 於 [pull request 63](https://github.com/lcolladotor/biocthis/pull/63) 的貢獻之後加入的。
+
+R-universe 會在 Linux、macOS 和 Windows 上建置並檢查你的套件，也會製作一個用於在網頁瀏覽器中執行 R 的 WebAssembly 建置。由於 Bioconductor 不會為 WebAssembly 建置，`use_bioc_runiverse_action()` 預設會略過它。透過 `skip` 引數，你可以選擇要略過 `"linux"`、`"macos"`、`"windows"` 和 `"wasm"` 中的哪些，例如如果你已經使用 `use_bioc_github_action()` 在 macOS 和 Windows 上測試，就可以藉此節省時間。`r Biocpkg("BiocCheck")` 的檢查一定會執行。若要在你的 `README` 檔案中顯示這個工作流程最近一次執行的結果，請使用 `usethis::use_github_actions_badge("r-universe.yml")` 加入它的徽章。這個徽章對應的是你在 GitHub 上最新版本的程式碼，而 `use_bioc_runiverse_badge()` 的徽章顯示的是 Bioconductor R-universe 對 Bioconductor 所擁有版本的結果。
+
+```{r 'bioc_runiverse_action'}
+## 建立執行 R-universe 檢查的 GitHub Actions 工作流程
+biocthis::use_bioc_runiverse_action()
+```
+
+## `use_bioc_support()`
+
+`use_bioc_support()` 會建立 GitHub 支援範本檔案，其中預先填入了你（未來的）Bioconductor 套件可能會用到的資訊，例如可以去哪裡尋求協助，包括 Bioconductor 支援網站。你也可以使用 `usethis::use_tidy_support()`。
+
+當有人在你的儲存庫中開啟 issue 時，GitHub 會連結到這個 `.github/SUPPORT.md` 檔案。它說明了如何製作最小可重現範例、關於如何使用你套件的問題應該發在 [Bioconductor 支援網站](https://support.bioconductor.org/)上並加上你套件的標籤，好讓你收到通知，以及錯誤回報和功能請求應該發在 GitHub 上。
+
+```{r 'bioc_support'}
+## 建立適合 Bioconductor 的 GitHub 支援範本檔案
+biocthis::use_bioc_support()
+```
+
+## `use_bioc_vignette()`
+
+`use_bioc_vignette()` 會建立 vignette 範本檔案，其中預先填入了你（未來的）Bioconductor 套件可能會用到的資訊。這個範本包含如何使用 `r CRANpkg("RefManageR")` 引用其他套件、如何使用 `r Biocpkg("BiocStyle")` 設定 vignette 的樣式、如何從 Bioconductor 安裝你套件的說明、可以去哪裡尋求協助、使用者在使用你的套件之前可能需要知道的資訊，以及由 `r CRANpkg("sessioninfo")` 提供的、關於 vignette 如何產生的可重現性資訊。在開發 R 套件的過程中，你需要花相當多的時間編輯這個 vignette。你也可以使用 `usethis::use_vignette()`。
+
+```{r 'bioc_vignette'}
+## 建立適合 Bioconductor 的 vignette 範本檔案
+biocthis::use_bioc_vignette("biocthispkg", "Introduction to biocthispkg")
+```
+
+除了建立 vignette 檔案之外，`use_bioc_vignette()` 還會將範本使用的套件加入 `DESCRIPTION` 檔案的 `Suggests` 欄位、設定 `VignetteBuilder: knitr`，並將產生 vignette 時建立的檔案加入你的 `.gitignore` 檔案。更多細節請參閱 [Bioconductor 的 vignette 指南](https://contributions.bioconductor.org/docs.html#vignettes)（英文）。
+
+## `use_tinytest()`
+
+Bioconductor [強烈建議](https://contributions.bioconductor.org/tests.html)（英文）撰寫單元測試，以檢查你的函式是否如預期運作。大多數套件使用 `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])`，你可以使用 `usethis::use_testthat()` 設定。`use_tinytest()` 則改為設定 `r CRANpkg("tinytest")`，這是一個沒有依賴套件的輕量替代方案。它會將 `r CRANpkg("tinytest")` 加入 `DESCRIPTION` 檔案的 `Suggests` 欄位、為你的測試檔案建立 `inst/tinytest` 目錄，並建立 `R CMD check` 用來執行測試的 `tests/tinytest.R` 檔案。
+
+```{r 'tinytest'}
+## 為你的單元測試設定 tinytest
+biocthis::use_tinytest()
+```
+
+接著，`use_tiny_test()` 會在 `inst/tinytest/test_<name>.R` 建立測試檔案。如果你使用 RStudio 或 Positron 且沒有指定名稱，它會使用你目前開啟的 R 檔案的名稱。這個函式是由 [Marcel Ramos (`@LiNk-NY`)](https://github.com/LiNk-NY) 貢獻的。
+
+# 致謝
+
+如果沒有許多其他 R 套件開發者的幫助，`r Biocpkg("biocthis")` 是不可能實現的。完整的故事請參閱 [`biocthis developer notes` vignette](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_notes.html)（英文）。
+
+非常感謝！ 🙌🏽😊
+
+
+# 可重現性
+
+`r Biocpkg("biocthis")` 套件 `r Citep(bib[["biocthis"]])` 的完成要感謝：
+
+* R `r Citep(bib[["R"]])`
+* `r Biocpkg("BiocStyle")` `r Citep(bib[["BiocStyle"]])`
+* `r CRANpkg("covr")` `r Citep(bib[["covr"]])`
+* `r CRANpkg("devtools")` `r Citep(bib[["devtools"]])`
+* `r CRANpkg("fs")` `r Citep(bib[["fs"]])`
+* `r CRANpkg("glue")` `r Citep(bib[["glue"]])`
+* `r CRANpkg("knitr")` `r Citep(bib[["knitr"]])`
+* `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])`
+* `r CRANpkg("rlang")` `r Citep(bib[["rlang"]])`
+* `r CRANpkg("RefManageR")` `r Citep(bib[["RefManageR"]])`
+* `r CRANpkg("rmarkdown")` `r Citep(bib[["rmarkdown"]])`
+* `r CRANpkg("sessioninfo")` `r Citep(bib[["sessioninfo"]])`
+* `r CRANpkg("styler")` `r Citep(bib[["styler"]])`
+* `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])`
+* `r CRANpkg("usethis")` `r Citep(bib[["usethis"]])`
+
+本套件是使用 `r BiocStyle::Biocpkg("biocthis")` 開發的。
+
+
+產生本 vignette 的程式碼
+
+```{r createVignette, eval=FALSE}
+## 產生 vignette
+library("rmarkdown")
+system.time(render("biocthis.Rmd", "BiocStyle::html_document"))
+
+## 擷取 R 程式碼
+library("knitr")
+knit("biocthis.Rmd", tangle = TRUE)
+```
+
+產生本 vignette 的日期。
+
+```{r reproduce1, echo=FALSE}
+## 產生 vignette 的日期
+Sys.time()
+```
+
+產生本 vignette 所花費的實際時間。
+
+```{r reproduce2, echo=FALSE}
+## 處理時間（秒）
+totalTime <- diff(c(startTime, Sys.time()))
+round(totalTime, digits = 3)
+```
+
+`R` 工作階段資訊。
+
+```{r reproduce3, echo=FALSE}
+## 工作階段資訊
+library("sessioninfo")
+options(width = 120)
+session_info()
+```
+
+
+
+# 參考文獻
+
+本 vignette 是使用 `r Biocpkg("BiocStyle")` `r Citep(bib[["BiocStyle"]])`
+產生的，背後執行的是 `r CRANpkg("knitr")` `r Citep(bib[["knitr"]])` 和 `r CRANpkg("rmarkdown")` `r Citep(bib[["rmarkdown"]])`。
+
+引用資料是使用 `r CRANpkg('RefManageR')` `r Citep(bib[['RefManageR']])` 製作的。
+
+```{r vignetteBiblio, results = "asis", echo = FALSE, warning = FALSE, message = FALSE}
+## 印出參考文獻
+PrintBibliography(bib, .opts = list(hyperlink = "to.doc", style = "html"))
+```

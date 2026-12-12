@@ -5,8 +5,8 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "03_core_files.R"))
 ## 在 commit 之前更新你的套件程式碼
 ## ********************************
 
-## 關於本腳本中每個步驟的詳細說明（英文），請參閱
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#update
+## 關於本腳本中每個步驟的詳細說明，請參閱
+## https://lcolladotor.github.io/biocthis/articles/zh_TW/biocthis_dev_scripts_zh_TW.html#update
 
 ## 自動將你的套件中的程式碼重新格式化為適用於 Bioconductor 的風格
 ## 注意，你可以把這個函式與 RStudio 魔術棒下拉式選單中的 "Reformat code"
@@ -30,6 +30,6 @@ devtools::build_readme()
 
 ## 在 Bioconductor 發布新版本之後（通常在四月和十月），
 ## 請在下面的網址查看你可能需要更新的內容（通常什麼都不需要）：
-## https://lcolladotor.github.io/biocthis/articles/biocthis.html#after-a-new-bioconductor-release
+## https://lcolladotor.github.io/biocthis/articles/zh_TW/biocthis_zh_TW.html#after-a-new-bioconductor-release
 
 ## 本範本是使用 https://lcolladotor.github.io/biocthis/ 產生的

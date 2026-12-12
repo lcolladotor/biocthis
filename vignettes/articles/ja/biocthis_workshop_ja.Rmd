@@ -1,0 +1,977 @@
+---
+title: "ワークショップ：biocthis による R/Bioconductor パッケージ開発"
+author:
+  - name: Leonardo Collado-Torres
+    affiliation:
+    - &libd Lieber Institute for Brain Development, Johns Hopkins Medical Campus
+    - &ccb Center for Computational Biology, Johns Hopkins University
+    email: lcolladotor@gmail.com
+output:
+  BiocStyle::html_document:
+    self_contained: yes
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    code_folding: show
+date: "`r doc_date()`"
+package: "`r pkg_ver('biocthis')`"
+vignette: >
+  %\VignetteIndexEntry{ワークショップ：biocthis による R/Bioconductor パッケージ開発}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse = TRUE,
+    comment = "#>",
+    crop = NULL ## https://stat.ethz.ch/pipermail/bioc-devel/2020-April/016656.html に関連
+)
+```
+
+```{css, echo = FALSE}
+.poll, .challenge, .instructor {
+    padding: 0.6em 1em;
+    margin: 1em 0;
+    border-radius: 4px;
+}
+.poll {
+    border-left: 6px solid #1a81c2;
+    background-color: #eef6fb;
+}
+.challenge {
+    border-left: 6px solid #87b13f;
+    background-color: #f3f8ec;
+}
+.instructor {
+    border-left: 6px solid #9b9b9b;
+    background-color: #f5f5f5;
+}
+```
+
+これは[英語のビネット](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop.html)の日本語訳です。この翻訳は AI の支援を受けて作成されたもので、まだネイティブスピーカーによるレビューを受けていません。翻訳の誤りを見つけた場合は、[GitHub の issue](https://github.com/lcolladotor/biocthis/issues) で報告してください。
+
+このワークショップの計画は次の言語でも利用できます: [English](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop.html), [Català](https://lcolladotor.github.io/biocthis/articles/ca/biocthis_workshop_ca.html), [Dansk](https://lcolladotor.github.io/biocthis/articles/da/biocthis_workshop_da.html), [Deutsch](https://lcolladotor.github.io/biocthis/articles/de/biocthis_workshop_de.html), [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop_es.html), [فارسی](https://lcolladotor.github.io/biocthis/articles/fa/biocthis_workshop_fa.html), [Suomi](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_workshop_fi.html), [Français](https://lcolladotor.github.io/biocthis/articles/fr/biocthis_workshop_fr.html), [Italiano](https://lcolladotor.github.io/biocthis/articles/it/biocthis_workshop_it.html), [한국어](https://lcolladotor.github.io/biocthis/articles/ko/biocthis_workshop_ko.html), [Lietuvių](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_workshop_lt.html), [Nederlands](https://lcolladotor.github.io/biocthis/articles/nl/biocthis_workshop_nl.html), [Nynorsk](https://lcolladotor.github.io/biocthis/articles/nn/biocthis_workshop_nn.html), [Polski](https://lcolladotor.github.io/biocthis/articles/pl/biocthis_workshop_pl.html), [Português (Brasil)](https://lcolladotor.github.io/biocthis/articles/pt_BR/biocthis_workshop_pt_BR.html), [Русский](https://lcolladotor.github.io/biocthis/articles/ru/biocthis_workshop_ru.html), [Türkçe](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_workshop_tr.html), [简体中文](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_workshop_zh_CN.html), [繁體中文](https://lcolladotor.github.io/biocthis/articles/zh_TW/biocthis_workshop_zh_TW.html).
+
+# 概要
+
+この文書は、R/Bioconductor パッケージ開発の基礎を教える 2 日間のワークショップ（任意の 3 日目付き）の計画です。ワークショップを教えたい講師と、一緒に進めたい、または自分で学びたい参加者のためのものです。[Carpentries](https://carpentries.org/) の教え方のスタイルに従っています。各セッション、つまり*エピソード*には、学習目標、参加者が講師と一緒にコードを入力するライブコーディング、短い演習、そして講師が全員の様子を確認するための簡単な質問があります。
+
+対象は、すでに R と Bioconductor を解析に使っていて、自分のコードを R パッケージとして共有し始めたい人です。ワークショップの終わりには、各参加者は次のものを手にしています：
+
+* 入力をチェックし、役立つエラーメッセージを出す R の関数を書いたこと、
+* ドキュメントとユニットテストのある R パッケージを作成したこと、
+* パッケージを自動的にチェックする Bioconductor 向けの GitHub Actions ワークフロー付きで、GitHub で共有したこと、
+* パッケージのドキュメントのウェブサイト、そして
+* Bioconductor にパッケージを投稿するための計画。
+
+このワークショップでは、ステップごとに案内してくれる `biocthis::use_bioc_pkg_templates()` の `dev` スクリプトを使います。[biocthis の dev スクリプトのガイド](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_dev_scripts_ja.html)ではこれらのスクリプトの各ステップを詳しく説明し、[biocthis のメインのビネット](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_ja.html)では `r Biocpkg("biocthis")` の各関数を説明しています。このワークショップはそれらの代わりになるものではありません。内容をセッションごとに並べ、R の関数を書く基礎を加え、演習と質問を加えたものです。また、パッケージ開発の 2 つの主な参考資料である [Bioconductor のパッケージ開発者向けガイドライン](https://contributions.bioconductor.org/develop-overview.html)（英語）と [R Packages の本](https://r-pkgs.org/)（英語）にもリンクしています。
+
+## 挙手 {#show-of-hands}
+
+ワークショップを通して、講師ははい・いいえで答えられる簡単な質問をし、全員が同時に答えます：
+
+::: {.poll}
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ *はい*、または*正しい*と答えるには**手を挙げてください**。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ *いいえ*、または*誤り*と答えるには**腕を組んでください**。
+:::
+
+全員が答えるので、講師はひと目で、速く進めるか、ゆっくり進めるか、止まって手助けするかを判断できます。そのため、これらの質問はテストではありません。間違った答えはなく、*いいえ*と答えることも*はい*と答えることと同じくらい役立ちます。トピックを始める前にすでに知っていることを確認する質問もあれば、*正しいか誤りか*と書かれた、トピックの後に重要な考え方が伝わったかを確認する質問もあります。後者については、全員が答えた後に講師が答えを明かします。
+
+::: {.instructor}
+**講師向けメモ。** 各質問の後に部屋を見渡し、「半分くらいの人が git を使ったことがあるので、ゆっくり進めましょう」のように、見えたことを声に出して伝えてください。オンラインのワークショップでは、代わりにビデオ会議ソフトの*挙手*のリアクションや*はい*・*いいえ*のリアクションを使ってください。手を挙げたり腕を組んだりできない、またはしたくない参加者もいるかもしれません。色付きのカードやチャットなどの代わりの方法を用意し、どの方法でもまったく問題ないことをはっきり伝えてください。
+:::
+
+## スケジュール
+
+以下の時間は、9:00 から 16:45 までのワークショップで、毎日昼休みと 2 回の短い休憩があることを想定しています。参加者に合わせて調整してください。挙手の質問から、どこにもっと時間をかけるべきかがわかります。
+
+**1 日目：関数からパッケージへ**
+
+| 時間 | エピソード |
+|:-----|:--------|
+| 9:00 | [ようこそ、そして環境の確認](#welcome) |
+| 9:30 | [R パッケージと Bioconductor](#packages) |
+| 10:30 | *休憩* |
+| 10:45 | [R の関数を書く](#functions) |
+| 11:30 | [使いやすい関数：エラー、警告、メッセージ](#errors) |
+| 12:15 | *昼食* |
+| 13:15 | [パッケージを作成する](#create) |
+| 14:30 | *休憩* |
+| 14:45 | [関数を文書化する](#document) |
+| 15:45 | [関数をテストする](#test) |
+| 16:30 | [まとめとフィードバック](#wrapup-day1) |
+
+**2 日目：パッケージを共有する**
+
+| 時間 | エピソード |
+|:-----|:--------|
+| 9:00 | [1 日目の振り返り](#recap) |
+| 9:15 | [Git と GitHub](#git) |
+| 10:30 | *休憩* |
+| 10:45 | [Bioconductor パッケージの主要なファイル](#core) |
+| 12:15 | *昼食* |
+| 13:15 | [パッケージをチェックする](#check) |
+| 14:15 | [GitHub Actions](#gha) |
+| 15:15 | *休憩* |
+| 15:30 | [ドキュメントのウェブサイトとパッケージの整理](#website) |
+| 16:15 | [次のステップ：Bioconductor への投稿](#submission) |
+| 16:30 | [まとめとフィードバック](#wrapup-day2) |
+
+[任意の 3 日目](#day3)は、講師の手助けを受けながら参加者自身のコードに取り組む日です。
+
+## ワークショップの前に {#setup}
+
+ワークショップの前にコンピュータの準備をするよう参加者に頼み、問題が起きた人を手助けするための時間を 1 日目の前に設けてください。参加者に必要なものは次のとおりです：
+
+* [CRAN](https://cran.r-project.org/) から入手した最近のバージョンの R。理想的には、現在の Bioconductor のリリースが使っているバージョンです（[Bioconductor のインストール手順](https://bioconductor.org/install/)（英語）を確認してください）。
+* [RStudio Desktop](https://posit.co/download/rstudio-desktop/)。ほとんどのステップは [Positron](https://positron.posit.co/) でも動作します。
+* [git](https://git-scm.com/downloads) と、無料の [GitHub](https://github.com/) アカウント。[Happy Git and GitHub for the useR](https://happygitwithr.com/)（英語）の本では、各オペレーティングシステムへの git のインストール方法を説明しています。
+* `dev` スクリプトで使う R パッケージ。次のコードを実行してインストールできます：
+
+```{r "setup_packages", eval = FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+BiocManager::install(c(
+    "available", "BiocCheck", "BiocStyle", "biocthis", "devtools", "knitr",
+    "pkgdown", "RefManageR", "rmarkdown", "rstudioapi", "sessioninfo",
+    "styler", "testthat", "usethis"
+))
+## Bioconductor のインストールが有効かどうかを確認します
+BiocManager::valid()
+```
+
+参加者が英語以外の言語の方が使いやすい場合、`dev` スクリプトのコメントはいくつかの言語で利用できます。たとえば日本語なら `use_bioc_pkg_templates(lang = "ja")` を使います。すべての言語は `?biocthis::use_bioc_pkg_templates` で確認してください。
+
+::: {.instructor}
+**講師向けメモ。** 参加者 8〜10 人につき 1 人のヘルパーを用意しましょう。ヘルパーは部屋を回ったり、オンラインではチャットを見たりして、つまずいた参加者を手助けし、講師が進行を続けられるようにします。[Bioconductor の行動規範](https://bioconductor.org/about/code-of-conduct/)などの行動規範に合意し、ワークショップの前に共有してください。
+:::
+
+# 1 日目：関数からパッケージへ
+
+## ようこそ、そして環境の確認 {#welcome}
+
+*30 分。*
+
+**目標：** 参加者について知り、行動規範を確認し、全員のコンピュータの準備ができているかを確認します。
+
+講師とヘルパー、スケジュール、[行動規範](https://bioconductor.org/about/code-of-conduct/)を紹介します。[挙手](#show-of-hands)の質問の仕組みを説明し、最初の質問で練習してください：
+
+::: {.poll}
+**週に 1 回以上 R を使っていますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。
+:::
+
+::: {.poll}
+**`BiocManager::install()` で Bioconductor のパッケージをインストールしたことがありますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。
+:::
+
+::: {.poll}
+**`BiocManager::valid()` は、インストールが有効だと表示しましたか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合、またはよくわからない場合は腕を組んでください。ヘルパーが手助けに行きます。
+:::
+
+## R パッケージと Bioconductor {#packages}
+
+*60 分。*
+
+**目標：** R パッケージを作る理由、R パッケージが何でできているか、そして何が Bioconductor パッケージを Bioconductor パッケージにしているのかを説明します。
+
+::: {.poll}
+**自分のスクリプトから別のスクリプトに関数をコピーしたことがありますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。
+:::
+
+::: {.poll}
+**たとえば GitHub で、R パッケージのソースコードを見たことがありますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。
+:::
+
+重要な考え方：
+
+* R パッケージは R のコードを共有する標準的な方法です。関数をドキュメント、テスト、例と一緒にまとめ、必要なほかのパッケージを記載します。共有しない場合でも、パッケージにすると自分のコードを再利用、テスト、修正しやすくなります。
+* [R パッケージの構造](https://r-pkgs.org/structure.html)（英語）を見せてください。`DESCRIPTION` ファイル、`R`、`man`、`tests`、`vignettes` の各ディレクトリ、そして `NAMESPACE` ファイルです。例として [GitHub の biocthis リポジトリ](https://github.com/lcolladotor/biocthis)を開いてください。
+* [Bioconductor](https://bioconductor.org/) は、生物学的データを解析するための何千もの R パッケージがあるプロジェクトです。そのパッケージは、互いにうまく連携できるようにする[共通のガイドライン](https://contributions.bioconductor.org/develop-overview.html)（英語）に従っています。たとえば、共通のデータクラスを使うこと、ビネットがあること、サポートされているすべてのオペレーティングシステムで `R CMD check` と `BiocCheck` を通ることです。
+* Bioconductor は年に 2 回、通常は 4 月と 10 月に新しいリリースを出します。各パッケージには、ユーザー向けの *release* 版と、開発者が次のリリースに向けて作業する *devel* 版があります。そのため、パッケージのバージョンは[特定の番号の付け方](https://contributions.bioconductor.org/versionnum.html)（英語）に従います。新しいパッケージは `0.99.0` から始まります。
+* `r Biocpkg("biocthis")` は、自分でできないことをするわけではありません。内部で `r CRANpkg("usethis")` と `r CRANpkg("devtools")` を使い、Bioconductor のガイドラインに従ったファイルを作成することで、時間を節約してくれます。
+
+::: {.poll}
+**正しいか誤りか：Bioconductor パッケージは Linux、macOS、Windows で動作しなければならない。**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 正しいと思う場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 誤りだと思う場合は腕を組んでください。
+:::
+
+<details>
+<summary>答え</summary>
+一般的には正しいです。Bioconductor は、これらのオペレーティングシステムでパッケージをビルドしてチェックします。Linux にしかないソフトウェアに依存している場合など、本当に必要な場合は一部のオペレーティングシステムに限定できますが、これは例外です。
+</details>
+
+**要点：** R パッケージは R のコードを整理して共有する標準的な方法で、Bioconductor パッケージは互いにうまく連携できるように追加のガイドラインに従います。
+
+## R の関数を書く {#functions}
+
+*45 分。*
+
+**目標：** 引数とデフォルト値のある R の関数を書き、ベクトルで動作するようにします。
+
+::: {.poll}
+**自分で R の関数を書いたことがありますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ まだの場合は腕を組んでください。
+:::
+
+::: {.poll}
+**デフォルト値のある引数を持つ R の関数を書いたことがありますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ まだの場合は腕を組んでください。
+:::
+
+ワークショップを通して使う例は、DNA 配列の G と C の塩基の割合、つまり *GC 含量*を計算する関数です。動作するいちばん簡単な版から始めます：
+
+```{r "gc_v1"}
+gc_content <- function(sequence) {
+    bases <- strsplit(sequence, "")[[1]]
+    sum(bases %in% c("G", "C")) / length(bases)
+}
+gc_content("ATGCGC")
+```
+
+次に、期待どおりに動作しない入力を参加者に探してもらいます：
+
+```{r "gc_v1_problems"}
+## 小文字は数えられません
+gc_content("atgcgc")
+## 最初の配列しか使われません
+gc_content(c("ATGC", "GGGG"))
+```
+
+`toupper()` で文字の大文字・小文字を変え、`vapply()` で各配列の GC 含量を計算して、これらの問題を修正します。`vapply()` が `sapply()` より安全な理由を説明してください。`vapply()` は、指定した型と長さの結果を必ず返します。デフォルト値の仕組みを示すために、デフォルト値のある 2 つ目の引数を追加します：
+
+```{r "gc_v2"}
+gc_content <- function(sequences, percent = FALSE) {
+    bases <- strsplit(toupper(sequences), "")
+    gc <- vapply(bases, function(b) {
+        sum(b %in% c("G", "C")) / length(b)
+    }, numeric(1))
+    if (percent) {
+        gc <- gc * 100
+    }
+    gc
+}
+gc_content(c(seq1 = "atgcgc", seq2 = "GGGG"))
+gc_content(c(seq1 = "atgcgc", seq2 = "GGGG"), percent = TRUE)
+```
+
+::: {.challenge}
+**演習（10 分）。** `gc_content()` は空の配列 `""` に対して何を返しますか？ `1234` に対してはどうでしょう？ 代わりに何を返してほしいかを書き出してください。
+
+<details>
+<summary>解答</summary>
+`gc_content("")` は 0 を 0 で割るので `NaN` を返します。`gc_content(1234)` は `0` を返します。R が数値を G も C も含まないテキスト `"1234"` に変換するからです。どちらの結果も、何かがおかしいことをユーザーに伝えません。これが次のエピソードのテーマです。
+</details>
+:::
+
+参加者に応じて触れるとよいほかのトピック：関数は最後の式の値を返すこと、引数は名前でも位置でも対応付けられること、関数の中で作成されたオブジェクトはその関数の中にしか存在しないこと。[R for Data Science の関数の章](https://r4ds.hadley.nz/functions.html)（英語）と [Advanced R の関数の章](https://adv-r.hadley.nz/functions.html)（英語）で、これらの考え方を説明しています。
+
+**要点：** 関数を使うとコードを再利用できます。わかりやすい名前と、適切なデフォルト値を持つ引数をつけ、ベクトルで動作するようにしましょう。
+
+## 使いやすい関数：エラー、警告、メッセージ {#errors}
+
+*45 分。*
+
+**目標：** 関数の入力をチェックし、ユーザーが問題を解決するのに役立つエラー、警告、情報のメッセージを書きます。
+
+::: {.poll}
+**理解できない R のエラーメッセージを見たことがありますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。
+:::
+
+::: {.poll}
+**自分のコードで `stop()` や `stopifnot()` を使ったことがありますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。
+:::
+
+R には、関数がユーザーに伝えるための 3 種類のコンディションがあります：
+
+* **エラー**は、続行できないので関数を止めます。たとえば、入力の型が間違っている場合です。
+* **警告**は関数を続行させますが、何かがおかしいかもしれないことをユーザーに伝えます。たとえば、一部の値が無視された場合です。
+* **メッセージ**は、進捗状況などの情報を伝えます。ユーザーは `suppressMessages()` でオフにできます。
+
+よいエラーメッセージは、何が問題で、どこにあり、可能であればどう直せばよいかを伝えます。[tidyverse のエラーメッセージのスタイルガイド](https://style.tidyverse.org/errors.html)（英語）にはたくさんの例があります。`r CRANpkg("cli")` と `r CRANpkg("rlang")` のパッケージを使うと、そのようなメッセージを書きやすくなります。`cli::cli_abort()`、`cli::cli_warn()`、`cli::cli_inform()` は、引数名に `{.arg sequences}` を使うなどしてメッセージを整形し、必要に応じて `{?s}` を複数形にします。`rlang::arg_match()` は、引数が選択肢の 1 つであることを確認します。
+
+入力をチェックする `gc_content()` の版は次のとおりです：
+
+```{r "gc_v3"}
+gc_content <- function(sequences, type = c("proportion", "percent")) {
+    type <- rlang::arg_match(type)
+    if (!is.character(sequences)) {
+        cli::cli_abort(c(
+            "{.arg sequences} must be a character vector.",
+            "x" = "You supplied an object of class {.cls {class(sequences)}}."
+        ))
+    }
+    sequences <- toupper(sequences)
+    invalid <- grepl("[^ACGTN]", sequences)
+    if (any(invalid)) {
+        cli::cli_abort(c(
+            "{.arg sequences} can only use the letters A, C, G, T, and N.",
+            "x" = "{sum(invalid)} sequence{?s} ha{?s/ve} other characters."
+        ))
+    }
+    has_n <- grepl("N", sequences)
+    if (any(has_n)) {
+        cli::cli_warn("Ignoring the N bases of {sum(has_n)} sequence{?s}.")
+    }
+    bases <- strsplit(sequences, "")
+    gc <- vapply(bases, function(b) {
+        b <- b[b != "N"]
+        sum(b %in% c("G", "C")) / length(b)
+    }, numeric(1))
+    if (type == "percent") {
+        gc <- gc * 100
+    }
+    gc
+}
+```
+
+ユーザーが受け取るようになったメッセージを見せてください：
+
+```{r "gc_v3_errors", error = TRUE}
+gc_content(c(seq1 = "ATGC", seq2 = "GGNN"))
+gc_content(1234)
+gc_content(c("ATGC", "ATXG", "hello"))
+gc_content("ATGC", type = "percentage")
+```
+
+短いけれども理解しにくいことが多い `stopifnot()` のメッセージと比べてみましょう：
+
+```{r "stopifnot", error = TRUE}
+gc_content_short <- function(sequences) {
+    stopifnot(is.character(sequences))
+    sequences
+}
+gc_content_short(1234)
+```
+
+`cli::cli_abort()` のエラーは `rlang_error` クラスを持つので、ほかのコードで意図的に処理できます。たとえば、`tryCatch()` で代わりにデフォルト値を返せます：
+
+```{r "trycatch"}
+tryCatch(gc_content(1234), error = function(e) NA_real_)
+```
+
+::: {.challenge}
+**演習（15 分）。** 空の配列 `""` や N の塩基だけの配列に対して、`gc_content()` がわかりやすい警告を出し、`NaN` ではなく `NA` を返すように変更してください。
+
+<details>
+<summary>解答</summary>
+1 つの方法は、`gc` を計算した後に次の行を追加することです：
+
+```r
+empty <- is.nan(gc)
+if (any(empty)) {
+    cli::cli_warn(
+        "{sum(empty)} sequence{?s} ha{?s/ve} no A, C, G, or T bases, so the
+        GC content is {.val {NA}}."
+    )
+    gc[empty] <- NA_real_
+}
+```
+</details>
+:::
+
+::: {.poll}
+**正しいか誤りか：ユーザーは `suppressMessages()` で警告を非表示にできる。**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 正しいと思う場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 誤りだと思う場合は腕を組んでください。
+:::
+
+<details>
+<summary>答え</summary>
+誤りです。`suppressMessages()` はメッセージを、`suppressWarnings()` は警告を非表示にします。そのため、警告はユーザーが知る必要のあることにだけ使うべきです。
+</details>
+
+詳しくは、[Advanced R のコンディションの章](https://adv-r.hadley.nz/conditions.html)（英語）と [cli のドキュメント](https://cli.r-lib.org/articles/semantic-cli.html)（英語）を参照してください。
+
+**要点：** 関数の入力は早めにチェックしましょう。何が問題で、どう直せばよいかを説明するエラーメッセージを書きましょう。警告は控えめに使い、ユーザーがオフにできる情報にはメッセージを使いましょう。
+
+## パッケージを作成する {#create}
+
+*75 分。*
+
+**目標：** `dev` スクリプトで R パッケージを作成し、関数を追加して読み込みます。
+
+::: {.poll}
+**RStudio のプロジェクトを作成したことがありますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。
+:::
+
+各参加者が自分のパッケージを作成します。以下の例ではパッケージ名として `gcDemo` を使っていますが、各参加者は自分の名前を選んでください。[最初の `dev` スクリプト](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_dev_scripts_ja.html#create-pkg)である `01_create_pkg.R` に従ってください。このスクリプトは、任意の RStudio プロジェクトから `biocthis::use_bioc_pkg_templates()` を実行すると入手できます。次のことを行う方法を示しています：
+
+```{r "create_package", eval = FALSE}
+## パッケージ名がほかの誰にも使われていないか確認します
+available::available("gcDemo")
+## パッケージを作成します。RStudio の新しいウィンドウが開きます
+usethis::create_package("gcDemo")
+## 新しいウィンドウで：パッケージの中に dev スクリプトを作成します
+biocthis::use_bioc_pkg_templates()
+```
+
+`r CRANpkg("usethis")` の関数は*アクティブなプロジェクト*、つまり RStudio で開いているパッケージを変更すること、そして `dev` ディレクトリはパッケージの一部ではないことを説明してください。
+
+次に、前のエピソードの `gc_content()` 関数を追加します。それから、`DESCRIPTION` ファイルに Bioconductor のフィールドを記入し、`gc_content()` が使うパッケージを宣言します：
+
+```{r "add_function", eval = FALSE}
+## R/gc_content.R を作成し、そこに関数を貼り付けます
+usethis::use_r("gc_content")
+## DESCRIPTION ファイルに Bioconductor 向けのデフォルト値を記入します
+biocthis::use_bioc_description()
+## gc_content() は cli と rlang を使います
+usethis::use_package("cli")
+usethis::use_package("rlang")
+## インストールされているかのように、パッケージのすべての関数を読み込みます
+devtools::load_all()
+gc_content("ATGC")
+```
+
+`biocthis::use_bioc_description()` のステップは、3 つ目の `dev` スクリプト [`03_core_files.R`](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_dev_scripts_ja.html#core-files) のものです。次のエピソードに向けてパッケージを準備するために、今行います。`DESCRIPTION` ファイルを開き、参加者と一緒に各フィールドを確認してください。[R Packages の DESCRIPTION の章](https://r-pkgs.org/description.html)（英語）と [Bioconductor の DESCRIPTION ガイドライン](https://contributions.bioconductor.org/description.html)（英語）で説明されています。特に、パッケージが必要とするパッケージのための `Imports` と、例、テスト、ビネットでだけ使うパッケージのための `Suggests` の違いを説明してください。
+
+::: {.challenge}
+**演習（15 分）。** `DESCRIPTION` ファイルの `Title`、`Description`、`Authors@R` の各フィールドを編集してください。それから `devtools::load_all()` を実行し、`gc_content()` を使ってみてください。
+:::
+
+::: {.poll}
+**正しいか誤りか：`devtools::load_all()` はパッケージをインストールする。**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 正しいと思う場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 誤りだと思う場合は腕を組んでください。
+:::
+
+<details>
+<summary>答え</summary>
+誤りです。`devtools::load_all()` はコードの現在の版を R セッションに読み込むもので、変更を試すにはこちらの方が速いです。パッケージをインストールするには `devtools::install()` を使います。
+</details>
+
+**要点：** `dev` スクリプトがパッケージの作成を案内してくれます。関数は `R` ディレクトリに置き、`DESCRIPTION` ファイルにはパッケージと、パッケージが必要とするパッケージを記述します。
+
+## 関数を文書化する {#document}
+
+*60 分。*
+
+**目標：** `r CRANpkg("roxygen2")` で関数のヘルプページを書き、ユーザーが必要とする関数をエクスポートします。
+
+::: {.poll}
+**`?mean` のように、`?` で関数のヘルプページを読んだことがありますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。
+:::
+
+::: {.poll}
+**自分の関数のヘルプページを書いたことがありますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ まだの場合は腕を組んでください。
+:::
+
+`r CRANpkg("roxygen2")` では、関数のすぐ上に、`#'` で始まるコメントとして関数のドキュメントを書きます。RStudio では、カーソルを関数の中に置き、*Code* > *Insert Roxygen Skeleton* を使って始めます。たとえば：
+
+```{r "roxygen", eval = FALSE}
+#' Compute the GC content of DNA sequences
+#'
+#' Computes the proportion of G and C bases of each DNA sequence, ignoring the
+#' N bases.
+#'
+#' @param sequences A `character()` vector of DNA sequences that only use the
+#' letters A, C, G, T, and N, in upper or lower case.
+#' @param type A `character(1)`: `"proportion"` (the default) or `"percent"`.
+#'
+#' @return A `numeric()` vector with the GC content of each sequence.
+#' @export
+#'
+#' @examples
+#' gc_content(c(seq1 = "ATGC", seq2 = "GGCC"))
+#' gc_content("ATGC", type = "percent")
+gc_content <- function(sequences, type = c("proportion", "percent")) {
+    ## 関数のコード
+}
+```
+
+それから、ヘルプページを作成し、`NAMESPACE` ファイルを更新します：
+
+```{r "document", eval = FALSE}
+devtools::document()
+?gc_content
+```
+
+`@export` は関数を `NAMESPACE` ファイルに追加すること、そしてこのファイルには `library(gcDemo)` の後にユーザーが呼び出せる関数が記載されていることを説明してください。`@export` のない関数は内部の関数です。パッケージはそれらを使えますが、ユーザーからは見えません。Bioconductor は、エクスポートされた関数のヘルプページに実行できる例があることを求めています。[R Packages の関数のドキュメントの章](https://r-pkgs.org/man.html)（英語）で、`r CRANpkg("roxygen2")` をさらに詳しく説明しています。
+
+::: {.challenge}
+**演習（20 分）。** 例を含めて、`gc_content()` 関数を文書化してください。`devtools::document()` を実行し、ヘルプページを開いて、ヘルプページの下部にある *Run examples* のリンクで例を実行してください。
+:::
+
+**要点：** `r CRANpkg("roxygen2")` を使って関数のコードのすぐ近くにドキュメントを書き、ドキュメントを変更するたびに `devtools::document()` を実行しましょう。ユーザーが必要とする関数だけをエクスポートしましょう。
+
+## 関数をテストする {#test}
+
+*45 分。*
+
+**目標：** `r CRANpkg("testthat")` でユニットテストを書き、実行します。
+
+::: {.poll}
+**関数を変更した後に、それまで動いていたものを壊してしまったことがありますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。
+:::
+
+ユニットテストは、関数が期待どおりの結果を返すことを確認する小さなコードです。テストがあれば、コードを変更した後にテストを実行して、何も壊していないことを確認できます。また、見つけて修正した問題が再発しないように記録しておく場所としても適しています。
+
+```{r "testthat", eval = FALSE}
+## パッケージに testthat を設定します
+usethis::use_testthat()
+## tests/testthat/test-gc_content.R を作成します
+usethis::use_test("gc_content")
+```
+
+最初のテストを一緒に書きましょう：
+
+```{r "test_example", eval = FALSE}
+test_that("gc_content() computes the GC content", {
+    expect_equal(gc_content("GGCC"), 1)
+    expect_equal(
+        gc_content(c(a = "ATGC", b = "aaaa")),
+        c(a = 0.5, b = 0)
+    )
+    expect_equal(gc_content("ATGC", type = "percent"), 50)
+})
+
+test_that("gc_content() gives informative errors and warnings", {
+    expect_error(gc_content(1234), class = "rlang_error")
+    expect_error(gc_content("hello"), "can only use the letters")
+    expect_warning(gc_content("GGNN"), "Ignoring the N bases")
+})
+```
+
+`devtools::test()` でパッケージのテストを実行します。それから、`toupper()` を削除するなど、`gc_content()` の何かを意図的に変更し、もう一度テストを実行して失敗するのを確認してください。[R Packages のテストの章](https://r-pkgs.org/testing-basics.html)（英語）で、テストの整理の仕方を説明しています。
+
+::: {.challenge}
+**演習（15 分）。** [前のエピソード](#errors)の演習のケースのテストを追加してください。空の配列 `""` は警告を出して `NA` を返すべきです。テストは通りますか？
+:::
+
+::: {.poll}
+**正しいか誤りか：すべてのテストが通れば、パッケージにバグはない。**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 正しいと思う場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 誤りだと思う場合は腕を組んでください。
+:::
+
+<details>
+<summary>答え</summary>
+誤りです。テストは、思いついたケースしか確認しません。バグを見つけるたびにそのテストを追加すれば、テストは時間とともによくなっていきます。
+</details>
+
+**要点：** ユニットテストは関数が期待どおりに動作することを確認し、自信を持ってコードを変更できるようにします。修正したバグごとにテストを追加しましょう。
+
+## まとめとフィードバック {#wrapup-day1}
+
+*15 分。*
+
+今日全員が行ったことをまとめます。スクリプトの中の関数から、ドキュメントとテストのあるパッケージまで進みました。うまくいったことと改善できることを 1 つずつ、紙か匿名のオンラインフォームに書いてもらってください。2 日目の前に読み、2 日目の始めに何を変えるかを伝えましょう。
+
+::: {.poll}
+**今日の終わりに、テストが通るパッケージができましたか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。明日の朝に追いつく時間があります。
+:::
+
+# 2 日目：パッケージを共有する
+
+## 1 日目の振り返り {#recap}
+
+*15 分。*
+
+1 日目のフィードバックを確認します。それから、次の質問で主な考え方を復習します：
+
+::: {.poll}
+**正しいか誤りか：`usethis::use_package("cli")` は `DESCRIPTION` ファイルの `Imports` フィールドに `cli` を追加する。**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 正しいと思う場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 誤りだと思う場合は腕を組んでください。
+:::
+
+<details>
+<summary>答え</summary>
+正しいです。それがデフォルトです。`usethis::use_package("cli", type = "Suggests")` とすると、代わりに `Suggests` フィールドに追加します。
+</details>
+
+::: {.poll}
+**正しいか誤りか：関数の `#'` コメントを変更した後は、`devtools::document()` を実行する必要がある。**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 正しいと思う場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 誤りだと思う場合は腕を組んでください。
+:::
+
+<details>
+<summary>答え</summary>
+正しいです。そうしないと、ヘルプページと `NAMESPACE` ファイルは変わりません。
+</details>
+
+## Git と GitHub {#git}
+
+*75 分。*
+
+**目標：** git でパッケージをバージョン管理し、GitHub で共有します。
+
+::: {.poll}
+**git を使ったことがありますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。
+:::
+
+::: {.poll}
+**GitHub のアカウントを持っていますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。今すぐ <https://github.com/signup> で作成してください。ヘルパーが様子を確認しに行きます。
+:::
+
+重要な考え方：
+
+* git はファイルの履歴を記録します。各 *commit* は、何が変わったかを説明するメッセージ付きの、ファイルのスナップショットです。どの commit にも戻ることができます。
+* GitHub は git リポジトリをオンラインでホストするので、パッケージを共有したり、バックアップしたり、issue や pull request を通してほかの人と共同作業したりできます。
+* Bioconductor も git を使います。パッケージが受理された後は、変更を Bioconductor の git サーバーに *push* します。GitHub もそれと同期させておくことができます。
+
+[2 つ目の `dev` スクリプト](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_dev_scripts_ja.html#git-github-setup)である `02_git_github_setup.R` に従ってください。このスクリプトは、Bioconductor が認めていない `*.Rproj` ファイルを無視するように設定し、最初の commit を作成し、Bioconductor と同じようにメインの *branch* の名前を `devel` に変更して、GitHub リポジトリを作成します：
+
+```{r "git_github", eval = FALSE}
+usethis::use_git_ignore("*.Rproj")
+usethis::use_git()
+usethis::git_default_branch_rename(to = "devel")
+## GitHub の個人アクセストークン（PAT）を作成して保存します
+usethis::create_github_token()
+gitcreds::gitcreds_set()
+## GitHub リポジトリを作成します
+usethis::use_github()
+```
+
+::: {.instructor}
+**講師向けメモ。** GitHub の個人アクセストークンの設定は、参加者が最もつまずきやすいところです。ヘルパーに準備してもらい、参加者には [usethis の git 認証情報についての記事](https://usethis.r-lib.org/articles/git-credentials.html)と [Happy Git and GitHub for the useR](https://happygitwithr.com/)（どちらも英語）を案内してください。たとえばチャットなどで、トークンを決して共有しないよう参加者に念を押してください。
+:::
+
+これから参加者が繰り返すサイクルを見せてください。いくつかのファイルを変更し、RStudio の *Git* ペインで変更を確認し、意味のあるメッセージを付けて commit し、GitHub に push します。それから、GitHub のウェブサイトでその commit を見てみましょう。
+
+::: {.challenge}
+**演習（15 分）。** `gc_content()` のヘルプページを改善し、`devtools::document()` を実行して、変更を commit して push してください。それから GitHub で自分の commit を見つけ、どの行が変わったかを確認してください。
+:::
+
+::: {.poll}
+**GitHub で自分のパッケージが見えますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。ヘルパーが手助けに行きます。
+:::
+
+**要点：** git はパッケージの履歴を記録し、GitHub はパッケージを共有できるようにします。こまめに commit し、なぜ変更したのかを説明するメッセージを付けましょう。
+
+## Bioconductor パッケージの主要なファイル {#core}
+
+*90 分。*
+
+**目標：** ユーザーと Bioconductor がパッケージに期待するファイルを追加します。README、NEWS ファイル、ビネット、引用情報、そして貢献者のための情報です。
+
+::: {.poll}
+**たとえば `browseVignettes()` で、パッケージのビネットを読んだことがありますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。
+:::
+
+[3 つ目の `dev` スクリプト](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_dev_scripts_ja.html#core-files)である `03_core_files.R` に、GitHub Actions のステップの手前まで従ってください。GitHub Actions は後のエピソードのテーマです。時間の大部分はビネットに使いましょう：
+
+* **`README.Rmd`** は `biocthis::use_bioc_readme_rmd()` で作成し、GitHub でのパッケージのトップページになります。`README.Rmd` を編集し、`devtools::build_readme()` で `README.md` を作成します。
+* **`NEWS.md`** は `biocthis::use_bioc_news_md()` で作成し、[Bioconductor が求める形式](https://contributions.bioconductor.org/news.html)（英語）で、各バージョンで何が変わったかをユーザーに伝えます。
+* **ビネット**は `biocthis::use_bioc_vignette()` で作成し、解析の中でパッケージをどう使うかを示す長文のガイドです。Bioconductor では少なくとも 1 つのビネットが必要です。ビネットがテキストと R のコードをどのように組み合わせるのか（コードはビネットをビルドするたびに実行されます）、そしてほかのパッケージをどう引用するのかを説明してください。ビネットに含めるべき内容は、[Bioconductor のビネットのガイドライン](https://contributions.bioconductor.org/docs.html#vignettes)（英語）に書かれています。
+* **引用情報**は `biocthis::use_bioc_citation()` で作成し、`citation("gcDemo")` でパッケージをどう引用すればよいかをユーザーに伝えます。
+* **コミュニティのためのファイル**は `biocthis::use_bioc_coc()`、`biocthis::use_bioc_support()`、`biocthis::use_bioc_issue_template()`、`biocthis::use_bioc_feature_request_template()` で作成し、助けの求め方、バグの報告の仕方、貢献の仕方を伝えます。
+* **バッジ**は `biocthis::use_bioc_badges()` などの関数で作成し、README ファイルの上部にパッケージの状況を表示します。
+
+::: {.challenge}
+**演習（30 分）。** いくつかの DNA 配列に `gc_content()` を使う例を 1 つ含む、短いビネットを自分のパッケージに書いてください。`devtools::build_rmd("vignettes/gcDemo.Rmd")` でビルドし、結果を確認して、変更を commit して push してください。
+:::
+
+::: {.poll}
+**正しいか誤りか：ビネットのコードは、パッケージをチェックするたびに実行される。**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 正しいと思う場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 誤りだと思う場合は腕を組んでください。
+:::
+
+<details>
+<summary>答え</summary>
+正しいです。そのため、ビネットは一種のテストでもあります。変更によってビネットが壊れると、`R CMD check` が失敗します。
+</details>
+
+**要点：** README、NEWS ファイル、ビネット、引用情報は、ユーザーがパッケージを見つけ、使い、引用するのに役立ちます。ビネットは Bioconductor で必須で、そのコードはパッケージをチェックするたびに実行されます。
+
+## パッケージをチェックする {#check}
+
+*60 分。*
+
+**目標：** `R CMD check` と `BiocCheck` を実行し、見つかった問題を修正します。
+
+::: {.poll}
+**`R CMD check` について聞いたことがありますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。
+:::
+
+`R CMD check` は R パッケージの標準的なチェックです。パッケージをインストールし、例、テスト、ビネットを実行し、ドキュメントがコードと一致しているかを確認するなど、[ほかにも多くのチェック](https://r-pkgs.org/R-CMD-check.html)（英語）を行います。`r Biocpkg("BiocCheck")` は、ビネットや `NEWS` ファイルがあること、コードが [Bioconductor のコーディングスタイル](https://contributions.bioconductor.org/r-code.html)（英語）に従っていることなど、Bioconductor に特有のチェックを追加します。どちらも結果を *ERROR*、*WARNING*、*NOTE* として報告します。
+
+```{r "check", eval = FALSE}
+## R CMD check
+devtools::check()
+## Bioconductor に特有のチェック
+BiocCheck::BiocCheck()
+```
+
+1 人の参加者のパッケージの結果を画面に映して一緒に確認し、よくある問題の直し方を示してください。`DESCRIPTION` ファイルにパッケージが記載されていない、例が実行できない、80 文字より長い行がある、といった問題です。コードのスタイルについては、[4 つ目の `dev` スクリプト](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_dev_scripts_ja.html#update)にある `styler::style_pkg(transformers = biocthis::bioc_style())` を見せてください。
+
+::: {.challenge}
+**演習（25 分）。** 自分のパッケージで `devtools::check()` と `BiocCheck::BiocCheck()` を実行してください。ERROR から始めて、できるだけ多くの問題を修正し、変更を commit して push してください。
+:::
+
+::: {.poll}
+**`devtools::check()` は ERROR も WARNING もなく終わりましたか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。どの問題でつまずいているか教えてください。
+:::
+
+**要点：** `R CMD check` と `BiocCheck` は、ユーザーや Bioconductor のレビュアーより先に問題を見つけてくれます。まず ERROR と WARNING を修正しましょう。
+
+## GitHub Actions {#gha}
+
+*60 分。*
+
+**目標：** GitHub Actions とは何かを説明し、`r Biocpkg("biocthis")` の Bioconductor 向けのワークフローを設定します。
+
+::: {.poll}
+**GitHub で、commit の横に緑のチェックマークや赤いバツ印を見たことがありますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。
+:::
+
+重要な考え方：
+
+* [GitHub Actions](https://docs.github.com/en/actions)（英語）は、push などリポジトリで何かが起きたときに、GitHub のコンピュータでコードを実行します。公開リポジトリでは無料です。
+* *ワークフロー*は `.github/workflows` にある YAML ファイルで、いつ実行するか（`on:`）、どのコンピュータで実行するか（`runs-on:`）、どの*ステップ*を実行するかを記述します。ワークフローを 1 つ開いて、これらの部分を一緒に確認してください。
+* push のたびにパッケージをチェックすれば、問題を作ったその時点で見つけられます。しかも、手元にあるのがどれか 1 つだけでも、Linux、macOS、Windows でチェックできます。
+
+`r Biocpkg("biocthis")` には 2 つのワークフローがあります。`biocthis::use_bioc_github_action()` は `.github/workflows/check-bioc.yml` を作成します。このワークフローは Bioconductor の release または devel のバージョンで `R CMD check` と `BiocCheck` を実行し、テストカバレッジの計算、ドキュメントのウェブサイトの公開、Docker イメージのビルドも行えます。`biocthis::use_bioc_runiverse_action()` は `.github/workflows/r-universe.yml` を作成します。このワークフローは、[Bioconductor のガイドライン](https://contributions.bioconductor.org/build-check-bioccheck.html)（英語）がすすめているとおり、[R-universe](https://docs.r-universe.dev/bioconductor/index.html)（英語）が Bioconductor パッケージに対して実行するのと同じプロセスを実行します。両方を使うこともできます。
+
+```{r "gha", eval = FALSE}
+## dev スクリプトで使うワークフロー
+biocthis::use_bioc_github_action(pkgdown = TRUE, testthat = TRUE)
+## R-universe のワークフロー
+biocthis::use_bioc_runiverse_action()
+```
+
+`check-bioc.yml` を開き、`check_os` など、ファイルの上部にあって後で編集できるオプションを説明してください。このワークフローのすべての機能は、[メインのビネットの GitHub Actions のセクション](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_ja.html#use_bioc_github_action)で説明しています。それから `dev` スクリプトのステップに従います。ワークフローがウェブサイトを公開できるように、リポジトリの *Actions* の設定で *Read and write permissions* を有効にし、README ファイルにバッジを追加して、commit して push します。
+
+::: {.challenge}
+**演習（20 分）。** ワークフローを GitHub に push し、リポジトリの *Actions* タブを開いてください。実行中に、ステップをクリックしてその出力を見てください。チェックは通りましたか？ 通らなかった場合、出力の中からエラーを見つけられますか？
+:::
+
+::: {.poll}
+**正しいか誤りか：GitHub Actions は、変更を push したコンピュータでだけチェックを実行する。**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 正しいと思う場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 誤りだと思う場合は腕を組んでください。
+:::
+
+<details>
+<summary>答え</summary>
+誤りです。GitHub のコンピュータで実行されます。だからこそ、自分が持っていないオペレーティングシステムでもパッケージをチェックできるのです。
+</details>
+
+**要点：** GitHub Actions は、push のたびに、Bioconductor がサポートするすべてのオペレーティングシステムでパッケージを自動的にチェックします。`r Biocpkg("biocthis")` は、Bioconductor の設定に従ったワークフローを作成します。
+
+## ドキュメントのウェブサイトとパッケージの整理 {#website}
+
+*45 分。*
+
+**目標：** `r CRANpkg("pkgdown")` でドキュメントのウェブサイトを作成し、commit の前に毎回行う手順を身につけます。
+
+::: {.poll}
+**<https://lcolladotor.github.io/biocthis/> のような、R パッケージのドキュメントのウェブサイトを見たことがありますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。
+:::
+
+`r CRANpkg("pkgdown")` は、README、ヘルプページ、ビネット、NEWS からウェブサイトを作成します。`dev` スクリプトは自分のコンピュータから一度だけウェブサイトを公開し、その後は `devel` branch に push するたびに GitHub Actions ワークフローがウェブサイトを更新します：
+
+```{r "pkgdown", eval = FALSE}
+## ウェブサイトで Bioconductor の色を使います
+biocthis::use_bioc_pkgdown_css()
+## パッケージをインストールし、ウェブサイトを一度だけ公開します。先に変更を commit してください！
+devtools::install()
+pkgdown::deploy_to_branch()
+```
+
+それから、参加者が何度も使う [4 つ目の `dev` スクリプト](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_dev_scripts_ja.html#update)である `04_update.R` を見せてください。commit の前に、コードのスタイルを整え、ドキュメントを更新し、パッケージをチェックします。`r CRANpkg("pkgdown")` について詳しくは、[R Packages のウェブサイトの章](https://r-pkgs.org/website.html)（英語）を参照してください。
+
+::: {.poll}
+**自分のパッケージのドキュメントのウェブサイトを開けますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。リポジトリの設定で、GitHub Pages が `gh-pages` branch を使っているか確認してください。
+:::
+
+**要点：** ドキュメントのウェブサイトがあると、パッケージを見つけやすく、使いやすくなります。GitHub Actions がウェブサイトを最新の状態に保ってくれます。commit の前に毎回、コードのスタイルを整え、ドキュメントを更新し、パッケージをチェックしましょう。
+
+## 次のステップ：Bioconductor への投稿 {#submission}
+
+*15 分。*
+
+**目標：** Bioconductor にパッケージを投稿すると何が起こるのか、そしてどこで助けを得られるのかを知ります。
+
+::: {.poll}
+**今後 1 年以内に Bioconductor にパッケージを投稿する予定がありますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。
+:::
+
+[投稿のプロセス](https://contributions.bioconductor.org/submission-overview.html)（英語）を説明します。[Bioconductor Contributions リポジトリ](https://github.com/Bioconductor/Contributions)に issue を開くと、レビュアーがパッケージをガイドラインに照らしてチェックし、変更を提案します。受理されると、パッケージは Bioconductor の次のリリースに含まれます。投稿する前に、`R CMD check` と `BiocCheck` が通ること、そして可能な場合は `SummarizedExperiment` などの既存の Bioconductor のクラスをデータに使っていることを確認してください。投稿した後は、パッケージを保守します。[Bioconductor のサポートサイト](https://support.bioconductor.org/)で質問に答え、新しいリリースのたびにパッケージが動作し続けるようにします。
+
+助けを得られるほかの場所として、[Bioconductor の Slack](https://slack.bioconductor.org/) と [bioc-devel メーリングリスト](https://stat.ethz.ch/mailman/listinfo/bioc-devel)（英語）があります。
+
+**要点：** Bioconductor のレビュアーはパッケージの改善を手助けしてくれ、受理された後はコミュニティが手助けしてくれます。このワークショップで行った作業で、投稿の要件の多くを満たせます。
+
+## まとめとフィードバック {#wrapup-day2}
+
+*15 分。*
+
+2 日間をまとめ、もう一度フィードバックを求めます。今回はワークショップ全体についてです。ヘルパーに感謝を伝えましょう。
+
+::: {.poll}
+**自分の関数でパッケージを始める準備ができたと感じますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ まだの場合は腕を組んでください。[任意の 3 日目](#day3)はあなたのためのものです！
+:::
+
+::: {.poll}
+**このワークショップを同僚にすすめたいと思いますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。その理由をフィードバックで教えてください。
+:::
+
+# 任意の 3 日目：自分のコード {#day3}
+
+3 日目は、講師とヘルパーが部屋を回りながら、参加者が自分のコードに取り組む実践的なセッションです。最初に全員に何に取り組みたいかを尋ね、似た目標を持つ参加者どうしでグループを作ってください：
+
+::: {.poll}
+**自分の研究で書いた R の関数で、パッケージに入れたいものがありますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。
+:::
+
+::: {.poll}
+**パッケージにデータを含める必要がありますか？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ はいの場合は手を挙げてください。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ いいえの場合は腕を組んでください。
+:::
+
+答えに応じて扱えるトピック：
+
+* **自分の関数をパッケージに移す：** 1 日目と同じように、入力のチェック、ドキュメント、テストを追加します。
+* **パッケージのデータ：** `biocthis::use_bioc_data_raw()` はデータの作成方法を記録するためのスクリプトを作成し、`biocthis::use_bioc_data()` は [Bioconductor のデータのガイドライン](https://contributions.bioconductor.org/data.html)（英語）に従ってデータを保存します。大きなデータセットは、`r Biocpkg("ExperimentHub")` パッケージに置く方がよいかもしれません。
+* **Bioconductor のクラスを使う：** `r Biocpkg("SummarizedExperiment")` などのクラスを関数の入力と出力に使い、パッケージがほかのパッケージとうまく連携できるようにします。
+* **コードレビュー：** 参加者が GitHub で issue や pull request を開いて、お互いのパッケージをレビューします。
+* **模擬投稿：** 参加者が `BiocCheck::BiocCheck()` を実行し、[投稿のチェックリスト](https://contributions.bioconductor.org/submission-overview.html)（英語）を確認して、足りないものを修正します。
+
+# 参考資料
+
+* [biocthis の dev スクリプトのガイド](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_dev_scripts_ja.html)
+* [biocthis のメインのビネット](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_ja.html)
+* [Bioconductor のパッケージ開発者向けガイドライン](https://contributions.bioconductor.org/develop-overview.html)（英語）
+* [R Packages の本](https://r-pkgs.org/)（英語）
+* [Advanced R](https://adv-r.hadley.nz/)（英語）：関数とコンディションについて
+* [Happy Git and GitHub for the useR](https://happygitwithr.com/)（英語）
+* [The Carpentries](https://carpentries.org/)：このようなワークショップの教え方について
+
+# 再現性
+
+この文書は `r Sys.time()` に、次の R セッションで作成されました。
+
+```{r "session_info"}
+sessioninfo::session_info()
+```

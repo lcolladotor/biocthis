@@ -6,8 +6,8 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "03_core_files.R"))
 ## commit する前にパッケージのコードを更新する
 ## ********************************************
 
-## このスクリプトの各ステップの詳しい説明（英語）は、こちらを参照してください：
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#update
+## このスクリプトの各ステップの詳しい説明は、こちらを参照してください：
+## https://lcolladotor.github.io/biocthis/articles/ja/biocthis_dev_scripts_ja.html#update
 
 ## パッケージのコードを、Bioconductor に対応したスタイルに自動で整形します
 ## この関数は、RStudio の魔法の杖のドロップダウンメニューにある
@@ -32,6 +32,6 @@ devtools::build_readme()
 
 ## Bioconductor の新しいリリースの後（通常は 4 月と 10 月）は、更新が必要な
 ## ものがないか（通常は何もありません）次のページで確認してください：
-## https://lcolladotor.github.io/biocthis/articles/biocthis.html#after-a-new-bioconductor-release
+## https://lcolladotor.github.io/biocthis/articles/ja/biocthis_ja.html#after-a-new-bioconductor-release
 
 ## このテンプレートは https://lcolladotor.github.io/biocthis/ で作成されました

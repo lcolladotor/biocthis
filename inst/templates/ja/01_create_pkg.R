@@ -2,8 +2,8 @@
 ## R パッケージを作成する
 ## ********************
 
-## このスクリプトの各ステップの詳しい説明（英語）は、こちらを参照してください：
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#create-pkg
+## このスクリプトの各ステップの詳しい説明は、こちらを参照してください：
+## https://lcolladotor.github.io/biocthis/articles/ja/biocthis_dev_scripts_ja.html#create-pkg
 
 ## まず、https://cran.r-project.org/ から R を、
 ## https://posit.co/download/rstudio-desktop/ から RStudio Desktop を

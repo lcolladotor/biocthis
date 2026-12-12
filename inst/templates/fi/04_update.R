@@ -6,8 +6,8 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "03_core_files.R"))
 ## Päivitä pakettisi koodi ennen commitia
 ## **************************************
 
-## Yksityiskohtainen selitys tämän skriptin jokaisesta vaiheesta (englanniksi):
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#update
+## Yksityiskohtainen selitys tämän skriptin jokaisesta vaiheesta:
+## https://lcolladotor.github.io/biocthis/articles/fi/biocthis_dev_scripts_fi.html#update
 
 ## Muotoile pakettisi koodi automaattisesti uudelleen Bioconductor-yhteensopivaan
 ## muotoon
@@ -33,6 +33,6 @@ devtools::build_readme()
 
 ## Uuden Bioconductor-julkaisun jälkeen (yleensä huhti- ja lokakuussa) tarkista,
 ## mitä sinun ehkä täytyy päivittää (yleensä ei mitään), osoitteesta
-## https://lcolladotor.github.io/biocthis/articles/biocthis.html#after-a-new-bioconductor-release
+## https://lcolladotor.github.io/biocthis/articles/fi/biocthis_fi.html#after-a-new-bioconductor-release
 
 ## Tämä mallipohja on tehty käyttäen https://lcolladotor.github.io/biocthis/

@@ -6,8 +6,8 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "03_core_files.R"))
 ## Werk de code van je pakket bij voor een commit
 ## **********************************************
 
-## Voor een gedetailleerde uitleg van elke stap in dit script (in het Engels), zie
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#update
+## Voor een gedetailleerde uitleg van elke stap in dit script, zie
+## https://lcolladotor.github.io/biocthis/articles/nl/biocthis_dev_scripts_nl.html#update
 
 ## Geef de code in je pakket automatisch opnieuw een Bioconductor-vriendelijke
 ## opmaak
@@ -33,6 +33,6 @@ devtools::build_readme()
 
 ## Bekijk na een nieuwe release van Bioconductor (meestal in april en oktober)
 ## wat je misschien moet bijwerken (meestal niets) op
-## https://lcolladotor.github.io/biocthis/articles/biocthis.html#after-a-new-bioconductor-release
+## https://lcolladotor.github.io/biocthis/articles/nl/biocthis_nl.html#after-a-new-bioconductor-release
 
 ## Dit sjabloon is gemaakt met https://lcolladotor.github.io/biocthis/
