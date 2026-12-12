@@ -195,4 +195,7 @@ test_that("use_bioc_github_action() limits permissions and caches by version", {
         steps[["Test coverage"]]$env$CODECOV_TOKEN,
         "${{ secrets.CODECOV_TOKEN }}"
     )
+
+    ## R expects the string "yes", which yaml::read_yaml() would read as TRUE
+    expect_true("      R_KEEP_PKG_SOURCE: yes" %in% readLines(gha))
 })

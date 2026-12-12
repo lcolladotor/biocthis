@@ -1,3 +1,12 @@
+# biocthis 1.25.24
+
+MINOR IMPROVEMENTS
+
+* The `use_bioc_github_action()` workflow now sets `R_KEEP_PKG_SOURCE` to
+`yes`, as the `r-lib/actions` example workflows do. `R CMD check` then keeps
+the source references when it installs your package, so that errors and test
+failures point to the lines of your code.
+
 # biocthis 1.25.23
 
 BUG FIXES
