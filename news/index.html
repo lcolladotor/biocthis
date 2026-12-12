@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">biocthis</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.22</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.25.23</span>
       </span>
     </div>
 
@@ -277,6 +277,17 @@
       <small>Source: <a href="https://github.com/lcolladotor/biocthis/blob/devel/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="1.25.23" id="biocthis-12523">biocthis 1.25.23<a class="anchor" aria-label="anchor" href="#biocthis-12523"></a></h2>
+<p>BUG FIXES</p>
+<ul><li>The R package cache in the <code><a href="../reference/use_bioc_github_action.html">use_bioc_github_action()</a></code> workflow now uses <code>cache-version</code>: changing it gives you a new, empty cache, as the comments in the workflow say. Before, the cache key used an input that did not exist, so changing <code>cache-version</code> had no effect, and the cache was never updated after it was first saved. Now each successful run saves a new cache, and later runs restore the most recent one.</li>
+</ul><p>MINOR IMPROVEMENTS</p>
+<ul><li>Following recent changes to the <code>r-lib/actions</code> example workflows, the <code><a href="../reference/use_bioc_github_action.html">use_bioc_github_action()</a></code> workflow now:
+<ul><li>gives its <code>GITHUB_TOKEN</code> read-only access to your repository by default, and write access only to the job that deploys your <code>pkgdown</code> website.</li>
+<li>includes the processor type in the R package cache key, so different kinds of runners do not share a cache.</li>
+<li>passes the <code>CODECOV_TOKEN</code> GitHub Actions secret to <code>covr</code>, since Codecov needs an upload token for most repositories. Without that secret, <code>covr</code> uploads without a token as before.</li>
+</ul></li>
+</ul></div>
     <div class="section level2">
 <h2 class="page-header" data-toc-text="1.25.22" id="biocthis-12522">biocthis 1.25.22<a class="anchor" aria-label="anchor" href="#biocthis-12522"></a></h2>
 <p>NEW FEATURES</p>
