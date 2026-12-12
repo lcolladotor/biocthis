@@ -5,8 +5,8 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "02_git_github_setup.R"))
 ## Configura els fitxers principals del teu paquet per a Bioconductor
 ## ******************************************************************
 
-## Per a una explicació detallada de cada pas d'aquest script (en anglès), consulta
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#core-files
+## Per a una explicació detallada de cada pas d'aquest script, consulta
+## https://lcolladotor.github.io/biocthis/articles/ca/biocthis_dev_scripts_ca.html#core-files
 
 ## Edita el fitxer DESCRIPTION del teu paquet
 ## Consulta https://r-pkgs.org/description.html per a més detalls

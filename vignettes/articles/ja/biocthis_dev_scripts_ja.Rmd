@@ -1,0 +1,228 @@
+---
+title: "biocthis の dev スクリプトのガイド"
+author:
+  - name: Leonardo Collado-Torres
+    affiliation:
+    - &libd Lieber Institute for Brain Development, Johns Hopkins Medical Campus
+    - &ccb Center for Computational Biology, Johns Hopkins University
+    email: lcolladotor@gmail.com
+output:
+  BiocStyle::html_document:
+    self_contained: yes
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    code_folding: show
+date: "`r doc_date()`"
+package: "`r pkg_ver('biocthis')`"
+vignette: >
+  %\VignetteIndexEntry{biocthis の dev スクリプトのガイド}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse = TRUE,
+    comment = "#>",
+    crop = NULL ## https://stat.ethz.ch/pipermail/bioc-devel/2020-April/016656.html に関連
+)
+```
+
+これは[英語のビネット](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html)の日本語訳です。この翻訳は AI の支援を受けて作成されたもので、まだネイティブスピーカーによるレビューを受けていません。翻訳の誤りを見つけた場合は、[GitHub の issue](https://github.com/lcolladotor/biocthis/issues) で報告してください。
+
+このガイドは次の言語でも利用できます: [English](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html), [Català](https://lcolladotor.github.io/biocthis/articles/ca/biocthis_dev_scripts_ca.html), [Dansk](https://lcolladotor.github.io/biocthis/articles/da/biocthis_dev_scripts_da.html), [Deutsch](https://lcolladotor.github.io/biocthis/articles/de/biocthis_dev_scripts_de.html), [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts_es.html), [فارسی](https://lcolladotor.github.io/biocthis/articles/fa/biocthis_dev_scripts_fa.html), [Suomi](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_dev_scripts_fi.html), [Français](https://lcolladotor.github.io/biocthis/articles/fr/biocthis_dev_scripts_fr.html), [Italiano](https://lcolladotor.github.io/biocthis/articles/it/biocthis_dev_scripts_it.html), [한국어](https://lcolladotor.github.io/biocthis/articles/ko/biocthis_dev_scripts_ko.html), [Lietuvių](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_dev_scripts_lt.html), [Nederlands](https://lcolladotor.github.io/biocthis/articles/nl/biocthis_dev_scripts_nl.html), [Nynorsk](https://lcolladotor.github.io/biocthis/articles/nn/biocthis_dev_scripts_nn.html), [Polski](https://lcolladotor.github.io/biocthis/articles/pl/biocthis_dev_scripts_pl.html), [Português (Brasil)](https://lcolladotor.github.io/biocthis/articles/pt_BR/biocthis_dev_scripts_pt_BR.html), [Русский](https://lcolladotor.github.io/biocthis/articles/ru/biocthis_dev_scripts_ru.html), [Türkçe](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_dev_scripts_tr.html), [简体中文](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_dev_scripts_zh_CN.html), [繁體中文](https://lcolladotor.github.io/biocthis/articles/zh_TW/biocthis_dev_scripts_zh_TW.html).
+
+# 概要
+
+`biocthis::use_bioc_pkg_templates()` は、パッケージの `dev` ディレクトリに 4 つの R スクリプトを作成します。順番に実行すると、空のディレクトリから、GitHub リポジトリ、ドキュメントのウェブサイト、自動チェックを備えた Bioconductor 向けの R パッケージまでたどり着けます。各スクリプトは、短いコメント付きの一連のステップでできています。このガイドは、それらのコメントの詳しい版です。各ステップについて、関数が何をするのか、なぜそのステップがあるのか、何に注意すべきかを説明します。各スクリプトには、このガイドの該当セクションへのリンクがあります。
+
+このガイドは、Bioconductor パッケージに必要なことを説明している [Bioconductor のパッケージ開発者向けガイドライン](https://contributions.bioconductor.org/)（英語）や、R パッケージの仕組みを説明している [R Packages の本](https://r-pkgs.org/)（英語）の代わりになるものではありません。代わりに、`dev` スクリプトで使われるツールを説明し、詳しい情報が必要なときにはそれらの資料へのリンクを示します。これらのスクリプトを講義で教える場合は、このガイドを使う[ワークショップの計画](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_workshop_ja.html)を参照してください。
+
+`dev` スクリプトは次のように作成します。このガイドでは、一時ディレクトリにある例のパッケージを使います。自分のパッケージでは、[最初のスクリプト](#create-pkg)で説明しているように、パッケージの中で `use_bioc_pkg_templates()` を実行します。
+
+```{r "create_example_pkg", message = FALSE, results = "hide"}
+library("biocthis")
+
+## 説明のために例のパッケージを作成します。
+## 注意：自分のパッケージでは、これを実行する必要はありません！
+pkgdir <- biocthis_example_pkg("biocthisdev")
+```
+
+```{r "create_dev_scripts", message = FALSE}
+## dev スクリプトを作成します
+use_bioc_pkg_templates(open = FALSE)
+list.files(file.path(pkgdir, "dev"))
+```
+
+始める前に知っておくとよいこと：
+
+* **スクリプトは複数の言語で利用できます。** たとえば、日本語のコメントには `use_bioc_pkg_templates(lang = "ja")` を使います。ほかの言語は、イタリア語（`"it"`）、英語（`"en"`、デフォルト）、オランダ語（`"nl"`）、カタルーニャ語（`"ca"`）、韓国語（`"ko"`）、スペイン語（`"es"`）、中国語（簡体字、`"zh_CN"`）、中国語（繁体字、`"zh_TW"`）、デンマーク語（`"da"`）、ドイツ語（`"de"`）、トルコ語（`"tr"`）、ニーノシュク（`"nn"`）、フィンランド語（`"fi"`）、フランス語（`"fr"`）、ブラジルのポルトガル語（`"pt_BR"`）、ペルシア語（`"fa"`）、ポーランド語（`"pl"`）、リトアニア語（`"lt"`）、ロシア語（`"ru"`）です。これらは R 自身の翻訳に使われているのと同じコードです。R のコードはどの言語でも同じで、commit、branch、push、pull request などの Git の用語は、RStudio や GitHub での表示に合わせて英語のままです。各スクリプトは、このガイドの翻訳がある場合はその言語のガイドに、ない場合は英語版にリンクしています。
+* **スクリプトは `source()` ではなく、1 行ずつ実行してください。** 多くのステップでブラウザが開いたり、質問されたり、R が再起動したりします。一部のパッケージにだけ必要なステップもあります。
+* **スクリプトはあなたのためのもので、パッケージの一部ではありません。** `use_bioc_pkg_templates()` は `dev` ディレクトリを `.Rbuildignore` と `.gitignore` の両方に追加するので、スクリプトはパッケージに含まれず、git にも追跡されません。スクリプトへの変更をバージョン管理したい場合は、`.gitignore` から `dev` の行を削除してください。
+* **スクリプトは [RStudio](https://posit.co/download/rstudio-desktop/) の機能を使います。** たとえば、次のスクリプトを開くための `rstudioapi::navigateToFile()` です。[Positron](https://positron.posit.co/) もこれらの関数の多くに対応しています。ほかのエディタでは、ファイルを自分で開いてください。
+* **多くのステップで `r CRANpkg("usethis")` を使います。** これは*アクティブなプロジェクト*のファイルを変更します。RStudio でパッケージを開くか、`usethis::proj_set()` を実行すると、パッケージがアクティブなプロジェクトになります。`r CRANpkg("usethis")` はファイルを上書きする前に確認を求めます。
+
+# `01_create_pkg.R`：R パッケージを作成する {#create-pkg}
+
+## ツールをインストールする
+
+[R](https://cran.r-project.org/) と、[RStudio Desktop](https://posit.co/download/rstudio-desktop/) などのエディタが必要です。どちらも無料です。Windows を使っている場合は、C、C++、Fortran のコードを含むパッケージをインストールするために [Rtools](https://cran.r-project.org/bin/windows/Rtools/) も必要です。macOS では、[Xcode コマンドラインツール](https://mac.r-project.org/tools/)が必要になることがあります。
+
+次に、スクリプトは残りのスクリプトで使う R パッケージのうち、まだインストールしていないものをインストールします。すべてに `BiocManager::install()` を使います。この関数は CRAN と Bioconductor の両方のパッケージをインストールし、そのバージョンが使っている Bioconductor のバージョンに合うようにするからです。すでにインストール済みのパッケージがある場合は、`BiocManager::valid()` で最新かどうかを確認できます。
+
+## パッケージ名を決める
+
+`available::available()` は、パッケージ名が有効かどうか、また CRAN、Bioconductor、GitHub ですでに使われていないかを確認します。さらに、その名前をオンラインで検索し、知らない意味があれば警告します。Bioconductor には[パッケージ名のルール](https://contributions.bioconductor.org/package-name.html)（英語）があります。たとえば、大文字と小文字が違うだけでも、CRAN や Bioconductor ですでに使われている名前は使えません。また、GitHub リポジトリの名前と一致させるべきです。Bioconductor は受理後のパッケージ名の変更を推奨していないので、名前は慎重に選んでください。
+
+## パッケージを作成する
+
+`usethis::create_package()` は R パッケージの基本構造、つまり `DESCRIPTION` ファイル、`NAMESPACE` ファイル、`R` ディレクトリを作成します。RStudio では、新しいパッケージを新しいウィンドウでプロジェクトとして開き、それがアクティブなプロジェクトになります。スクリプトの残りは、その新しいウィンドウで続けてください。
+
+パッケージをよく作成する場合は、名前、メールアドレス、[ORCID](https://orcid.org/) を保存しておくと、`r CRANpkg("usethis")` と `r Biocpkg("biocthis")` が新しい `DESCRIPTION` ファイルに自動的に追加します。そのためには、`.Rprofile` ファイルで `usethis.description` オプションを設定します。このファイルは `usethis::edit_r_profile()` で開けます。例は `usethis::use_description()` のヘルプを参照してください。
+
+## `dev` スクリプトを作成する
+
+`biocthis::use_bioc_pkg_templates()` は、新しいパッケージの中に 4 つの `dev` スクリプトを作成します。今読んでいるのは、それらのスクリプトのガイドです。
+
+# `02_git_github_setup.R`：Git と GitHub を設定する {#git-github-setup}
+
+Git はパッケージへのすべての変更を記録し、GitHub はパッケージとその履歴をオンラインで共有します。Bioconductor も Git を使います。[パッケージを投稿する](https://contributions.bioconductor.org/submission-overview.html)（英語）ときには GitHub リポジトリのアドレスを Bioconductor に伝え、受理された後は更新を Bioconductor の Git サーバーに push します。Git を初めて使う場合は、Git のインストール方法や RStudio・GitHub との接続方法を説明している [Happy Git and GitHub for the useR](https://happygitwithr.com/)（英語）を読んでください。
+
+## Git を使い始める
+
+`usethis::use_git_ignore("*.Rproj")` は、RStudio のプロジェクトファイルを無視するよう Git に指示します。Bioconductor はパッケージに `*.Rproj` ファイルを含めることを認めていないからです。これを最初に行うことで、最初からこのファイルを Git の履歴に含めずに済みます。
+
+`usethis::use_git()` はパッケージを Git リポジトリにします。最初の commit を作成するか、その後 *Git* ペインを表示するために RStudio を再起動するかを尋ねます。Git が commit を作成するには、あなたの名前とメールアドレスが必要です。まだ設定していない場合は `usethis::git_sitrep()` が教えてくれるので、`usethis::use_git_config(user.name = "Your Name", user.email = "your.email@somewhere.com")` で設定できます。後で確認する方法は [`03_core_files.R` スクリプト](#git-config)にあります。
+
+## デフォルトの branch の名前を `devel` に変更する
+
+`usethis::git_default_branch_rename(to = "devel")` は、Git のメインの branch の名前を `devel` に変更します。これは、Bioconductor がパッケージの開発版の branch に使っている名前です。GitHub でも同じ名前を使うと、後で [GitHub と Bioconductor のリポジトリを同期する](https://contributions.bioconductor.org/git-version-control.html#sync-existing-repositories)（英語）のが簡単になります。また、`use_bioc_github_action()` の GitHub Actions ワークフローが、ドキュメントのウェブサイトとテストカバレッジの公開にデフォルトで使う branch でもあります。
+
+## R を GitHub に接続する
+
+R があなたの代わりに GitHub にリポジトリを作成するには、GitHub の個人アクセストークン（PAT）が必要です。
+
+* `usethis::gh_token_help()` は、R がすでにトークンを持っているかどうかと、持っていない場合にどうすればよいかを教えてくれます。
+* `usethis::create_github_token()` は、推奨される権限を選択した状態でブラウザに GitHub を開き、トークンを作成できるようにします。
+* `gitcreds::gitcreds_set()` はそのトークンを尋ね、Git の認証情報ストアに安全に保存します。GitHub のパスワードではなく、トークンを貼り付けてください。
+
+一部の Linux システムでは `gitcreds::gitcreds_set()` が動作しません。その場合は、`.Renviron` ファイル（`usethis::edit_r_environ()` で開けます）に `GITHUB_PAT=your_token` のような行と空行を追加し、R を再起動します。この方法でも動作しますが、トークンが平文で保存されるので、`r CRANpkg("gitcreds")` が動作しない場合にだけ使ってください。詳しくは [usethis の Git 認証情報の管理ガイド](https://usethis.r-lib.org/articles/git-credentials.html)（英語）を参照してください。
+
+## GitHub リポジトリを作成する
+
+`usethis::use_github()` は、パッケージ用のリポジトリを GitHub に作成し、ローカルのリポジトリと接続して、commit を push します。また、GitHub の URL を `DESCRIPTION` ファイルに追加します。自分のアカウントではなく GitHub の組織にリポジトリを作成するには、`organisation` 引数を使います。Bioconductor は公開されている GitHub リポジトリのパッケージをレビューするので、投稿する予定であればデフォルトの `private = FALSE` のままにしてください。その後、Git に upstream の branch を設定するよう求められたら、ターミナルで `git push --set-upstream origin devel` を実行してください。
+
+# `03_core_files.R`：主要なファイルを設定する {#core-files}
+
+このスクリプトは、ほとんどの Bioconductor パッケージにあるファイルを作成します。ステップは任意の順番で実行でき、必要のないものは飛ばしてかまいません。
+
+## `DESCRIPTION`
+
+`DESCRIPTION` ファイルには、パッケージの主な情報が含まれています。`biocthis::use_bioc_description()` は、このファイルを [Bioconductor の `DESCRIPTION` ガイドライン](https://contributions.bioconductor.org/description.html)（英語）に従ったものに置き換えます：
+
+* `Version: 0.99.0`。Bioconductor は、新しいパッケージのバージョンが `0.99` で始まることを求めています。パッケージが Bioconductor のリリースに含まれると、Bioconductor がバージョンを `1.0.0` に変更します。
+* `biocViews`。パッケージを説明する [Bioconductor の用語](https://bioconductor.org/packages/release/BiocViews.html)です。デフォルトは `Software` です。`AnnotationHub` や `ExperimentHub` のパッケージには `biocViews` 引数を使い、後でより具体的な用語に置き換えてください。
+* `License: Artistic-2.0`。多くの Bioconductor パッケージが使っているライセンスです。Bioconductor と互換性のある任意のライセンスを選べます。
+* `Date`。パッケージに `CITATION` ファイルがない場合に `citation()` が使います。
+* `URL` と `BugReports`。パッケージに GitHub リポジトリがある場合は、そこを指します。
+
+`use_bioc_description()` はファイル全体を置き換えるので、`r CRANpkg("usethis")` は上書きする前に確認を求めます。その後、タイトル、説明、作者を自分で編集してください。
+
+## `README.Rmd`
+
+`biocthis::use_bioc_readme_rmd()` は、Bioconductor からのインストール手順、引用情報、バッジを置く場所を含む `README.Rmd` ファイルを作成します。GitHub が表示するのは `README.md` ファイルで、これは `devtools::build_readme()` で `README.Rmd` から作成します。`README.md` ではなく `README.Rmd` を編集し、変更するたびに再作成してください。Git を使っている場合、`use_bioc_readme_rmd()` は Git フックも追加します。このフックは、`README.md` が最新で、両方のファイルを一緒に commit する場合を除き、`README.Rmd` の変更の commit を止めます。
+
+## `NEWS.md`
+
+`biocthis::use_bioc_news_md()` は、パッケージの各バージョンでの変更を記述する `NEWS.md` ファイルを作成します。Bioconductor はこれらのファイルを使ってリリースのお知らせを作成するので、`utils::news()` が読み込めるように [Bioconductor の `NEWS` ガイドライン](https://contributions.bioconductor.org/news.html)（英語）に従ってください。
+
+## ユーザーと貢献者のためのファイル
+
+これらのステップは、パッケージの利用やパッケージへの貢献に役立つファイルを追加します。GitHub は、誰かが issue を開くときなど、いくつかの場所でこれらを表示します。
+
+* `biocthis::use_bioc_coc()` は [Bioconductor の行動規範](https://bioconductor.github.io/bioc_coc_multilingual/)を追加します。
+* `usethis::use_tidy_contributing()` は、tidyverse の貢献者向けガイドを追加します。このガイドは tidyverse のスタイルガイドに触れているので、代わりに `biocthis::bioc_style()` に触れるとよいかもしれません（[`04_update.R`](#update) を参照）。
+* `biocthis::use_bioc_support()` は、[Bioconductor のサポートサイト](https://support.bioconductor.org/)と、そこでのパッケージのタグを案内するサポートファイルを追加します。
+* `biocthis::use_bioc_issue_template()` と `biocthis::use_bioc_feature_request_template()` は、再現可能な例やセッション情報など、必要になる情報を尋ねる GitHub の issue のテンプレートを追加します。
+* `biocthis::use_bioc_citation()` は、`citation("yourpackage")` が使う `inst/CITATION` ファイルを追加します。パッケージについての論文やプレプリントを発表したら更新してください。
+
+## バッジ
+
+バッジは、`README.md` ファイルの上部にある小さな画像です。`usethis::use_lifecycle_badge("Experimental")` は、パッケージの[ライフサイクルの段階](https://lifecycle.r-lib.org/articles/stages.html)（英語）を表示します。`biocthis::use_bioc_badges()` は、ビルドの状況、R-universe のチェック、ダウンロード数、サポートの質問、Bioconductor での年数、最後の commit、依存関係を示す Bioconductor のバッジを追加します。これらの Bioconductor のバッジは、Bioconductor がパッケージを受理した後でなければ機能しません。また、*software* パッケージ向けに作られているので、アノテーション、実験データ、ワークフローのパッケージでは URL を編集してください。`usethis::use_github_actions_badge("check-bioc.yml")` は、最新の GitHub Actions のチェックが通ったかどうかを表示します。`biocthis::use_bioc_runiverse_action()` は、R-universe が Bioconductor パッケージに対して実行するのと同じチェックを実行する GitHub Actions ワークフローを追加し、`usethis::use_github_actions_badge("r-universe.yml")` はその最新の結果を表示します。`biocthis::use_bioc_badges()` の R-universe のバッジは、Bioconductor にあるバージョンについて Bioconductor の R-universe の結果を表示しますが、このバッジは GitHub にあるコードの最新版についてのものなので、Bioconductor がパッケージを受理する前から機能します。
+
+## ユニットテスト
+
+ユニットテストは、関数が期待どおりに動作すること、そして変更した後も動作し続けることを確認します。Bioconductor は[ユニットテストを強く推奨しています](https://contributions.bioconductor.org/tests.html)（英語）。
+
+* `usethis::use_testthat()` は `r CRANpkg("testthat")` を設定します。
+* `usethis::use_test("example_test")` は最初のテストファイルを作成します。`R` ディレクトリのファイルごとに、`usethis::use_test()` でテストファイルを 1 つずつ作成してください。
+* `usethis::use_coverage()` は [Codecov](https://about.codecov.io/) を設定します。Codecov は、テストがコードのどの行を使っているかを表示します。少なくとも 1 つのテストが必要です。結果を見るには、GitHub のアカウントで Codecov にログインしてください。
+
+新しいバッジを表示するために、`devtools::build_readme()` で `README.md` ファイルを再作成してください。
+
+## ビネット
+
+Bioconductor では、少なくとも 1 つのビネットが必要です。ビネットとは、実際のコードを使ってパッケージの使い方を示す長文のガイドです。`biocthis::use_bioc_vignette()` は、パッケージ名をつけたビネットを作成します。このビネットは `r Biocpkg("BiocStyle")` を使い、R パッケージの引用方法とセッション情報の表示方法を示します。また、必要なパッケージを `DESCRIPTION` ファイルに追加します。[Bioconductor のビネットのガイドライン](https://contributions.bioconductor.org/docs.html#vignettes)（英語）を確認してください。
+
+## データ
+
+パッケージにデータを含める場合は、まず [Bioconductor のデータのガイドライン](https://contributions.bioconductor.org/data.html)（英語）を確認してください。大きなデータセットは、代わりに `r Biocpkg("ExperimentHub")` や `r Biocpkg("AnnotationHub")` に置くべきだからです。`biocthis::use_bioc_data_raw()` は、Bioconductor が求めるとおり、データの作成方法を記録するスクリプトを `inst/scripts` に作成し、`biocthis::use_bioc_data()` はデータを `data` ディレクトリに保存します。
+
+## GitHub Actions {#github-actions}
+
+`biocthis::use_bioc_github_action()` は、`.github/workflows/check-bioc.yml` に GitHub Actions ワークフローを作成します。GitHub に push するたびに、Bioconductor 自身のビルドと同じ Bioconductor のバージョンで、Linux、macOS、Windows 上で `R CMD check` と `BiocCheck::BiocCheck()` を実行します。`devel` branch では、テストカバレッジの計算、ドキュメントのウェブサイトの作成、Docker イメージのビルドも行えます。このワークフローのすべての機能は、[メインのビネットの `use_bioc_github_action()` のセクション](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_ja.html#use_bioc_github_action)で説明しています。
+
+スクリプトは `use_bioc_github_action(pkgdown = TRUE, testthat = TRUE)` を呼び出します。前のステップで `r CRANpkg("testthat")` を設定し、次のステップで `r CRANpkg("pkgdown")` を設定するからです。各オプションはワークフローファイルの上部にある環境変数なので、後でファイルを編集して変更することもできます：
+
+* `has_testthat`：`r CRANpkg("testthat")` の結果を表示します。パッケージが `r CRANpkg("testthat")` を使っていない場合は `'false'` にしてください。
+* `run_covr`：テストカバレッジを計算し、Codecov にアップロードします。
+* `run_pkgdown`：ドキュメントのウェブサイトを作成して公開します。
+* `run_docker`：パッケージを含む Docker イメージをビルドします。使うには、`docker = TRUE` を設定し（`Dockerfile` も作成されます）、Docker Hub のユーザー名と[アクセストークン](https://hub.docker.com/settings/security)を GitHub の[リポジトリのシークレット](https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions)（英語）`DOCKERHUB_USERNAME` と `DOCKERHUB_TOKEN` として追加してください。パッケージに shiny アプリが含まれる場合は、`docker_shiny = TRUE` も設定すると、Shiny Server でアプリを実行する Docker イメージを作成できます。
+* `check_os`：テストするオペレーティングシステムです。時間を節約するために、普段は `'linux'` を使い、ときどき 3 つすべてでテストするとよいでしょう。
+
+ドキュメントのウェブサイトを公開するには、ワークフローがリポジトリの `gh-pages` branch に push する必要があります。GitHub はデフォルトではこれを許可していないので、GitHub リポジトリの *Settings*、*Actions*、*General*、*Workflow permissions* に進み、*Read and write permissions* を選んで *Save* をクリックしてください。スクリプトには、あなたのリポジトリのこのページへの直接リンクがあります。
+
+これらのオプションの一部を常に使いたい場合は、[メインのビネット](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_ja.html#configure-options)で示しているように、`.Rprofile` ファイルで設定できます。
+
+## Git の設定 {#git-config}
+
+`usethis::edit_git_config()` はグローバルな Git の設定ファイルを開くので、名前とメールアドレスが GitHub のアカウントと一致しているか確認できます。GitHub はメールアドレスを使って、commit をあなたのアカウントに結びつけます。
+
+## ドキュメントのウェブサイト
+
+[`pkgdown`](https://pkgdown.r-lib.org/)（英語）は、`README.md`、ヘルプページ、ビネット、`NEWS.md` の各ファイルから、パッケージのドキュメントのウェブサイトを作成します。`biocthis::use_bioc_pkgdown_css()` は、ウェブサイトで Bioconductor の色を使うための `pkgdown/extra.css` ファイルを作成します。
+
+次に、`devtools::install()` がパッケージをインストールし（`r CRANpkg("pkgdown")` がウェブサイトを作成するために必要です）、`pkgdown::deploy_to_branch()` がウェブサイトを作成して GitHub リポジトリの `gh-pages` branch に push します。これは一度だけ行えば十分です。その後は、`devel` に push するたびに GitHub Actions ワークフローがウェブサイトを更新します。
+
+`pkgdown::deploy_to_branch()` はリポジトリの Git の branch を直接操作するので、**実行する前にすべての変更を commit してください**。そうしないと変更が失われることがあります。その後、GitHub リポジトリの *Settings*、*Pages* に進み、GitHub が `gh-pages` branch からウェブサイトを公開していることを確認してください。ウェブサイトの URL を `DESCRIPTION` ファイルの `URL` フィールドに追加するのもよいでしょう。
+
+# `04_update.R`：commit の前にパッケージを更新する {#update}
+
+このスクリプトは何度も使います。パッケージへの変更を commit しようとするたびに使います。
+
+## コードのスタイルを整える
+
+`styler::style_pkg(transformers = biocthis::bioc_style())` は、パッケージの R コードを [Bioconductor のスタイル](https://contributions.bioconductor.org/r-code.html#coding-style)（英語）に従って整形します。たとえば、インデントにスペース 4 つを使います。続く行は、`dev` スクリプト、ビネット、`README.Rmd` ファイルに同じことを行います。commit で書式の変更とほかの変更が混ざらないように、コードのスタイルはこまめに、そして commit の前に整えてください。
+
+RStudio で選択したコードは、`r CRANpkg("styler")` の *Style selection* アドインでも整形できます。`bioc_style()` を使わせるには、`.Rprofile` ファイルに `options(styler.addins_style_transformer = "biocthis::bioc_style()")` を追加してください。
+
+## ドキュメントを更新する
+
+`devtools::document()` は `r CRANpkg("roxygen2")` を使い、R ファイルの `#'` で始まるコメントから、`man` ディレクトリのヘルプページと `NAMESPACE` ファイルを更新します。これらのコメントを変更したり、関数を追加したりするたびに実行してください。`README.Rmd` ファイルを変更した場合は、`devtools::build_readme()` で `README.md` を更新してください。
+
+## パッケージをチェックする
+
+GitHub Actions ワークフローが push のたびに行うので、スクリプトにはこのステップは含まれていません。しかし、特に Bioconductor にパッケージを投稿する前には、まず自分のコンピュータで `devtools::check()` と `BiocCheck::BiocCheck()` を使ってチェックする方が、問題を早く見つけられます。
+
+## Bioconductor の新しいリリースの後
+
+Bioconductor は年に 2 回、通常は 4 月と 10 月に新しいバージョンをリリースします。普段は何も変更する必要はありません。何を確認すべきかは[メインのビネット](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_ja.html#after-a-new-bioconductor-release)で説明しています。
+
+# 再現性
+
+このガイドは `r Sys.time()` に、次の R セッションで作成されました。
+
+```{r "session_info"}
+sessioninfo::session_info()
+```

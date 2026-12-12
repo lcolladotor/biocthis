@@ -2,8 +2,8 @@
 ## بسته‌ی R را بسازید
 ## ********************
 
-## برای توضیح مفصل هر مرحله از این اسکریپت (به زبان انگلیسی)، این صفحه را ببینید:
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#create-pkg
+## برای توضیح مفصل هر مرحله از این اسکریپت، این صفحه را ببینید:
+## https://lcolladotor.github.io/biocthis/articles/fa/biocthis_dev_scripts_fa.html#create-pkg
 
 ## برای شروع، R را از https://cran.r-project.org/ نصب کنید
 ## و RStudio Desktop را از https://posit.co/download/rstudio-desktop/ نصب کنید.

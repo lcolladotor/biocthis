@@ -2,8 +2,8 @@
 ## Luo R-paketti
 ## *************
 
-## Yksityiskohtainen selitys tämän skriptin jokaisesta vaiheesta (englanniksi):
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#create-pkg
+## Yksityiskohtainen selitys tämän skriptin jokaisesta vaiheesta:
+## https://lcolladotor.github.io/biocthis/articles/fi/biocthis_dev_scripts_fi.html#create-pkg
 
 ## Aloita asentamalla R osoitteesta https://cran.r-project.org/
 ## ja RStudio Desktop osoitteesta https://posit.co/download/rstudio-desktop/

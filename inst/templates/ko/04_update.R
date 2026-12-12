@@ -6,8 +6,8 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "03_core_files.R"))
 ## commit 전에 패키지 코드 업데이트하기
 ## ********************************************
 
-## 이 스크립트의 각 단계에 대한 자세한 설명(영어)은 다음을 참고하세요.
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#update
+## 이 스크립트의 각 단계에 대한 자세한 설명은 다음을 참고하세요.
+## https://lcolladotor.github.io/biocthis/articles/ko/biocthis_dev_scripts_ko.html#update
 
 ## 패키지의 코드를 Bioconductor에 맞는 형식으로 자동으로 다시 정리합니다
 ## 이 함수는 RStudio의 마법 지팡이 드롭다운 메뉴에 있는
@@ -32,6 +32,6 @@ devtools::build_readme()
 
 ## Bioconductor의 새 릴리스가 나온 후에는(보통 4월과 10월) 업데이트해야 할
 ## 것이 있는지(보통은 없습니다) 다음 페이지에서 확인하세요.
-## https://lcolladotor.github.io/biocthis/articles/biocthis.html#after-a-new-bioconductor-release
+## https://lcolladotor.github.io/biocthis/articles/ko/biocthis_ko.html#after-a-new-bioconductor-release
 
 ## 이 템플릿은 https://lcolladotor.github.io/biocthis/ 를 사용해 만들었습니다

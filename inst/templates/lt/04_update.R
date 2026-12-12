@@ -6,8 +6,8 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "03_core_files.R"))
 ## Paketo kodo atnaujinimas prieš git commit
 ## *****************************************
 
-## Išsamų kiekvieno šio skripto žingsnio paaiškinimą (anglų kalba) rasite
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#update
+## Išsamų kiekvieno šio skripto žingsnio paaiškinimą rasite
+## https://lcolladotor.github.io/biocthis/articles/lt/biocthis_dev_scripts_lt.html#update
 
 ## Automatiškai performatuokite savo paketo kodą į su Bioconductor suderinamą
 ## formatą
@@ -34,6 +34,6 @@ devtools::build_readme()
 
 ## Po naujo Bioconductor leidimo (paprastai balandį ir spalį) patikrinkite,
 ## ką gali reikėti atnaujinti (dažniausiai nieko), adresu
-## https://lcolladotor.github.io/biocthis/articles/biocthis.html#after-a-new-bioconductor-release
+## https://lcolladotor.github.io/biocthis/articles/lt/biocthis_lt.html#after-a-new-bioconductor-release
 
 ## Šis šablonas sukurtas naudojant https://lcolladotor.github.io/biocthis/

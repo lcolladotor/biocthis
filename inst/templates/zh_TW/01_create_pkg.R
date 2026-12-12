@@ -2,8 +2,8 @@
 ## 建立 R 套件
 ## ********************
 
-## 關於本腳本中每個步驟的詳細說明（英文），請參閱
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#create-pkg
+## 關於本腳本中每個步驟的詳細說明，請參閱
+## https://lcolladotor.github.io/biocthis/articles/zh_TW/biocthis_dev_scripts_zh_TW.html#create-pkg
 
 ## 首先，從 https://cran.r-project.org/ 安裝 R，
 ## 並從 https://posit.co/download/rstudio-desktop/ 安裝 RStudio Desktop。

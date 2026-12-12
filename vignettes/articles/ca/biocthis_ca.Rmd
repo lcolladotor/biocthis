@@ -1,0 +1,521 @@
+---
+title: "Introducció a biocthis"
+author: 
+  - name: Leonardo Collado-Torres
+    affiliation:
+    - &libd Lieber Institute for Brain Development, Johns Hopkins Medical Campus
+    - &ccb Center for Computational Biology, Johns Hopkins University
+    email: lcolladotor@gmail.com
+output: 
+  BiocStyle::html_document:
+    self_contained: yes
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    code_folding: show
+date: "`r doc_date()`"
+package: "`r pkg_ver('biocthis')`"
+vignette: >
+  %\VignetteIndexEntry{Introducció a biocthis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}  
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse = TRUE,
+    comment = "#>",
+    crop = NULL ## Related to https://stat.ethz.ch/pipermail/bioc-devel/2020-April/016656.html
+)
+```
+
+
+```{r vignetteSetup, echo=FALSE, message=FALSE, warning = FALSE}
+## Mesura el temps dedicat a generar la vinyeta
+startTime <- Sys.time()
+
+## Configuració de la bibliografia
+library("RefManageR")
+
+## Escriu la informació de la bibliografia
+bib <- c(
+    R = citation(),
+    BiocStyle = citation("BiocStyle")[1],
+    biocthis = citation("biocthis")[1],
+    covr = citation("covr")[1],
+    devtools = citation("devtools")[1],
+    fs = citation("fs")[1],
+    glue = citation("glue")[1],
+    knitr = citation("knitr")[1],
+    pkgdown = citation("pkgdown")[1],
+    rlang = citation("rlang")[1],
+    RefManageR = citation("RefManageR")[1],
+    rmarkdown = citation("rmarkdown")[1],
+    sessioninfo = citation("sessioninfo")[1],
+    styler = citation("styler")[1],
+    testthat = citation("testthat")[1],
+    usethis = citation("usethis")[1]
+)
+```
+
+Aquesta és la traducció al català de la [vinyeta en anglès](https://lcolladotor.github.io/biocthis/articles/biocthis.html). Aquesta traducció s'ha redactat amb l'ajuda de la IA i encara no l'ha revisat cap parlant nadiu. Si hi trobes algun error, si us plau, comunica'ns-el en una [issue de GitHub](https://github.com/lcolladotor/biocthis/issues).
+
+Aquesta vinyeta també està disponible en: [English](https://lcolladotor.github.io/biocthis/articles/biocthis.html), [Dansk](https://lcolladotor.github.io/biocthis/articles/da/biocthis_da.html), [Deutsch](https://lcolladotor.github.io/biocthis/articles/de/biocthis_de.html), [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_es.html), [فارسی](https://lcolladotor.github.io/biocthis/articles/fa/biocthis_fa.html), [Suomi](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_fi.html), [Français](https://lcolladotor.github.io/biocthis/articles/fr/biocthis_fr.html), [Italiano](https://lcolladotor.github.io/biocthis/articles/it/biocthis_it.html), [日本語](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_ja.html), [한국어](https://lcolladotor.github.io/biocthis/articles/ko/biocthis_ko.html), [Lietuvių](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_lt.html), [Nederlands](https://lcolladotor.github.io/biocthis/articles/nl/biocthis_nl.html), [Nynorsk](https://lcolladotor.github.io/biocthis/articles/nn/biocthis_nn.html), [Polski](https://lcolladotor.github.io/biocthis/articles/pl/biocthis_pl.html), [Português (Brasil)](https://lcolladotor.github.io/biocthis/articles/pt_BR/biocthis_pt_BR.html), [Русский](https://lcolladotor.github.io/biocthis/articles/ru/biocthis_ru.html), [Türkçe](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_tr.html), [简体中文](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_zh_CN.html), [繁體中文](https://lcolladotor.github.io/biocthis/articles/zh_TW/biocthis_zh_TW.html).
+
+Tingues en compte que `r Biocpkg("biocthis")` no és un paquet del nucli de Bioconductor i, per tant, no és un paquet oficial de Bioconductor. Va ser creat per i per a Leonardo Collado-Torres per poder mantenir i crear més fàcilment paquets de Bioconductor, com els que apareixen a [lcolladotor.github.io/pkgs/](https://lcolladotor.github.io/pkgs/). Esperem que `r Biocpkg("biocthis")` també et sigui útil.
+
+# Conceptes bàsics
+
+## Instal·la `biocthis`
+
+`R` és un entorn estadístic de codi obert que es pot ampliar fàcilment mitjançant paquets. `r Biocpkg("biocthis")` és un paquet d'`R` disponible a través del repositori de paquets de [Bioconductor](http://bioconductor.org). `R` es pot instal·lar en qualsevol sistema operatiu des de [CRAN](https://cran.r-project.org/), i després pots instal·lar `r Biocpkg("biocthis")` amb les ordres següents a la teva sessió d'`R`:
+
+```{r "install", eval = FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+
+BiocManager::install("biocthis")
+
+## Comprova que tens una instal·lació de Bioconductor vàlida
+BiocManager::valid()
+```
+
+Pots instal·lar la versió de desenvolupament des de [GitHub](https://github.com/) amb:
+
+```{r 'install_dev', eval = FALSE}
+BiocManager::install("lcolladotor/biocthis")
+```
+
+## Coneixements previs
+
+`r Biocpkg("biocthis")` es basa en molts altres paquets, en particular en els que ofereixen la infraestructura necessària per crear paquets d'R amb l'estil del tidyverse. Són `r CRANpkg("usethis")` `r Citep(bib[["usethis"]])`, `r CRANpkg("devtools")` `r Citep(bib[["devtools"]])` i `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])`. També et serà útil conèixer `r CRANpkg("styler")` `r Citep(bib[["styler"]])`. Finalment, et recomanem molt executar `r Biocpkg("biocthis")` dins de [RStudio Desktop](https://www.rstudio.com/products/rstudio/download).
+
+Si et preguntes «Per on començo a utilitzar Bioconductor?», potser t'interessarà [aquesta entrada de bloc](http://lcolladotor.github.io/2014/10/16/startbioc/#.VkOKbq6rRuU) (en anglès).
+
+## Demanar ajuda
+
+Com a desenvolupadors de paquets, intentem explicar clarament com utilitzar els nostres paquets i en quin ordre cal usar les funcions. Però `R` i `Bioconductor` tenen una corba d'aprenentatge pronunciada, per la qual cosa és fonamental saber on demanar ajuda. L'entrada de bloc esmentada abans en recull alguns llocs, però voldríem destacar el [lloc de suport de Bioconductor](https://support.bioconductor.org/) com a recurs principal: recorda d'utilitzar l'etiqueta `biocthis` i consulta [les publicacions anteriors](https://support.bioconductor.org/tag/biocthis/). Hi ha altres alternatives, com crear issues a GitHub o publicar a les xarxes socials. Tanmateix, tingues en compte que, si vols rebre ajuda, has de seguir la [guia de publicació](http://www.bioconductor.org/help/support/posting-guide/) (en anglès). És especialment important que proporcionis un exemple reproduïble petit i la informació de la teva sessió perquè els desenvolupadors del paquet puguin trobar l'origen de l'error.
+
+## Citar `biocthis`
+
+Esperem que `r Biocpkg("biocthis")` sigui útil per al teu treball. Si us plau, utilitza la informació següent per citar el paquet i l'enfocament general. Moltes gràcies!
+
+```{r "citation"}
+## Informació de la cita
+citation("biocthis")
+```
+
+
+# Inici ràpid amb `biocthis`
+
+`r Biocpkg("biocthis")` és un paquet d'R que amplia `r CRANpkg("usethis")` amb plantilles adaptades a Bioconductor. Aquestes plantilles t'ajudaran a crear ràpidament un paquet d'R que tingui dependències de Bioconductor o que pensis enviar a Bioconductor algun dia. `r Biocpkg("biocthis")` també té funcions que poden millorar els teus paquets d'R actuals, tant si ja són distribuïts per Bioconductor com si tenen dependències de Bioconductor. `r Biocpkg("biocthis")` també inclou un workflow de [GitHub Actions](https://github.com/features/actions) adaptat a Bioconductor per als teus paquets d'R. Per utilitzar les funcions d'aquest paquet, cal que el carreguis com es mostra a continuació.
+
+```{r "start", message=FALSE}
+library("biocthis")
+
+## Carrega els altres paquets d'R utilitzats en aquesta vinyeta
+library("usethis")
+library("styler")
+```
+
+## Utilitzar `biocthis` al teu paquet d'R
+
+Si encara no has creat cap paquet d'R, pots fer-ho amb `r CRANpkg("usethis")`. És a dir, utilitza `usethis::create_package()` amb el nom de paquet que triïs. Si fas servir [RStudio Desktop](https://www.rstudio.com/products/rstudio/download), aquesta funció obrirà una finestra nova de RStudio i obrirà R a la ubicació correcta. Si no, potser hauràs d'utilitzar `setwd()` per canviar de directori. 
+
+En aquesta vinyeta crearem un paquet d'exemple anomenat `biocthispkg` en un directori temporal i hi treballarem per il·lustrar com funcionen les funcions. En un escenari real, treballaries dins del teu paquet d'R i no executaries `biocthis_example_pkg()`.
+
+
+```{r 'create_example_pkg'}
+## Crea un paquet d'exemple amb finalitats il·lustratives.
+## Nota: no cal que executis això per al teu propi paquet!
+pkgdir <- biocthis_example_pkg("biocthispkg", use_git = TRUE)
+```
+
+Un cop has creat un paquet, pots utilitzar `use_bioc_pkg_templates()` per crear un conjunt d'scripts al directori `dev` (de desenvolupador).
+
+```{r 'create_dev'}
+## Crea les plantilles de bioc
+biocthis::use_bioc_pkg_templates()
+```
+
+Si executes `use_bioc_pkg_templates()` dins de RStudio Desktop, tots els scripts s'obriran a la teva finestra de RStudio. Els comentaris d'aquests scripts també estan disponibles en portuguès del Brasil, català, danès, neerlandès, finès, francès, alemany, italià, japonès, coreà, lituà, noruec nynorsk, persa, polonès, rus, xinès simplificat, castellà, xinès tradicional i turc (consulta `?use_bioc_pkg_templates` per als seus codis): utilitza per exemple `use_bioc_pkg_templates(lang = "ca")`, o defineix `options(biocthis.lang = "ca")` al teu fitxer `.Rprofile`. Cada script conté comentaris que et guiaran en els passos per crear el teu paquet d'R adaptat a Bioconductor. Aquests scripts són:
+
+* `01_create_pkg.R`
+  - T'ajuda a instal·lar els paquets d'R necessaris per desenvolupar paquets d'R amb aquests scripts de plantilla.
+  - T'ajuda a comprovar si el nom de paquet d'R que has triat està disponible.
+  - Inclou els passos fins a l'execució de `use_bioc_pkg_templates()`.
+* `02_git_github_setup.R`
+  - Ignora els fitxers `*.Rproj` per complir els requisits de Bioconductor
+  - Inicialitza un repositori git
+  - Crea el repositori de GitHub corresponent
+* `03_core_files.R`
+  - Crea fitxers `README.Rmd` i `NEWS.md` adaptats a Bioconductor
+  - Crea plantilles de GitHub adaptades a Bioconductor per a issues, sol·licituds de funcionalitats i sol·licituds de suport
+  - Utilitza els fitxers de contribució i de codi de conducta de GitHub de l'estil del tidyverse
+  - Crea una plantilla de fitxer `CITATION` adaptada a Bioconductor
+  - Afegeix diverses insígnies al fitxer `README.Rmd` ^[Potser també voldràs utilitzar `r CRANpkg("badger")`, que té insígnies per a les estadístiques de descàrrega de Bioconductor. Algunes de les insígnies només estan pensades per als paquets de *programari* de Bioconductor, així que els hauràs d'editar per als paquets d'anotació, d'experiment i de workflow.]
+  - Configura les proves unitàries amb `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])`
+  - Afegeix un workflow de GitHub Actions adaptat a Bioconductor
+  - Afegeix un fitxer `pkgdown/extra.css` per configurar els llocs web de documentació de `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])` amb els colors oficials de Bioconductor
+  - Desplega un primer lloc web de documentació amb `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])`
+* `04_update.R`
+  - Aplica automàticament un estil al codi R del teu paquet amb `r CRANpkg("styler")` `r Citep(bib[["styler"]])`
+  - Actualitza els fitxers de documentació amb `r CRANpkg("devtools")` `r Citep(bib[["devtools"]])`
+  
+Molts d'aquests passos es basen en `r CRANpkg("usethis")` `r Citep(bib[["usethis"]])`, i alguns utilitzen `r Biocpkg("biocthis")` `r Citep(bib[["biocthis"]])`. La [vinyeta `Guia dels scripts dev de biocthis`](https://lcolladotor.github.io/biocthis/articles/ca/biocthis_dev_scripts_ca.html) explica en detall cada pas d'aquests scripts, incloent-hi les precaucions i els aspectes a tenir en compte. Cada script enllaça a la seva secció d'aquesta guia. Si vols ensenyar el desenvolupament de paquets d'R/Bioconductor amb aquests scripts, la [vinyeta `Taller: desenvolupament de paquets d'R/Bioconductor amb biocthis`](https://lcolladotor.github.io/biocthis/articles/ca/biocthis_workshop_ca.html) ofereix un pla per a un taller de 2 dies.
+
+# Visió general de les funcions de `biocthis`
+
+Els scripts `dev` utilitzen les diferents funcions que ofereix `r Biocpkg("biocthis")` en l'ordre suggerit. Tanmateix, a continuació et donem una breu visió general del que fan.
+
+## `use_bioc_badges()`
+
+Crea diverses insígnies de Bioconductor per a paquets de programari (els hauràs d'editar per als paquets de _dades d'experiment_, d'_anotació_, de _workflow_ o de _llibre_) als teus fitxers `README`. Són les mateixes insígnies que es mostren a la pàgina d'inici de Bioconductor de cada paquet: l'estat de la compilació a Bioconductor release i devel, el rànquing de descàrregues, l'activitat al lloc de suport de Bioconductor, els anys a Bioconductor, la data de l'últim commit i el nombre de dependències. També afegeix l'estat de les comprovacions que el [R-universe de Bioconductor](https://bioc.r-universe.dev) executa a Linux, macOS i Windows, que també pots executar a GitHub amb `use_bioc_runiverse_action()`. També les pots afegir una a una amb funcions com `use_bioc_build_badge()` o `use_bioc_runiverse_badge()`, documentades a `?bioc_badges`.
+
+Les insígnies s'afegeixen entre les línies `<!-- badges: start -->` i `<!-- badges: end -->` del teu fitxer `README.Rmd`, com el que crea `use_bioc_readme_rmd()`, així que recorda d'actualitzar el teu `README.md` amb `devtools::build_readme()`. Com que les imatges de les insígnies provenen de Bioconductor i del seu R-universe, només funcionen un cop Bioconductor accepta el teu paquet.
+
+```{r 'bioc_badges'}
+## Crea algunes insígnies de paquet de programari de Bioconductor als teus fitxers README
+biocthis::use_bioc_badges()
+```
+
+Aquesta funció va ser aportada per [Milan Malfait (`@milanmlft`)](https://github.com/milanmlft) a la [pull request 35](https://github.com/lcolladotor/biocthis/pull/35).
+
+## `bioc_style()`
+
+`bioc_style()` t'ajuda a aplicar automàticament un estil de codi als fitxers del teu paquet d'R amb `r CRANpkg("styler")` `r Citep(bib[["styler"]])`, basat en la [guia d'estil de codi del tidyverse](https://style.tidyverse.org/) (en anglès) però modificat perquè s'assembli més a la [guia d'estil de codi de Bioconductor](http://bioconductor.org/developers/how-to/coding-style/) (en anglès).
+
+```{r 'style_code'}
+## Aplica automàticament l'estil al paquet d'exemple
+styler::style_pkg(pkgdir, transformers = biocthis::bioc_style())
+```
+
+Per defecte, `bioc_style()` manté els espais del Tidyverse al voltant de `=` en els arguments amb nom, com a `f(a = 1)`. L'estil de codi de Bioconductor demana no posar-hi espais, com a `f(a=1)`, cosa que pots aconseguir amb `biocthis::bioc_style(spaces_around_eq = FALSE)`. Si canvies un paquet existent, tots els arguments amb nom canviaran la propera vegada que n'apliquis l'estil. Aquesta opció es va afegir arran d'una contribució d'[Adityarup Laha (`@adityaruplaha`)](https://github.com/adityaruplaha) a la [pull request 65](https://github.com/lcolladotor/biocthis/pull/65).
+
+## `use_bioc_citation()`
+
+`use_bioc_citation()` crea un fitxer `CITATION` de paquet d'R a `inst/CITATION` que ve emplenat amb informació que potser voldràs utilitzar per al teu (futur) paquet de Bioconductor, com els DOI de Bioconductor i la referència d'un article de revista que descrigui el teu paquet (que podries considerar enviar primer a [bioRxiv](https://www.biorxiv.org/) com a preprint). També pots utilitzar `usethis::use_citation()`.
+
+Aquest fitxer controla el que mostra `citation("yourpackage")`, que també es mostra a la pàgina d'inici de Bioconductor del teu paquet. La plantilla té una entrada per al paquet mateix, que utilitza el títol del teu fitxer `DESCRIPTION` i el DOI de Bioconductor que obtindrà el teu paquet un cop sigui acceptat, i una altra entrada per a un article que descrigui el teu paquet, amb marcadors de posició `TODO` per al seu DOI. Totes dues utilitzen el propietari del teu repositori de GitHub com a autor, així que substitueix-lo pels autors reals amb `person()`. Consulta les [directrius de `CITATION` de Bioconductor](https://contributions.bioconductor.org/citation.html) (en anglès) per a més detalls.
+
+```{r 'bioc_citation'}
+## Crea una plantilla de fitxer CITATION compatible amb Bioconductor
+biocthis::use_bioc_citation()
+```
+
+## `use_bioc_coc()`
+
+`use_bioc_coc()` crea un fitxer `.github/CODE_OF_CONDUCT.md` amb una breu visió general del [codi de conducta de Bioconductor](https://bioconductor.org/about/code-of-conduct/) (en anglès), que descriu com s'espera que es comportin les persones que interactuen amb el teu projecte. GitHub mostra aquest fitxer a les persones que contribueixen al teu repositori. La funció també mostra un paràgraf que pots afegir al teu fitxer `README.Rmd`, tot i que la plantilla de `use_bioc_readme_rmd()` ja l'inclou. També pots utilitzar `usethis::use_code_of_conduct()`.
+
+```{r 'bioc_coc'}
+## Crea un fitxer de codi de conducta basat en el de Bioconductor
+biocthis::use_bioc_coc()
+```
+
+## `use_bioc_data()`
+
+`use_bioc_data()` desa objectes d'R del teu paquet com a fitxers `data/<object name>.rda`, com `usethis::use_data()`, però seguint les [directrius de Bioconductor per a les dades dels paquets](https://contributions.bioconductor.org/data.html) (en anglès). A diferència de `usethis::use_data()`, no defineix `LazyData: true` al teu fitxer `DESCRIPTION`, cosa que Bioconductor desaconsella i que `r Biocpkg("BiocCheck")` assenyala. També utilitza la compressió `"xz"` per defecte i mostra una plantilla per documentar cada conjunt de dades a `R/data.R` que inclou `@usage data("<object name>")`, ja que els teus usuaris hauran de carregar les teves dades amb `data()`.
+
+```{r 'bioc_data'}
+## Desa un conjunt de dades d'exemple seguint les directrius de Bioconductor
+example_data <- data.frame(gene = c("A", "B", "C"), count = c(10L, 25L, 7L))
+biocthis::use_bioc_data(example_data)
+```
+
+## `use_bioc_data_raw()`
+
+`use_bioc_data_raw()` crea un script d'R de plantilla per documentar com has creat les dades del teu paquet, com `usethis::use_data_raw()`. Bioconductor exigeix aquesta informació i prefereix que aquest script sigui a `inst/scripts/` en comptes de `data-raw/`, perquè s'inclogui al teu paquet. La plantilla també explica com incloure fitxers de dades en brut a `inst/extdata/` i acaba cridant `use_bioc_data()`.
+
+```{r 'bioc_data_raw'}
+## Crea un script de plantilla per preparar les teves dades
+biocthis::use_bioc_data_raw("example_data")
+```
+
+## `use_bioc_description()`
+
+`use_bioc_description()` crea un fitxer `DESCRIPTION` de paquet d'R que ve emplenat amb informació que potser voldràs utilitzar per al teu (futur) paquet de Bioconductor, com enllaços al lloc de suport de Bioconductor i les `biocViews`. Encara hauràs d'editar el fitxer manualment. També pots utilitzar `usethis::use_description()`.
+
+En particular, defineix la versió a `0.99.0` com Bioconductor exigeix per als paquets nous, el camp `biocViews` (`Software` per defecte, o `AnnotationHub` i `ExperimentHub` amb els `Imports` corresponents), la llicència `Artistic-2.0` que utilitzen molts paquets de Bioconductor, el camp `Date`, i els camps `URL` i `BugReports` que apunten al teu repositori de GitHub si el teu paquet en té un. Utilitza `report_bioc = TRUE` perquè `BugReports` apunti al lloc de suport de Bioconductor. Com que substitueix tot el fitxer, `r CRANpkg("usethis")` et demana confirmació abans de sobreescriure'l. Després, edita el títol, la descripció i els autors. Consulta les [directrius de `DESCRIPTION` de Bioconductor](https://contributions.bioconductor.org/description.html) (en anglès) per a més detalls.
+
+```{r 'bioc_description'}
+## Crea una plantilla de fitxer DESCRIPTION compatible amb Bioconductor
+biocthis::use_bioc_description()
+```
+
+## `use_bioc_feature_request_template()`
+
+Aquesta funció està relacionada amb `use_bioc_issue_template()`, ja que crea un fitxer de plantilla d'issue de GitHub pensat específicament per a sol·licituds de funcionalitats. Ve emplenat amb informació que potser voldràs demanar als usuaris quan et donen aquest tipus de comentaris. GitHub mostra aquesta plantilla quan algú obre una issue nova al teu repositori, i els demana que descriguin el problema que hi ha darrere de la seva sol·licitud, la solució que voldrien i les alternatives que han considerat. També els adreça al lloc de suport de Bioconductor per a les preguntes sobre com utilitzar el teu paquet.
+
+```{r 'bioc_feature_request_template'}
+## Crea una plantilla de GitHub per a sol·licituds de funcionalitats compatible amb Bioconductor
+biocthis::use_bioc_feature_request_template()
+```
+
+Aquesta funció es va afegir arran d'una contribució relacionada de [Marcel Ramos (`@LiNk-NY`)](https://github.com/LiNk-NY) a la [pull request 33](https://github.com/lcolladotor/biocthis/pull/33).
+
+
+## `use_bioc_github_action()` {#use_bioc_github_action}
+
+### Per començar
+
+`use_bioc_github_action()` crea un fitxer de workflow de GitHub Actions (GHA) configurat perquè sigui compatible amb Bioconductor. També pots utilitzar `usethis::use_github_action()` per al workflow general de GitHub Actions mantingut per `r-lib/actions`. Si és la primera vegada que veus les paraules _GitHub Actions_, et recomanem molt que miris la [xerrada de Jim Hester a `rstudio::conf(2020)` sobre aquest tema](https://www.jimhester.com/talk/2020-rsc-github-actions/) (en anglès). Així és com pots afegir aquest workflow de GHA al teu paquet d'R:
+
+```{r 'bioc_github_action'}
+## Crea un workflow de GitHub Actions compatible amb Bioconductor
+biocthis::use_bioc_github_action()
+```
+
+Per executar també les mateixes comprovacions que R-universe executa per als paquets de Bioconductor, consulta `use_bioc_runiverse_action()`.
+
+### Principals característiques del workflow de GHA
+
+Aquest workflow de [GitHub Actions](https://github.com/features/actions) (GHA) es basa en [r-lib/actions//examples/check-standard.yaml](https://github.com/r-lib/actions/blob/master/examples/check-standard.yaml) i altres. L'objectiu és oferir `R CMD check` sota demanda a Linux, macOS i Windows amb una configuració semblant a les branques devel i release de Bioconductor. Algunes característiques clau que fan que aquest workflow de GHA sigui compatible amb Bioconductor són:
+
+* Executa `R CMD check` a les mateixes plataformes (Linux, macOS i Windows) que suporta Bioconductor.
+* Executa `BiocCheck::BiocCheck()` a totes aquestes plataformes, a diferència de les compilacions nocturnes de Bioconductor. `r Biocpkg("BiocCheck")` és complementari a `R CMD check` i et pot ajudar a millorar el teu paquet d'R.
+* Utilitza els [dockers de Bioconductor devel i release](https://www.bioconductor.org/help/docker/) (en anglès) per provar el teu paquet a Linux. Com que totes les dependències del sistema que necessiten els paquets de Bioconductor ja estan incloses en aquestes imatges de docker, és poc probable que hagis de ficar-te amb les dependències del sistema de Linux. La informació de la imatge de docker s'utilitza després per configurar les proves de macOS i Windows.
+
+### Funcionalitats addicionals
+
+A més, el workflow de GHA de `use_bioc_github_action()` ofereix les funcionalitats següents:
+
+* Executa `r CRANpkg("covr")` `r Citep(bib[["covr"]])` tret que es desactivi amb la variable d'entorn **`run_covr`** (consulta les primeres línies del workflow).
+* Desplega automàticament un lloc web de documentació amb `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])` tret que es desactivi amb la variable d'entorn **`run_pkgdown`** (consulta les primeres línies del workflow). Amb `use_bioc_pkgdown_css()` també pots crear el fitxer `pkgdown/extra.css` que configurarà el lloc web de documentació de `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])` amb els colors oficials de Bioconductor.
+* Mostra la informació de `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])` tret que es desactivi amb la variable d'entorn **`has_testthat`** (consulta les primeres línies del workflow). De manera semblant, **`has_RUnit`** controla si vols executar les proves `RUnit` descrites a les [directrius de proves unitàries de Bioconductor](http://bioconductor.org/developers/how-to/unitTesting-guidelines/) (en anglès).
+* Executa `R CMD check` a Linux, macOS i Windows tret que canviïs la variable d'entorn **`check_os`** (consulta les primeres línies del workflow). Per exemple, pots posar-hi `'linux'` per provar només a Linux la major part del temps, i tornar a `'linux, macOS, windows'` de tant en tant. També ho pots definir amb l'argument `os` de `use_bioc_github_action()`. Per provar en altres sistemes operatius sense editar **`check_os`**, utilitza el botó **Run workflow** de la pestanya _Actions_ del teu repositori de GitHub i tria els sistemes operatius només per a aquella execució. GitHub només mostra aquest botó quan el fitxer del workflow és a la branca per defecte del teu repositori.
+* Cancel·la les execucions que encara estan en curs per a la mateixa branca o pull request quan fas push de commits nous, ja que els seus resultats quedarien obsolets. Això estalvia temps i minuts de GitHub Actions. Si vols que totes les execucions acabin, utilitza `use_bioc_github_action(cancel_outdated = FALSE)`, que comenta les línies de **`concurrency`** de la part superior del workflow.
+* Pot compilar una imatge de [Docker](https://www.docker.com/) amb el teu paquet i fer-ne push a [Docker Hub](https://hub.docker.com/) si utilitzes `use_bioc_github_action(docker = TRUE)`, que també crea un `Dockerfile` basat en la [imatge de docker de Bioconductor](https://www.bioconductor.org/help/docker/) (en anglès). Aquest pas el controla la variable d'entorn **`run_docker`** i necessita els [secrets del repositori](https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions) (en anglès) `DOCKERHUB_USERNAME` i `DOCKERHUB_TOKEN`. Si el teu paquet inclou una aplicació shiny, utilitza en comptes d'això `use_bioc_github_action(docker = TRUE, docker_shiny = TRUE)`: el `Dockerfile` es basarà llavors en la imatge `bioconductor/shiny` i utilitzarà Shiny Server per mostrar la teva aplicació al port 3838. Per defecte, aquest `Dockerfile` assumeix que la teva aplicació és al directori `inst/shiny` del teu paquet, així que consulta'n els comentaris si no és el cas.
+* Desa a la memòria cau els paquets d'R i els reutilitza en proves futures, excepte si utilitzes la paraula clau `/nocache` al missatge del teu commit. Utilitzar **`/nocache`** pot ser útil per depurar. Les memòries cau són específiques de la plataforma, de la versió d'R i de la versió de Bioconductor ^[En algunes situacions, potser voldràs canviar la variable d'entorn **`cache_version`** per forçar GHA a utilitzar memòries cau noves.]. Aquestes memòries cau t'ajuden a accelerar les comprovacions i s'actualitzen després d'una compilació reeixida.
+* Les màquines que ofereix GitHub tenen 7 GB de RAM, 2 nuclis i 14 GB de disc, tal com s'indica a les seves [pàgines d'ajuda](https://help.github.com/en/actions/reference/virtual-environments-for-github-hosted-runners) (en anglès). És gratuït per als projectes de codi obert, però també pots pagar per utilitzar-lo en repositoris privats, tal com s'explica [al seu lloc web de funcionalitats](https://github.com/features/actions).
+
+### Opcions de configuració {#configure-options}
+
+Per ajudar-te a definir algunes d'aquestes variables d'entorn de configuració al workflow de GHA, `use_bioc_github_action()` té uns quants arguments que s'utilitzen per actualitzar una plantilla i personalitzar-la per al teu repositori concret. Diversos dels arguments de `use_bioc_github_action()` utilitzen `base::getOption()`, cosa que et permet editar el teu fitxer de perfil d'R amb `usethis::edit_r_profile()` i afegir-hi línies com les que s'esmenten al codi següent.
+
+```{r "biocthis_options"}
+## Obre el teu fitxer .Rprofile amb usethis::edit_r_profile()
+
+## Per a biocthis
+options("biocthis.pkgdown" = TRUE)
+options("biocthis.testthat" = TRUE)
+## Opcionalment, canvia en quins sistemes operatius es prova per defecte
+# options("biocthis.os" = c("linux", "macOS", "windows"))
+## Opcionalment, conserva les execucions que queden obsoletes quan fas push de commits nous
+# options("biocthis.cancel_outdated" = FALSE)
+## Opcionalment, canvia quines plataformes omet use_bioc_runiverse_action()
+# options("biocthis.runiverse_skip" = c("wasm", "macos", "windows"))
+```
+
+### Proves programades automàticament
+
+També pots editar el workflow de GHA resultant perquè s'executi automàticament cada pocs dies (per exemple, cada dilluns) afegint-hi una línia `cron` tal com es descriu a la [documentació oficial de GHA](https://docs.github.com/en/free-pro-team@latest/actions/reference/workflow-syntax-for-github-actions#onschedule) (en anglès). Això et pot interessar en algunes situacions, però també has de ser conscient que utilitzarà el teu temps de còmput de GHA, que pot tenir límits segons el teu compte de GitHub i la configuració del repositori. Si configures una tasca programada amb `cron`, potser et resultarà útil [crontab.guru](https://crontab.guru/).
+
+En definitiva, es poden fer moltes coses amb GHA i potser voldràs utilitzar el workflow com a base per construir llocs web amb `r CRANpkg("bookdown")` o `r CRANpkg("rmarkdown")`, o fins i tot imatges de `docker`. Alguns exemples són:
+
+* [lcolladotor/bioc_team_ds](https://github.com/lcolladotor/bioc_team_ds/blob/master/.github/workflows/build_book_bioc_docker.yml) per a `r CRANpkg("bookdown")`.
+* [LieberInstitute/recountWorkshop2020](https://github.com/LieberInstitute/recountWorkshop2020/blob/master/.github/workflows/check-bioc.yml) per crear una imatge de `docker` al final.
+
+### Després d'una nova versió de Bioconductor {#after-a-new-bioconductor-release}
+
+Bioconductor publica una versió nova dues vegades l'any, normalment a l'abril i a l'octubre. Des de la versió 1.17.4 de `r Biocpkg("biocthis")`, el workflow de GHA creat per `use_bioc_github_action()` s'adapta per si sol a les noves versions de Bioconductor. Això és el que has de saber.
+
+* **Normalment, no has de fer res.** Si la variable d'entorn **`bioc_version`** de la part superior del teu workflow és `"bioc-release"` (el valor per defecte) o `"bioc-devel"`, cada execució llegeix <https://bioconductor.org/config.yaml> per trobar la versió actual de Bioconductor, la versió d'R corresponent i la imatge de docker de Bioconductor que cal utilitzar. Les memòries cau dels paquets d'R són específiques de cada versió de Bioconductor, així que la primera execució després d'una versió nova crea memòries cau noves i serà més lenta del normal.
+* **Les versions fixades no canvien.** Si defineixes **`bioc_version`** amb un número concret com `"3.22"`, el workflow continua provant amb aquesta versió de Bioconductor fins que l'editis. Això és útil per a una branca de release (vegeu més avall), però en cas contrari potser voldràs tornar a `"bioc-release"`.
+* **Torna a executar `use_bioc_github_action()` per obtenir millores, no a causa d'una versió nova.** A la part superior del fitxer del teu workflow hi diu quina versió de `r Biocpkg("biocthis")` el va crear. Els workflows creats abans de la versió 1.17.4 (no tenen cap línia **`bioc_version`**) sí que s'han de tornar a crear una vegada. Després, consulta les [NEWS de `r Biocpkg("biocthis")`](https://lcolladotor.github.io/biocthis/news/index.html) per veure les actualitzacions del workflow, com versions més noves de les GitHub actions que utilitza, i llavors actualitza `r Biocpkg("biocthis")` i torna a executar `use_bioc_github_action()`. Això substitueix el fitxer del teu workflow, així que torna a aplicar-hi les edicions manuals que hi hagis fet.
+* **Si el teu paquet és a Bioconductor**, l'equip de Bioconductor puja la versió del teu paquet a la branca `devel` i crea una nova branca `RELEASE_X_Y` a <https://git.bioconductor.org>. Sincronitza aquests canvis amb GitHub amb `git fetch upstream`, `git merge upstream/devel` i `git push origin devel`, tal com es descriu a la [documentació de git de Bioconductor](https://contributions.bioconductor.org/git-version-control.html#sync-existing-repositories) (en anglès). Si també vols provar la nova branca `RELEASE_X_Y` a GitHub, fes-ne push a GitHub i defineix **`bioc_version`** amb el seu número de versió, com `"3.22"` per a `RELEASE_3_22`, en aquesta branca. D'aquesta manera, continuarà provant amb aquesta versió de Bioconductor després de la propera versió.
+* **Cap a la versió d'abril**, Bioconductor devel utilitza R-devel fins que es publica la nova versió d'R. És quan els problemes descrits a continuació són més probables, sobretot si utilitzes `"bioc-devel"`.
+
+### Notes sobre els workflows de GHA
+
+Utilitzar un workflow de GitHub Actions amb Bioconductor-devel (R-devel sis mesos l'any), independentment de quin workflow de GHA utilitzis en concret, t'exposarà a problemes en instal·lar paquets d'R a les últimes versions de Bioconductor, CRAN, GitHub i altres llocs. A [r-lib/actions#where-to-find-help](https://github.com/r-lib/actions#where-to-find-help) pots trobar una llista de passos que pots seguir per obtenir ajuda amb els workflows de GHA d'R. Al final, potser hauràs de demanar ajuda a:
+
+* llistes de correu orientades a desenvolupadors,
+* repositoris de GitHub dels paquets que no pots instal·lar, 
+* repositoris de GitHub Actions, i altres llocs.
+
+És a dir, el workflow de GHA que ofereix `r Biocpkg("biocthis")` pot deixar de funcionar segons els canvis que hi hagi a les eines de les quals depèn. En particular, pot deixar de funcionar:
+
+* just abans d'una nova versió d'R (tret que `r-lib/actions` suporti les versions `alpha` d'R),
+* si la imatge de docker de Bioconductor necessària no està disponible (per exemple, per problemes en construir aquestes imatges a causa de les dependències de `rocker` i d'altres eines de les quals depenen) ^[Vegeu per exemple la [issue 50 de rocker-versioned2](https://github.com/rocker-org/rocker-versioned2/issues/50). ].
+
+Et recomanem molt que segueixis qualsevol novetat a mesura que es produeixi a `r Githubpkg("r-lib/actions")`, ja que l'equip de `r-lib` fa una feina excel·lent mantenint actualitzats els seus workflows de GHA. Ho pots fer subscrivint-te al [feed RSS atom](https://github.com/r-lib/actions/commits/v2.atom) dels commits del seu repositori, processat per [RSS FeedBurner](https://feeds.feedburner.com/recentcommitstoactionsv2), al qual et pots [subscriure per correu electrònic](https://feedburner.google.com/fb/a/mailverify?uri=RecentCommitsToActionsv2).
+
+Si t'interessa saber més detalls sobre com va sorgir aquest workflow de GHA, consulta la [vinyeta `biocthis developer notes`](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_notes.html) (en anglès). 
+
+## `use_bioc_issue_template()`
+
+`use_bioc_issue_template()` crea un fitxer de plantilla d'issue de GitHub que ve emplenat amb informació que potser voldràs utilitzar per al teu (futur) paquet de Bioconductor, com enllaços al lloc de suport de Bioconductor i exemples de la informació que pots demanar als usuaris que proporcionin, cosa que et facilitarà ajudar-los. També pots utilitzar `usethis::use_tidy_issue_template()`.
+
+GitHub mostra aquesta plantilla quan algú obre una issue nova al teu repositori per informar d'un error. Els demana un exemple mínim reproduïble fet amb `r CRANpkg("reprex")`, el comportament que esperaven, la informació de la seva sessió d'R i si `BiocManager::valid()` és `TRUE`, cosa que t'indica si tenen una instal·lació de Bioconductor vàlida.
+
+```{r 'bioc_issue_template'}
+## Crea un fitxer de plantilla d'issue de GitHub compatible amb Bioconductor
+biocthis::use_bioc_issue_template()
+```
+
+Aquesta funció va ser molt modificada en una contribució de [Marcel Ramos (`@LiNk-NY`)](https://github.com/LiNk-NY) a la [pull request 33](https://github.com/lcolladotor/biocthis/pull/33)
+
+## `use_bioc_news_md()`
+
+`use_bioc_news_md()` crea un fitxer de plantilla `NEWS.md` que ve emplenat amb informació que potser voldràs utilitzar per al teu (futur) paquet de Bioconductor. També pots utilitzar `usethis::use_news_md()`.
+
+El fitxer `NEWS.md` descriu els canvis de cada versió del teu paquet. Bioconductor l'utilitza per fer els anuncis de les versions, i els usuaris el poden llegir amb `utils::news(package = "yourpackage")`. La plantilla té una secció per a la versió actual del teu paquet amb els encapçalaments `NEW FEATURES`, `SIGNIFICANT USER-VISIBLE CHANGES` i `BUG FIXES`. Afegeix una secció nova a la part superior cada vegada que canviïs la versió del teu paquet, seguint les [directrius de `NEWS` de Bioconductor](https://contributions.bioconductor.org/news.html) (en anglès).
+
+```{r 'bioc_news'}
+## Crea una plantilla de fitxer NEWS.md compatible amb Bioconductor
+biocthis::use_bioc_news_md()
+```
+
+## `use_bioc_pkg_templates()`
+
+Aquesta funció ja s'ha descrit en detall a la secció principal anterior. Consulta la [vinyeta `Guia dels scripts dev de biocthis`](https://lcolladotor.github.io/biocthis/articles/ca/biocthis_dev_scripts_ca.html) per a una explicació detallada de cada pas dels scripts que crea.
+
+## `use_bioc_pkgdown_css()`
+
+`use_bioc_pkgdown_css()` crea el fitxer `pkgdown/extra.css` que configura el lloc web de documentació de `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])` amb els colors oficials de Bioconductor. `r CRANpkg("pkgdown")` utilitza aquest fitxer automàticament quan construeix el teu lloc web, així que no has de canviar res més. Es va escriure per a la plantilla Bootstrap 3 per defecte de `r CRANpkg("pkgdown")`, de manera que alguns colors potser no s'apliquen si utilitzes Bootstrap 5.
+
+```{r "bioc_pkgdown_css"}
+## Crea el fitxer pkgdown/extra.css per configurar pkgdown amb
+## els colors oficials de Bioconductor
+biocthis::use_bioc_pkgdown_css()
+```
+
+Aquesta funció es va crear arran de la [issue 34](https://github.com/lcolladotor/biocthis/issues/34) aportada per [Kevin Rue-Albrecht (`@kevinrue`)](https://github.com/kevinrue).
+
+## `use_bioc_readme_rmd()`
+
+`use_bioc_readme_rmd()` crea un fitxer de plantilla `README.Rmd` que ve emplenat amb informació que potser voldràs utilitzar per al teu (futur) paquet de Bioconductor, com les instruccions d'instal·lació de Bioconductor, com citar el teu paquet i enllaços a les eines de desenvolupament que has utilitzat. També pots utilitzar `usethis::use_readme_rmd()`.
+
+El fitxer `README.md` és el primer que veu la gent al teu repositori de GitHub i al teu lloc web de documentació. Edites `README.Rmd`, que pot incloure codi R, i després crees `README.md` amb `devtools::build_readme()`. A més de les seccions esmentades abans, la plantilla té un lloc per a insígnies (consulta `use_bioc_badges()`), una secció d'exemple per mostrar com utilitzar el teu paquet i la secció del codi de conducta. Si el teu paquet utilitza git, aquesta funció també afegeix un hook de pre-commit de git que t'impedeix fer commit de canvis a `README.Rmd` sense un `README.md` actualitzat.
+
+```{r 'bioc_readme_rmd'}
+## Crea una plantilla de fitxer README.Rmd compatible amb Bioconductor
+biocthis::use_bioc_readme_rmd()
+```
+
+## `use_bioc_runiverse_action()`
+
+`use_bioc_runiverse_action()` crea el workflow de GitHub Actions `.github/workflows/r-universe.yml`. Executa al teu repositori de GitHub el mateix procés de compilació, `R CMD check` i `r Biocpkg("BiocCheck")` que [R-universe](https://bioc.r-universe.dev) executa per als paquets de Bioconductor, sense publicar el teu paquet a R-universe. La [guia de contribucions de Bioconductor](https://contributions.bioconductor.org/build-check-bioccheck.html) (en anglès) suggereix aquest workflow per comprovar el teu paquet en un entorn que imita el que s'utilitza per revisar els nous paquets enviats.
+
+Aquest workflow s'executa cada vegada que fas push a GitHub i en les pull requests, utilitzant les dependències de Bioconductor devel. També el pots executar amb el botó **Run workflow** de la pestanya _Actions_ del teu repositori de GitHub, per exemple després que hagi canviat una de les teves dependències de Bioconductor. Com el workflow de `use_bioc_github_action()`, cancel·la les execucions que queden obsoletes quan fas push de commits nous, tret que utilitzis `cancel_outdated = FALSE`. És complementari al de `use_bioc_github_action()`, que pots configurar de més maneres, i tots dos es poden utilitzar al mateix repositori. Consulta la [documentació de R-universe](https://docs.r-universe.dev/bioconductor/index.html#testing-the-build-in-your-own-ci) (en anglès) per a més detalls. Aquesta funció es va afegir arran d'una contribució de [Francesc Català-Moll (`@xec-cm`)](https://github.com/xec-cm) a la [pull request 63](https://github.com/lcolladotor/biocthis/pull/63).
+
+R-universe compila i comprova el teu paquet a Linux, macOS i Windows, i també fa una compilació per a WebAssembly per executar R en un navegador web. Com que Bioconductor no compila per a WebAssembly, `use_bioc_runiverse_action()` l'omet per defecte. Amb l'argument `skip` pots triar quines de les plataformes `"linux"`, `"macos"`, `"windows"` i `"wasm"` s'ometen, per exemple per estalviar temps si ja proves a macOS i Windows amb `use_bioc_github_action()`. Les comprovacions de `r Biocpkg("BiocCheck")` sempre s'executen. Per mostrar el resultat de l'última execució d'aquest workflow al teu fitxer `README`, afegeix-ne la insígnia amb `usethis::use_github_actions_badge("r-universe.yml")`. Aquesta insígnia és per a l'última versió del teu codi a GitHub, mentre que la de `use_bioc_runiverse_badge()` mostra els resultats del R-universe de Bioconductor per a la versió que té Bioconductor.
+
+```{r 'bioc_runiverse_action'}
+## Crea un workflow de GitHub Actions que executa les comprovacions de R-universe
+biocthis::use_bioc_runiverse_action()
+```
+
+## `use_bioc_support()`
+
+`use_bioc_support()` crea un fitxer de plantilla de suport de GitHub que ve emplenat amb informació que potser voldràs utilitzar per al teu (futur) paquet de Bioconductor, com on demanar ajuda, incloent-hi el lloc de suport de Bioconductor. També pots utilitzar `usethis::use_tidy_support()`.
+
+GitHub enllaça aquest fitxer `.github/SUPPORT.md` quan algú obre una issue al teu repositori. Explica com fer un exemple mínim reproduïble, que les preguntes sobre com utilitzar el teu paquet van al [lloc de suport de Bioconductor](https://support.bioconductor.org/) amb l'etiqueta del teu paquet perquè se't notifiqui, i que els informes d'errors i les sol·licituds de funcionalitats van a GitHub.
+
+```{r 'bioc_support'}
+## Crea un fitxer de plantilla de suport de GitHub compatible amb Bioconductor
+biocthis::use_bioc_support()
+```
+
+## `use_bioc_vignette()`
+
+`use_bioc_vignette()` crea un fitxer de plantilla de vinyeta que ve emplenat amb informació que potser voldràs utilitzar per al teu (futur) paquet de Bioconductor. Aquesta plantilla inclou informació sobre com citar altres paquets amb `r CRANpkg("RefManageR")`, com donar estil a la teva vinyeta amb `r Biocpkg("BiocStyle")`, instruccions sobre com instal·lar el teu paquet des de Bioconductor, on demanar ajuda, informació que un usuari pot necessitar saber abans d'utilitzar el teu paquet, així com la informació de reproductibilitat sobre com es va fer la vinyeta, gràcies a `r CRANpkg("sessioninfo")`. Hauràs de dedicar una quantitat considerable de temps a editar aquesta vinyeta mentre desenvolupes el teu paquet d'R. També pots utilitzar `usethis::use_vignette()`.
+
+```{r 'bioc_vignette'}
+## Crea un fitxer de plantilla de vinyeta compatible amb Bioconductor
+biocthis::use_bioc_vignette("biocthispkg", "Introduction to biocthispkg")
+```
+
+A més de crear el fitxer de la vinyeta, `use_bioc_vignette()` afegeix els paquets que utilitza la plantilla al camp `Suggests` del teu fitxer `DESCRIPTION`, defineix `VignetteBuilder: knitr` i afegeix al teu fitxer `.gitignore` els fitxers que es creen en renderitzar la vinyeta. Consulta les [directrius de Bioconductor per a les vinyetes](https://contributions.bioconductor.org/docs.html#vignettes) (en anglès) per a més detalls.
+
+## `use_tinytest()`
+
+Bioconductor [recomana molt](https://contributions.bioconductor.org/tests.html) (en anglès) les proves unitàries, que comproven que les teves funcions funcionen com esperes. La majoria de paquets utilitzen `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])`, que pots configurar amb `usethis::use_testthat()`. `use_tinytest()` configura en canvi `r CRANpkg("tinytest")`, que és una alternativa lleugera sense dependències. Afegeix `r CRANpkg("tinytest")` al camp `Suggests` del teu fitxer `DESCRIPTION`, crea el directori `inst/tinytest` per als teus fitxers de prova i crea el fitxer `tests/tinytest.R` que `R CMD check` utilitza per executar-les.
+
+```{r 'tinytest'}
+## Configura tinytest per a les teves proves unitàries
+biocthis::use_tinytest()
+```
+
+Després, `use_tiny_test()` crea un fitxer de prova a `inst/tinytest/test_<name>.R`. Si utilitzes RStudio o Positron i no especifiques un nom, utilitza el nom del fitxer d'R que tens obert. Aquesta funció va ser aportada per [Marcel Ramos (`@LiNk-NY`)](https://github.com/LiNk-NY).
+
+# Agraïments
+
+`r Biocpkg("biocthis")` no hauria estat possible sense l'ajuda de molts altres desenvolupadors de paquets d'R. Llegeix la història completa a la [vinyeta `biocthis developer notes`](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_notes.html) (en anglès).
+
+Moltes gràcies! 🙌🏽😊
+
+
+# Reproductibilitat
+
+El paquet `r Biocpkg("biocthis")` `r Citep(bib[["biocthis"]])` ha estat possible gràcies a:
+
+* R `r Citep(bib[["R"]])`
+* `r Biocpkg("BiocStyle")` `r Citep(bib[["BiocStyle"]])`
+* `r CRANpkg("covr")` `r Citep(bib[["covr"]])`
+* `r CRANpkg("devtools")` `r Citep(bib[["devtools"]])`
+* `r CRANpkg("fs")` `r Citep(bib[["fs"]])`
+* `r CRANpkg("glue")` `r Citep(bib[["glue"]])`
+* `r CRANpkg("knitr")` `r Citep(bib[["knitr"]])`
+* `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])`
+* `r CRANpkg("rlang")` `r Citep(bib[["rlang"]])`
+* `r CRANpkg("RefManageR")` `r Citep(bib[["RefManageR"]])`
+* `r CRANpkg("rmarkdown")` `r Citep(bib[["rmarkdown"]])`
+* `r CRANpkg("sessioninfo")` `r Citep(bib[["sessioninfo"]])`
+* `r CRANpkg("styler")` `r Citep(bib[["styler"]])`
+* `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])`
+* `r CRANpkg("usethis")` `r Citep(bib[["usethis"]])`
+
+Aquest paquet es va desenvolupar amb `r BiocStyle::Biocpkg("biocthis")`.
+
+
+Codi per crear la vinyeta
+
+```{r createVignette, eval=FALSE}
+## Crea la vinyeta
+library("rmarkdown")
+system.time(render("biocthis.Rmd", "BiocStyle::html_document"))
+
+## Extreu el codi R
+library("knitr")
+knit("biocthis.Rmd", tangle = TRUE)
+```
+
+Data en què es va generar la vinyeta.
+
+```{r reproduce1, echo=FALSE}
+## Data en què es va generar la vinyeta
+Sys.time()
+```
+
+Temps real (wallclock) dedicat a generar la vinyeta.
+
+```{r reproduce2, echo=FALSE}
+## Temps de processament en segons
+totalTime <- diff(c(startTime, Sys.time()))
+round(totalTime, digits = 3)
+```
+
+Informació de la sessió d'`R`.
+
+```{r reproduce3, echo=FALSE}
+## Informació de la sessió
+library("sessioninfo")
+options(width = 120)
+session_info()
+```
+
+
+
+# Bibliografia
+
+Aquesta vinyeta es va generar amb `r Biocpkg("BiocStyle")` `r Citep(bib[["BiocStyle"]])`
+amb `r CRANpkg("knitr")` `r Citep(bib[["knitr"]])` i `r CRANpkg("rmarkdown")` `r Citep(bib[["rmarkdown"]])` treballant entre bastidors.
+
+Cites fetes amb `r CRANpkg('RefManageR')` `r Citep(bib[['RefManageR']])`.
+
+```{r vignetteBiblio, results = "asis", echo = FALSE, warning = FALSE, message = FALSE}
+## Mostra la bibliografia
+PrintBibliography(bib, .opts = list(hyperlink = "to.doc", style = "html"))
+```

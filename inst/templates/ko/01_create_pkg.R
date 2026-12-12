@@ -2,8 +2,8 @@
 ## R 패키지 만들기
 ## ********************
 
-## 이 스크립트의 각 단계에 대한 자세한 설명(영어)은 다음을 참고하세요.
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#create-pkg
+## 이 스크립트의 각 단계에 대한 자세한 설명은 다음을 참고하세요.
+## https://lcolladotor.github.io/biocthis/articles/ko/biocthis_dev_scripts_ko.html#create-pkg
 
 ## 먼저 https://cran.r-project.org/ 에서 R을,
 ## https://posit.co/download/rstudio-desktop/ 에서 RStudio Desktop을

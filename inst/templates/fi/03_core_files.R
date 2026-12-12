@@ -5,8 +5,8 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "02_git_github_setup.R"))
 ## Määritä Bioconductor-yhteensopivan pakettisi ydintiedostot
 ## **********************************************************
 
-## Yksityiskohtainen selitys tämän skriptin jokaisesta vaiheesta (englanniksi):
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#core-files
+## Yksityiskohtainen selitys tämän skriptin jokaisesta vaiheesta:
+## https://lcolladotor.github.io/biocthis/articles/fi/biocthis_dev_scripts_fi.html#core-files
 
 ## Muokkaa pakettisi DESCRIPTION-tiedostoa
 ## Katso lisätietoja osoitteesta https://r-pkgs.org/description.html

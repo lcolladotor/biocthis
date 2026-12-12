@@ -1,0 +1,977 @@
+---
+title: "Työpaja: R/Bioconductor-pakettien kehittäminen biocthisin avulla"
+author:
+  - name: Leonardo Collado-Torres
+    affiliation:
+    - &libd Lieber Institute for Brain Development, Johns Hopkins Medical Campus
+    - &ccb Center for Computational Biology, Johns Hopkins University
+    email: lcolladotor@gmail.com
+output:
+  BiocStyle::html_document:
+    self_contained: yes
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    code_folding: show
+date: "`r doc_date()`"
+package: "`r pkg_ver('biocthis')`"
+vignette: >
+  %\VignetteIndexEntry{Työpaja: R/Bioconductor-pakettien kehittäminen biocthisin avulla}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse = TRUE,
+    comment = "#>",
+    crop = NULL ## Liittyy https://stat.ethz.ch/pipermail/bioc-devel/2020-April/016656.html
+)
+```
+
+```{css, echo = FALSE}
+.poll, .challenge, .instructor {
+    padding: 0.6em 1em;
+    margin: 1em 0;
+    border-radius: 4px;
+}
+.poll {
+    border-left: 6px solid #1a81c2;
+    background-color: #eef6fb;
+}
+.challenge {
+    border-left: 6px solid #87b13f;
+    background-color: #f3f8ec;
+}
+.instructor {
+    border-left: 6px solid #9b9b9b;
+    background-color: #f5f5f5;
+}
+```
+
+Tämä on [englanninkielisen vignetten](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop.html) suomenkielinen käännös. Käännös on laadittu tekoälyn avustuksella, eikä äidinkielenään suomea puhuva henkilö ole vielä tarkistanut sitä. Jos löydät käännöksestä virheen, ilmoita siitä [GitHub-issuessa](https://github.com/lcolladotor/biocthis/issues).
+
+Tämä vignette on saatavilla myös seuraavilla kielillä: [English](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop.html), [Català](https://lcolladotor.github.io/biocthis/articles/ca/biocthis_workshop_ca.html), [Dansk](https://lcolladotor.github.io/biocthis/articles/da/biocthis_workshop_da.html), [Deutsch](https://lcolladotor.github.io/biocthis/articles/de/biocthis_workshop_de.html), [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop_es.html), [فارسی](https://lcolladotor.github.io/biocthis/articles/fa/biocthis_workshop_fa.html), [Français](https://lcolladotor.github.io/biocthis/articles/fr/biocthis_workshop_fr.html), [Italiano](https://lcolladotor.github.io/biocthis/articles/it/biocthis_workshop_it.html), [日本語](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_workshop_ja.html), [한국어](https://lcolladotor.github.io/biocthis/articles/ko/biocthis_workshop_ko.html), [Lietuvių](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_workshop_lt.html), [Nederlands](https://lcolladotor.github.io/biocthis/articles/nl/biocthis_workshop_nl.html), [Nynorsk](https://lcolladotor.github.io/biocthis/articles/nn/biocthis_workshop_nn.html), [Polski](https://lcolladotor.github.io/biocthis/articles/pl/biocthis_workshop_pl.html), [Português (Brasil)](https://lcolladotor.github.io/biocthis/articles/pt_BR/biocthis_workshop_pt_BR.html), [Русский](https://lcolladotor.github.io/biocthis/articles/ru/biocthis_workshop_ru.html), [Türkçe](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_workshop_tr.html), [简体中文](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_workshop_zh_CN.html), [繁體中文](https://lcolladotor.github.io/biocthis/articles/zh_TW/biocthis_workshop_zh_TW.html).
+
+# Yleiskatsaus
+
+Tämä asiakirja on suunnitelma kaksipäiväiselle työpajalle, jossa opetetaan R/Bioconductor-pakettien kehittämisen perusteet, ja jossa on valinnainen kolmas päivä. Se on tarkoitettu ohjaajille, jotka haluavat pitää työpajan, sekä osallistujille, jotka haluavat seurata mukana tai opiskella itsenäisesti. Työpaja noudattaa [Carpentries](https://carpentries.org/)-opetustyyliä: jokaisella osiolla eli *jaksolla* on oppimistavoitteet, live-koodausta, jossa osallistujat kirjoittavat koodia ohjaajan kanssa yhtä aikaa, lyhyitä harjoituksia ja pikakysymyksiä, joiden avulla ohjaaja näkee, miten kaikilla sujuu.
+
+Kohderyhmänä ovat ihmiset, jotka käyttävät jo R:ää ja Bioconductoria analyyseihinsa ja haluavat alkaa jakaa koodiaan R-pakettina. Työpajan lopussa jokainen osallistuja on:
+
+* kirjoittanut R-funktioita, jotka tarkistavat syötteensä ja antavat hyödyllisiä virheilmoituksia,
+* luonut R-paketin, jossa on dokumentaatio ja yksikkötestit,
+* jakanut sen GitHubissa Bioconductor-yhteensopivan GitHub Actions -työnkulun kanssa, joka tarkistaa sen automaattisesti,
+* tehnyt paketilleen dokumentaatiosivuston ja
+* laatinut suunnitelman paketin lähettämisestä Bioconductoriin.
+
+Työpaja käyttää `biocthis::use_bioc_pkg_templates()`-funktion `dev`-skriptejä, jotka opastavat sinua vaihe vaiheelta. [Opas biocthisin dev-skripteihin](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_dev_scripts_fi.html) selittää näiden skriptien jokaisen vaiheen yksityiskohtaisesti, ja [biocthisin pääasiallinen vignette](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_fi.html) selittää jokaisen `r Biocpkg("biocthis")`-funktion. Tämä työpaja ei korvaa niitä: se järjestää aineiston jaksoiksi, lisää R-funktioiden kirjoittamisen perusteet sekä harjoituksia ja kysymyksiä. Se viittaa myös kahteen tärkeimpään pakettikehityksen lähteeseen: [Bioconductorin pakettikehittäjien ohjeisiin](https://contributions.bioconductor.org/develop-overview.html) (englanniksi) ja [R Packages](https://r-pkgs.org/)-kirjaan (englanniksi).
+
+## Kädennosto {#show-of-hands}
+
+Työpajan aikana ohjaaja esittää nopeita kyllä/ei-kysymyksiä, ja kaikki vastaavat samaan aikaan:
+
+::: {.poll}
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ **Nosta kätesi** vastataksesi *kyllä* tai *tosi*.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ **Ristii kätesi** vastataksesi *ei* tai *epätosi*.
+:::
+
+Koska kaikki vastaavat, ohjaaja näkee yhdellä silmäyksellä, pitääkö edetä nopeammin, hitaammin vai pysähtyä auttamaan. Siksi nämä kysymykset eivät ole koe: vääriä vastauksia ei ole, ja vastaus *ei* on yhtä hyödyllinen kuin vastaus *kyllä*. Jotkin kysymykset kartoittavat, mitä jo osaat ennen aiheen alkua, ja toiset, jotka on merkitty *tosi vai epätosi* -kysymyksiksi, tarkistavat aiheen jälkeen, että keskeinen ajatus meni perille. Näissä ohjaaja paljastaa vastauksen, kun kaikki ovat vastanneet.
+
+::: {.instructor}
+**Ohjaajan huomautukset.** Katso jokaisen kysymyksen jälkeen huoneeseen ja sano ääneen, mitä näet, esimerkiksi "noin puolet teistä on käyttänyt gitiä aiemmin, joten käydään se läpi rauhallisesti". Käytä verkkotyöpajoissa videopuheluohjelmiston *käden nosto* -reaktiota sekä *kyllä*- ja *ei*-reaktioita. Jotkut osallistujat eivät ehkä pysty nostamaan kättään tai ristimään käsiään, tai he eivät halua tehdä niin: tarjoa vaihtoehtoja, kuten värillisiä kortteja tai chat, ja tee selväksi, että kaikki ne ovat yhtä hyviä.
+:::
+
+## Aikataulu
+
+Alla olevat ajat olettavat työpajan klo 9:00–16:45 sekä lounastauon ja kaksi lyhyttä taukoa joka päivä. Mukauta ne yleisöösi: kädennostokysymykset kertovat, minne kannattaa käyttää enemmän aikaa.
+
+**Päivä 1: funktioista paketiksi**
+
+| Aika | Jakso |
+|:-----|:------|
+| 9:00 | [Tervetuloa ja asennuksen tarkistus](#welcome) |
+| 9:30 | [R-paketit ja Bioconductor](#packages) |
+| 10:30 | *Tauko* |
+| 10:45 | [R-funktioiden kirjoittaminen](#functions) |
+| 11:30 | [Käyttäjäystävälliset funktiot: virheet, varoitukset ja viestit](#errors) |
+| 12:15 | *Lounas* |
+| 13:15 | [Paketin luominen](#create) |
+| 14:30 | *Tauko* |
+| 14:45 | [Funktioiden dokumentointi](#document) |
+| 15:45 | [Funktioiden testaaminen](#test) |
+| 16:30 | [Yhteenveto ja palaute](#wrapup-day1) |
+
+**Päivä 2: paketin jakaminen**
+
+| Aika | Jakso |
+|:-----|:------|
+| 9:00 | [Kertaus päivästä 1](#recap) |
+| 9:15 | [Git ja GitHub](#git) |
+| 10:30 | *Tauko* |
+| 10:45 | [Bioconductor-paketin ydintiedostot](#core) |
+| 12:15 | *Lounas* |
+| 13:15 | [Paketin tarkistaminen](#check) |
+| 14:15 | [GitHub Actions](#gha) |
+| 15:15 | *Tauko* |
+| 15:30 | [Dokumentaatiosivusto ja paketin pitäminen siistinä](#website) |
+| 16:15 | [Seuraavat askeleet: lähettäminen Bioconductoriin](#submission) |
+| 16:30 | [Yhteenveto ja palaute](#wrapup-day2) |
+
+[Valinnainen kolmas päivä](#day3) on tarkoitettu osallistujien oman koodin parissa työskentelyyn ohjaajien avustuksella.
+
+## Ennen työpajaa {#setup}
+
+Pyydä osallistujia valmistelemaan tietokoneensa ennen työpajaa, ja tarjoa aika ennen ensimmäistä päivää niille, joilla on ongelmia. Osallistujat tarvitsevat:
+
+* Tuoreen R-version osoitteesta [CRAN](https://cran.r-project.org/), mieluiten sen, jota Bioconductorin nykyinen julkaisu käyttää (katso [Bioconductorin asennusohjeet](https://bioconductor.org/install/)).
+* [RStudio Desktopin](https://posit.co/download/rstudio-desktop/). [Positron](https://positron.posit.co/) toimii myös useimmissa vaiheissa.
+* [gitin](https://git-scm.com/downloads) ja ilmaisen [GitHub](https://github.com/)-tilin. Kirja [Happy Git and GitHub for the useR](https://happygitwithr.com/) (englanniksi) selittää, miten git asennetaan eri käyttöjärjestelmiin.
+* `dev`-skripteissä käytettävät R-paketit, jotka voi asentaa ajamalla:
+
+```{r "setup_packages", eval = FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+BiocManager::install(c(
+    "available", "BiocCheck", "BiocStyle", "biocthis", "devtools", "knitr",
+    "pkgdown", "RefManageR", "rmarkdown", "rstudioapi", "sessioninfo",
+    "styler", "testthat", "usethis"
+))
+## Check that your Bioconductor installation is valid
+BiocManager::valid()
+```
+
+Jos yleisösi on mukavampi jollakin muulla kielellä kuin englanniksi, `dev`-skriptien kommentit ovat saatavilla useilla kielillä, esimerkiksi suomeksi komennolla `use_bioc_pkg_templates(lang = "fi")`. Katso koko lista kohdasta `?biocthis::use_bioc_pkg_templates`.
+
+::: {.instructor}
+**Ohjaajan huomautukset.** Varaa yksi avustaja jokaista 8–10 osallistujaa kohti. Avustajat kiertelevät huoneessa tai seuraavat chattia verkossa ja auttavat jumiin jääneitä osallistujia, jotta ohjaaja voi jatkaa. Sopikaa käytösäännöistä, kuten [Bioconductorin käytösäännöistä](https://bioconductor.org/about/code-of-conduct/), ja jakakaa ne ennen työpajaa.
+:::
+
+# Päivä 1: funktioista paketiksi
+
+## Tervetuloa ja asennuksen tarkistus {#welcome}
+
+*30 minuuttia.*
+
+**Tavoitteet:** tutustua yleisöön, käydä läpi käytösäännöt ja tarkistaa, että kaikkien tietokone on valmis.
+
+Esittele ohjaajat ja avustajat, aikataulu sekä [käytösäännöt](https://bioconductor.org/about/code-of-conduct/). Selitä, miten [kädennosto](#show-of-hands)-kysymykset toimivat, ja harjoitelkaa ensimmäisillä:
+
+::: {.poll}
+**Käytätkö R:ää vähintään kerran viikossa?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et.
+:::
+
+::: {.poll}
+**Oletko asentanut paketin Bioconductorista komennolla `BiocManager::install()`?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et.
+:::
+
+::: {.poll}
+**Kertoiko `BiocManager::valid()`, että asennuksesi on kelvollinen?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et tai jos et ole varma. Avustaja tulee luoksesi.
+:::
+
+## R-paketit ja Bioconductor {#packages}
+
+*60 minuuttia.*
+
+**Tavoitteet:** selittää, miksi R-paketti kannattaa tehdä, mistä R-paketti koostuu ja mikä tekee paketista Bioconductor-paketin.
+
+::: {.poll}
+**Oletko koskaan kopioinut funktion yhdestä skriptistäsi toiseen?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et.
+:::
+
+::: {.poll}
+**Oletko katsonut R-paketin lähdekoodia, esimerkiksi GitHubissa?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et.
+:::
+
+Keskeiset ajatukset:
+
+* R-paketti on vakiintunut tapa jakaa R-koodia. Se niputtaa funktiosi yhteen niiden dokumentaation, testien ja esimerkkien kanssa, ja siinä luetellaan muut paketit, joita se tarvitsee. Vaikka et koskaan jakaisi pakettia, se tekee omasta koodistasi helpommin uudelleenkäytettävää, testattavaa ja korjattavaa.
+* Näytä [R-paketin rakenne](https://r-pkgs.org/structure.html) (englanniksi): `DESCRIPTION`-tiedosto, hakemistot `R`, `man`, `tests` ja `vignettes` sekä `NAMESPACE`-tiedosto. Avaa esimerkiksi [biocthis-repositorio GitHubissa](https://github.com/lcolladotor/biocthis).
+* [Bioconductor](https://bioconductor.org/) on projekti, jossa on tuhansia R-paketteja biologisen datan analysointiin. Sen paketit noudattavat [yhteisiä ohjeita](https://contributions.bioconductor.org/develop-overview.html) (englanniksi), jotka saavat ne toimimaan hyvin yhdessä, kuten yhteisten dataluokkien käyttö, vignetten olemassaolo sekä `R CMD check`- ja `BiocCheck`-tarkistusten läpäiseminen kaikilla tuetuilla käyttöjärjestelmillä.
+* Bioconductor julkaisee uuden version kahdesti vuodessa, tyypillisesti huhtikuussa ja lokakuussa. Jokaisella paketilla on *release*-versio käyttäjille ja *devel*-versio, jossa kehittäjät työstävät seuraavaa julkaisua. Siksi pakettien versiot noudattavat [tiettyä numerointia](https://contributions.bioconductor.org/versionnum.html) (englanniksi): uudet paketit alkavat versiosta `0.99.0`.
+* `r Biocpkg("biocthis")` ei tee mitään, mitä et voisi tehdä itse. Se säästää aikaasi luomalla tiedostoja, jotka noudattavat Bioconductorin ohjeita, ja käyttää taustalla paketteja `r CRANpkg("usethis")` ja `r CRANpkg("devtools")`.
+
+::: {.poll}
+**Tosi vai epätosi: Bioconductor-pakettien on toimittava Linuxilla, macOS:llä ja Windowsilla.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos tosi.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos epätosi.
+:::
+
+<details>
+<summary>Vastaus</summary>
+Tosi, yleensä. Bioconductor rakentaa ja tarkistaa pakettinsa näillä käyttöjärjestelmillä. Paketin voi rajata vain joihinkin niistä, jos se todella tarvitsee sitä, esimerkiksi kun se riippuu ohjelmistosta, joka on olemassa vain Linuxilla, mutta tämä on poikkeus.
+</details>
+
+**Keskeiset asiat:** R-paketti on vakiintunut tapa järjestää ja jakaa R-koodia, ja Bioconductor-paketit noudattavat lisäohjeita, jotta ne toimivat hyvin yhdessä.
+
+## R-funktioiden kirjoittaminen {#functions}
+
+*45 minuuttia.*
+
+**Tavoitteet:** kirjoittaa R-funktio, jolla on argumentteja ja oletusarvoja, ja saada se toimimaan vektoreiden kanssa.
+
+::: {.poll}
+**Oletko kirjoittanut oman R-funktion?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et vielä.
+:::
+
+::: {.poll}
+**Oletko kirjoittanut R-funktion, jonka argumentilla on oletusarvo?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et vielä.
+:::
+
+Työpajan kulkeva esimerkki on funktio, joka laskee G- ja C-emästen osuuden eli *GC-pitoisuuden* DNA-sekvensseistä. Aloita yksinkertaisimmalla toimivalla versiolla:
+
+```{r "gc_v1"}
+gc_content <- function(sequence) {
+    bases <- strsplit(sequence, "")[[1]]
+    sum(bases %in% c("G", "C")) / length(bases)
+}
+gc_content("ATGCGC")
+```
+
+Pyydä sitten osallistujia etsimään syötteitä, joilla funktio ei toimi odotetulla tavalla:
+
+```{r "gc_v1_problems"}
+## Pienet kirjaimet eivät tule lasketuiksi
+gc_content("atgcgc")
+## Vain ensimmäistä sekvenssiä käytetään
+gc_content(c("ATGC", "GGGG"))
+```
+
+Korjaa nämä ongelmat muuttamalla kirjainkoko funktiolla `toupper()` ja laskemalla jokaisen sekvenssin GC-pitoisuus funktiolla `vapply()`. Selitä, miksi `vapply()` on turvallisempi kuin `sapply()`: se palauttaa aina pyytämäsi tyypin ja pituuden. Lisää toinen argumentti oletusarvolla näyttääksesi, miten oletusarvot toimivat:
+
+```{r "gc_v2"}
+gc_content <- function(sequences, percent = FALSE) {
+    bases <- strsplit(toupper(sequences), "")
+    gc <- vapply(bases, function(b) {
+        sum(b %in% c("G", "C")) / length(b)
+    }, numeric(1))
+    if (percent) {
+        gc <- gc * 100
+    }
+    gc
+}
+gc_content(c(seq1 = "atgcgc", seq2 = "GGGG"))
+gc_content(c(seq1 = "atgcgc", seq2 = "GGGG"), percent = TRUE)
+```
+
+::: {.challenge}
+**Harjoitus (10 minuuttia).** Mitä `gc_content()` palauttaa tyhjälle sekvenssille `""`? Entä luvulle `1234`? Kirjoita muistiin, mitä haluaisit sen palauttavan.
+
+<details>
+<summary>Ratkaisu</summary>
+`gc_content("")` palauttaa `NaN`, koska se jakaa 0:n 0:lla. `gc_content(1234)` palauttaa `0`: R muuttaa luvun tekstiksi `"1234"`, jossa ei ole G- eikä C-emäksiä. Kumpikaan tulos ei kerro käyttäjälle, että jokin on vialla, mikä on seuraavan jakson aihe.
+</details>
+:::
+
+Muita mainitsemisen arvoisia aiheita yleisöstä riippuen: funktiot palauttavat viimeisen lausekkeensa arvon, argumentit voidaan yhdistää nimen tai sijainnin perusteella, ja funktion sisällä luodut oliot ovat olemassa vain sen sisällä. [R for Data Sciencen funktioita käsittelevä luku](https://r4ds.hadley.nz/functions.html) ja [Advanced R:n funktioita käsittelevä luku](https://adv-r.hadley.nz/functions.html), molemmat englanniksi, selittävät nämä ajatukset.
+
+**Keskeiset asiat:** funktioiden avulla voit käyttää koodia uudelleen. Anna niille selkeät nimet ja järkevät oletusarvot argumenteille, ja saa ne toimimaan vektoreiden kanssa.
+
+## Käyttäjäystävälliset funktiot: virheet, varoitukset ja viestit {#errors}
+
+*45 minuuttia.*
+
+**Tavoitteet:** tarkistaa funktion syötteet ja kirjoittaa virhe-, varoitus- ja tiedotusviestit, jotka auttavat käyttäjiä korjaamaan ongelman.
+
+::: {.poll}
+**Oletko nähnyt R:n virheilmoituksen, jota et ymmärtänyt?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et.
+:::
+
+::: {.poll}
+**Oletko käyttänyt funktiota `stop()` tai `stopifnot()` omassa koodissasi?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et.
+:::
+
+R:ssä on kolmenlaisia ehtoja (conditions), joilla funktiot viestivät käyttäjille:
+
+* **Virheet** pysäyttävät funktion, koska se ei voi jatkaa. Esimerkiksi syötteen tyyppi on väärä.
+* **Varoitukset** antavat funktion jatkaa, mutta kertovat käyttäjälle, että jokin voi olla pielessä. Esimerkiksi joitakin arvoja ohitettiin.
+* **Viestit** antavat tietoa, kuten edistymispäivityksiä. Käyttäjät voivat kytkeä ne pois funktiolla `suppressMessages()`.
+
+Hyvä virheilmoitus kertoo, mikä ongelma on, missä se on ja mahdollisuuksien mukaan miten se korjataan. [Tidyverse-tyyliopas virheilmoituksille](https://style.tidyverse.org/errors.html) (englanniksi) antaa monia esimerkkejä. Paketit `r CRANpkg("cli")` ja `r CRANpkg("rlang")` helpottavat tällaisten viestien kirjoittamista: `cli::cli_abort()`, `cli::cli_warn()` ja `cli::cli_inform()` muotoilevat viestit, esimerkiksi `{.arg sequences}` argumenttien nimille, ja muuttavat `{?s}` monikoksi tarvittaessa. `rlang::arg_match()` tarkistaa, että argumentti on yksi vaihtoehtojoukon arvoista.
+
+Tässä on `gc_content()`-versio, joka tarkistaa syötteensä:
+
+```{r "gc_v3"}
+gc_content <- function(sequences, type = c("proportion", "percent")) {
+    type <- rlang::arg_match(type)
+    if (!is.character(sequences)) {
+        cli::cli_abort(c(
+            "{.arg sequences} must be a character vector.",
+            "x" = "You supplied an object of class {.cls {class(sequences)}}."
+        ))
+    }
+    sequences <- toupper(sequences)
+    invalid <- grepl("[^ACGTN]", sequences)
+    if (any(invalid)) {
+        cli::cli_abort(c(
+            "{.arg sequences} can only use the letters A, C, G, T, and N.",
+            "x" = "{sum(invalid)} sequence{?s} ha{?s/ve} other characters."
+        ))
+    }
+    has_n <- grepl("N", sequences)
+    if (any(has_n)) {
+        cli::cli_warn("Ignoring the N bases of {sum(has_n)} sequence{?s}.")
+    }
+    bases <- strsplit(sequences, "")
+    gc <- vapply(bases, function(b) {
+        b <- b[b != "N"]
+        sum(b %in% c("G", "C")) / length(b)
+    }, numeric(1))
+    if (type == "percent") {
+        gc <- gc * 100
+    }
+    gc
+}
+```
+
+Näytä viestit, jotka käyttäjät nyt saavat:
+
+```{r "gc_v3_errors", error = TRUE}
+gc_content(c(seq1 = "ATGC", seq2 = "GGNN"))
+gc_content(1234)
+gc_content(c("ATGC", "ATXG", "hello"))
+gc_content("ATGC", type = "percentage")
+```
+
+Vertaa niitä `stopifnot()`-funktion viesteihin, jotka ovat lyhyitä mutta usein vaikeammin ymmärrettäviä:
+
+```{r "stopifnot", error = TRUE}
+gc_content_short <- function(sequences) {
+    stopifnot(is.character(sequences))
+    sequences
+}
+gc_content_short(1234)
+```
+
+Funktion `cli::cli_abort()` virheillä on luokka `rlang_error`, minkä ansiosta muu koodi voi käsitellä niitä tarkoituksella. Esimerkiksi `tryCatch()` voi palauttaa oletusarvon:
+
+```{r "trycatch"}
+tryCatch(gc_content(1234), error = function(e) NA_real_)
+```
+
+::: {.challenge}
+**Harjoitus (15 minuuttia).** Muuta `gc_content()`-funktiota niin, että tyhjä sekvenssi `""` tai sekvenssi, jossa on vain N-emäksiä, antaa informatiivisen varoituksen ja palauttaa `NaN`:n sijaan `NA`:n.
+
+<details>
+<summary>Ratkaisu</summary>
+Yksi vaihtoehto on lisätä nämä rivit `gc`:n laskemisen jälkeen:
+
+```r
+empty <- is.nan(gc)
+if (any(empty)) {
+    cli::cli_warn(
+        "{sum(empty)} sequence{?s} ha{?s/ve} no A, C, G, or T bases, so the
+        GC content is {.val {NA}}."
+    )
+    gc[empty] <- NA_real_
+}
+```
+</details>
+:::
+
+::: {.poll}
+**Tosi vai epätosi: käyttäjät voivat piilottaa varoitukset funktiolla `suppressMessages()`.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos tosi.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos epätosi.
+:::
+
+<details>
+<summary>Vastaus</summary>
+Epätosi. `suppressMessages()` piilottaa viestit ja `suppressWarnings()` piilottaa varoitukset. Siksi varoituksia kannattaa käyttää vain asioihin, jotka käyttäjien täytyy tietää.
+</details>
+
+Lisätietoja löydät [Advanced R:n ehtoja käsittelevästä luvusta](https://adv-r.hadley.nz/conditions.html) (englanniksi) ja [clin dokumentaatiosta](https://cli.r-lib.org/articles/semantic-cli.html) (englanniksi).
+
+**Keskeiset asiat:** tarkista funktioidesi syötteet ajoissa. Kirjoita virheilmoitukset, jotka selittävät, mikä meni pieleen ja miten se korjataan. Käytä varoituksia säästeliäästi ja viestejä tietoon, jonka käyttäjät voivat kytkeä pois.
+
+## Paketin luominen {#create}
+
+*75 minuuttia.*
+
+**Tavoitteet:** luoda R-paketti `dev`-skripteillä, lisätä siihen funktio ja ladata se.
+
+::: {.poll}
+**Oletko aiemmin luonut RStudio-projektin?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et.
+:::
+
+Jokainen osallistuja luo oman pakettinsa. Alla olevissa esimerkeissä paketin nimenä on `gcDemo`: jokaisen osallistujan tulee valita oma nimensä. Seuraa [ensimmäistä `dev`-skriptiä](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_dev_scripts_fi.html#create-pkg), `01_create_pkg.R`, jonka saat ajamalla `biocthis::use_bioc_pkg_templates()` missä tahansa RStudio-projektissa. Se näyttää, miten:
+
+```{r "create_package", eval = FALSE}
+## Check that nobody else is using your package name
+available::available("gcDemo")
+## Create the package, which opens a new RStudio window
+usethis::create_package("gcDemo")
+## In the new window: create the dev scripts inside your package
+biocthis::use_bioc_pkg_templates()
+```
+
+Selitä, että `r CRANpkg("usethis")`-funktiot muokkaavat *aktiivista projektia*, eli RStudiossa avoinna olevaa pakettia, ja että `dev`-hakemisto ei ole osa pakettia.
+
+Lisää seuraavaksi edellisen jakson `gc_content()`-funktio. Täytä sitten `DESCRIPTION`-tiedosto Bioconductorin kentillä ja ilmoita paketit, joita `gc_content()` käyttää:
+
+```{r "add_function", eval = FALSE}
+## Create R/gc_content.R and paste the function there
+usethis::use_r("gc_content")
+## Fill in the DESCRIPTION file with Bioconductor-friendly defaults
+biocthis::use_bioc_description()
+## gc_content() uses cli and rlang
+usethis::use_package("cli")
+usethis::use_package("rlang")
+## Load all the functions of your package, as if it were installed
+devtools::load_all()
+gc_content("ATGC")
+```
+
+Vaihe `biocthis::use_bioc_description()` on peräisin kolmannesta `dev`-skriptistä, [`03_core_files.R`](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_dev_scripts_fi.html#core-files). Teemme sen nyt, jotta pakettisi on valmis seuraavia jaksoja varten. Avaa `DESCRIPTION`-tiedosto ja käy jokainen kenttä läpi osallistujien kanssa: [R Packagesin DESCRIPTION-luku](https://r-pkgs.org/description.html) (englanniksi) ja [Bioconductorin DESCRIPTION-ohjeet](https://contributions.bioconductor.org/description.html) (englanniksi) selittävät ne. Selitä erityisesti ero kenttien `Imports`, joka on pakettisi tarvitsemille paketeille, ja `Suggests`, joka on vain esimerkeissä, testeissä tai vignetteissä käytettäville paketeille, välillä.
+
+::: {.challenge}
+**Harjoitus (15 minuuttia).** Muokkaa `DESCRIPTION`-tiedostosi kenttiä `Title`, `Description` ja `Authors@R`. Aja sitten `devtools::load_all()` ja käytä `gc_content()`-funktiota.
+:::
+
+::: {.poll}
+**Tosi vai epätosi: `devtools::load_all()` asentaa pakettisi.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos tosi.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos epätosi.
+:::
+
+<details>
+<summary>Vastaus</summary>
+Epätosi. `devtools::load_all()` lataa koodisi nykyisen version R-istuntoosi, mikä on nopeampaa muutosten kokeilemiseen. Asenna pakettisi komennolla `devtools::install()`.
+</details>
+
+**Keskeiset asiat:** `dev`-skriptit opastavat paketin luomisessa. Funktiosi sijaitsevat `R`-hakemistossa, ja `DESCRIPTION`-tiedosto kuvaa pakettisi ja sen tarvitsemat paketit.
+
+## Funktioiden dokumentointi {#document}
+
+*60 minuuttia.*
+
+**Tavoitteet:** kirjoittaa funktioille ohjesivut paketilla `r CRANpkg("roxygen2")` ja viedä (export) funktiot, joita käyttäjät tarvitsevat.
+
+::: {.poll}
+**Oletko lukenut funktion ohjesivun komennolla `?`, kuten `?mean`?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et.
+:::
+
+::: {.poll}
+**Oletko kirjoittanut ohjesivun jollekin funktiollesi?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et vielä.
+:::
+
+Paketin `r CRANpkg("roxygen2")` avulla kirjoitat funktion dokumentaation kommentteihin, jotka alkavat merkeillä `#'`, heti funktion yläpuolelle. RStudiossa aseta kursori funktion sisään ja aloita valinnalla *Code* > *Insert Roxygen Skeleton*. Esimerkiksi:
+
+```{r "roxygen", eval = FALSE}
+#' Compute the GC content of DNA sequences
+#'
+#' Computes the proportion of G and C bases of each DNA sequence, ignoring the
+#' N bases.
+#'
+#' @param sequences A `character()` vector of DNA sequences that only use the
+#' letters A, C, G, T, and N, in upper or lower case.
+#' @param type A `character(1)`: `"proportion"` (the default) or `"percent"`.
+#'
+#' @return A `numeric()` vector with the GC content of each sequence.
+#' @export
+#'
+#' @examples
+#' gc_content(c(seq1 = "ATGC", seq2 = "GGCC"))
+#' gc_content("ATGC", type = "percent")
+gc_content <- function(sequences, type = c("proportion", "percent")) {
+    ## The code of the function
+}
+```
+
+Luo sitten ohjesivu ja päivitä `NAMESPACE`-tiedosto:
+
+```{r "document", eval = FALSE}
+devtools::document()
+?gc_content
+```
+
+Selitä, että `@export` lisää funktion `NAMESPACE`-tiedostoon, jossa luetellaan funktiot, joita käyttäjät voivat kutsua komennon `library(gcDemo)` jälkeen. Funktiot ilman `@export`-merkintää ovat sisäisiä: pakettisi voi käyttää niitä, mutta käyttäjät eivät näe niitä. Bioconductor odottaa, että viedyillä funktioillasi on ohjesivuilla esimerkkejä, jotka toimivat. [R Packagesin funktioiden dokumentointia käsittelevä luku](https://r-pkgs.org/man.html) (englanniksi) selittää `r CRANpkg("roxygen2")`:n tarkemmin.
+
+::: {.challenge}
+**Harjoitus (20 minuuttia).** Dokumentoi `gc_content()`-funktiosi esimerkki mukaan lukien. Aja `devtools::document()`, avaa sen ohjesivu ja aja esimerkki ohjesivun alareunan *Run examples* -linkillä.
+:::
+
+**Keskeiset asiat:** dokumentoi funktiosi koodin viereen paketilla `r CRANpkg("roxygen2")` ja aja `devtools::document()` aina, kun muutat tätä dokumentaatiota. Vie vain ne funktiot, joita käyttäjät tarvitsevat.
+
+## Funktioiden testaaminen {#test}
+
+*45 minuuttia.*
+
+**Tavoitteet:** kirjoittaa yksikkötestejä paketilla `r CRANpkg("testthat")` ja ajaa ne.
+
+::: {.poll}
+**Oletko funktiota muutettuasi koskaan rikkonut jotain, mikä ennen toimi?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et.
+:::
+
+Yksikkötestit ovat pieniä koodinpätkiä, jotka tarkistavat, että funktiosi antavat odottamasi tulokset. Kun ne on tehty, voit muuttaa koodiasi ja ajaa testit varmistaaksesi, ettet rikkonut mitään. Ne ovat myös hyvä paikka säilyttää löytämäsi ja korjaamasi ongelmat, jotta ne eivät palaa.
+
+```{r "testthat", eval = FALSE}
+## Set up testthat for your package
+usethis::use_testthat()
+## Create tests/testthat/test-gc_content.R
+usethis::use_test("gc_content")
+```
+
+Kirjoittakaa ensimmäiset testit yhdessä:
+
+```{r "test_example", eval = FALSE}
+test_that("gc_content() computes the GC content", {
+    expect_equal(gc_content("GGCC"), 1)
+    expect_equal(
+        gc_content(c(a = "ATGC", b = "aaaa")),
+        c(a = 0.5, b = 0)
+    )
+    expect_equal(gc_content("ATGC", type = "percent"), 50)
+})
+
+test_that("gc_content() gives informative errors and warnings", {
+    expect_error(gc_content(1234), class = "rlang_error")
+    expect_error(gc_content("hello"), "can only use the letters")
+    expect_warning(gc_content("GGNN"), "Ignoring the N bases")
+})
+```
+
+Aja pakettisi testit komennolla `devtools::test()`. Muuta sitten tarkoituksella jotain `gc_content()`-funktiossa, esimerkiksi poistamalla `toupper()`, ja aja testit uudelleen nähdäksesi niiden epäonnistuvan. [R Packagesin testausta käsittelevä luku](https://r-pkgs.org/testing-basics.html) (englanniksi) selittää, miten testit järjestetään.
+
+::: {.challenge}
+**Harjoitus (15 minuuttia).** Lisää testi [edellisen jakson](#errors) harjoituksen tapaukselle: tyhjän sekvenssin `""` pitäisi palauttaa `NA` varoituksen kera. Läpäiseekö testisi?
+:::
+
+::: {.poll}
+**Tosi vai epätosi: jos kaikki testisi läpäistään, paketissasi ei ole bugeja.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos tosi.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos epätosi.
+:::
+
+<details>
+<summary>Vastaus</summary>
+Epätosi. Testit tarkistavat vain tapaukset, joita olet ajatellut. Lisää testi aina, kun löydät bugin, jotta testisi paranevat ajan myötä.
+</details>
+
+**Keskeiset asiat:** yksikkötestit tarkistavat, että funktiosi toimivat odotetusti, ja antavat sinun muuttaa koodiasi luottavaisin mielin. Lisää testi jokaiselle korjaamallesi bugille.
+
+## Yhteenveto ja palaute {#wrapup-day1}
+
+*15 minuuttia.*
+
+Tee yhteenveto siitä, mitä kaikki tekivät tänään: skriptissä olevasta funktiosta pakettiin, jossa on dokumentaatio ja testit. Pyydä kaikkia kirjoittamaan muistiin yksi asia, joka meni hyvin, ja yksi asia, jota voisi parantaa, paperille tai anonyymiin verkkolomakkeeseen. Lue ne ennen toista päivää ja aloita päivä 2 kertomalla, mitä aiot muuttaa.
+
+::: {.poll}
+**Päätitkö päivän paketilla, joka läpäisee testinsä?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et. Sinulla on huomenna aamulla aikaa ottaa kiinni.
+:::
+
+# Päivä 2: paketin jakaminen
+
+## Kertaus päivästä 1 {#recap}
+
+*15 minuuttia.*
+
+Käykää läpi päivän 1 palaute. Kerratkaa sitten pääajatukset näillä kysymyksillä:
+
+::: {.poll}
+**Tosi vai epätosi: `usethis::use_package("cli")` lisää `cli`:n `DESCRIPTION`-tiedostosi `Imports`-kenttään.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos tosi.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos epätosi.
+:::
+
+<details>
+<summary>Vastaus</summary>
+Tosi. Se on oletus. Komennolla `usethis::use_package("cli", type = "Suggests")` se lisää sen sen sijaan `Suggests`-kenttään.
+</details>
+
+::: {.poll}
+**Tosi vai epätosi: `devtools::document()` täytyy ajaa, kun funktion `#'`-kommentteja on muutettu.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos tosi.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos epätosi.
+:::
+
+<details>
+<summary>Vastaus</summary>
+Tosi. Muuten ohjesivusi ja `NAMESPACE`-tiedostosi eivät muutu.
+</details>
+
+## Git ja GitHub {#git}
+
+*75 minuuttia.*
+
+**Tavoitteet:** asettaa pakettisi versionhallintaan gitillä ja jakaa se GitHubissa.
+
+::: {.poll}
+**Oletko käyttänyt gitiä aiemmin?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et.
+:::
+
+::: {.poll}
+**Onko sinulla GitHub-tili?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos ei. Luo sellainen nyt osoitteessa <https://github.com/signup>, ja avustaja tulee katsomaan, miten sujuu.
+:::
+
+Keskeiset ajatukset:
+
+* git säilyttää tiedostojesi historian. Jokainen *commit* on tilannekuva tiedostoistasi viestin kera, joka selittää, mitä muuttui. Voit palata mihin tahansa commitiin.
+* GitHub isännöi git-repositorioita verkossa, joten voit jakaa pakettisi, varmuuskopioida sen ja tehdä yhteistyötä muiden kanssa issuejen ja pull requestien kautta.
+* Myös Bioconductor käyttää gitiä: kun pakettisi on hyväksytty, teet *push*-komennon Bioconductorin git-palvelimelle, ja voit pitää GitHubin synkronoituna sen kanssa.
+
+Seuraa [toista `dev`-skriptiä](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_dev_scripts_fi.html#git-github-setup), `02_git_github_setup.R`. Se jättää `*.Rproj`-tiedostot huomiotta, koska Bioconductor ei salli niitä, tekee ensimmäisen commitisi, nimeää päähaaran (*branch*) uudelleen `devel`-nimiseksi kuten Bioconductor ja luo GitHub-repositoriosi:
+
+```{r "git_github", eval = FALSE}
+usethis::use_git_ignore("*.Rproj")
+usethis::use_git()
+usethis::git_default_branch_rename(to = "devel")
+## Create a GitHub personal access token (PAT) and save it
+usethis::create_github_token()
+gitcreds::gitcreds_set()
+## Create the GitHub repository
+usethis::use_github()
+```
+
+::: {.instructor}
+**Ohjaajan huomautukset.** GitHubin henkilökohtaisen käyttöoikeustunnuksen (personal access token) asettaminen on kohta, jossa osallistujat jäävät useimmin jumiin. Varaa avustajat valmiiksi ja ohjaa osallistujat [usethisin git-tunnistetietoja käsittelevään artikkeliin](https://usethis.r-lib.org/articles/git-credentials.html) (englanniksi) ja kirjaan [Happy Git and GitHub for the useR](https://happygitwithr.com/) (englanniksi). Muistuta osallistujia, etteivät he koskaan jaa tunnustaan, esimerkiksi chatissa.
+:::
+
+Näytä sykli, jota osallistujat toistavat tästä eteenpäin: muuta joitakin tiedostoja, katso muutokset RStudion *Git*-ruudusta, tee niistä commit mielekkään viestin kera ja tee push GitHubiin. Katso sitten commit GitHubin verkkosivulta.
+
+::: {.challenge}
+**Harjoitus (15 minuuttia).** Paranna `gc_content()`-funktion ohjesivua, aja `devtools::document()` ja tee commit ja push muutoksistasi. Etsi sitten commitisi GitHubista ja katso, mitkä rivit muuttuivat.
+:::
+
+::: {.poll}
+**Näetkö pakettisi GitHubissa?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et. Avustaja tulee luoksesi.
+:::
+
+**Keskeiset asiat:** git säilyttää pakettisi historian, ja GitHubin avulla voit jakaa sen. Tee commit usein ja kirjoita viestit, jotka selittävät, miksi muutit jotain.
+
+## Bioconductor-paketin ydintiedostot {#core}
+
+*90 minuuttia.*
+
+**Tavoitteet:** lisätä tiedostot, joita käyttäjät ja Bioconductor odottavat paketilta: README, NEWS-tiedosto, vignette, viittausohje ja tietoa osallistujille.
+
+::: {.poll}
+**Oletko lukenut paketin vignetten, esimerkiksi komennolla `browseVignettes()`?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et.
+:::
+
+Seuraa [kolmatta `dev`-skriptiä](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_dev_scripts_fi.html#core-files), `03_core_files.R`, GitHub Actions -vaiheeseen asti, joka on myöhemmän jakson aihe. Käytä suurin osa ajasta vignetteen:
+
+* **`README.Rmd`**, jonka luo `biocthis::use_bioc_readme_rmd()`, on pakettisi etusivu GitHubissa. Muokkaat `README.Rmd`-tiedostoa ja luot `README.md`:n komennolla `devtools::build_readme()`.
+* **`NEWS.md`**, jonka luo `biocthis::use_bioc_news_md()`, kertoo käyttäjille, mikä muuttui kussakin versiossa, [Bioconductorin odottamassa muodossa](https://contributions.bioconductor.org/news.html) (englanniksi).
+* **Vignette**, jonka luo `biocthis::use_bioc_vignette()`, on pitkämuotoinen opas, joka näyttää, miten pakettiasi käytetään analyysissa. Bioconductor vaatii vähintään yhden vignetten. Selitä, miten se yhdistää tekstiä ja R-koodia, joka ajetaan aina, kun vignette rakennetaan, ja miten muihin paketteihin viitataan. [Bioconductorin vignette-ohjeet](https://contributions.bioconductor.org/docs.html#vignettes) (englanniksi) kuvaavat, mitä sen tulisi sisältää.
+* **Viittausohje**, jonka luo `biocthis::use_bioc_citation()`, kertoo käyttäjille, miten pakettiisi viitataan komennolla `citation("gcDemo")`.
+* **Yhteisötiedostot**, jotka luovat `biocthis::use_bioc_coc()`, `biocthis::use_bioc_support()`, `biocthis::use_bioc_issue_template()` ja `biocthis::use_bioc_feature_request_template()`, kertovat ihmisille, miten pyytää apua, ilmoittaa bugeista ja osallistua.
+* **Merkit (badges)**, jotka luovat `biocthis::use_bioc_badges()` ja muut funktiot, näyttävät pakettisi tilan README-tiedostosi alussa.
+
+::: {.challenge}
+**Harjoitus (30 minuuttia).** Kirjoita paketillesi lyhyt vignette, jossa on yksi esimerkki `gc_content()`-funktion käytöstä muutamalle DNA-sekvenssille. Rakenna se komennolla `devtools::build_rmd("vignettes/gcDemo.Rmd")`, katso tulos ja tee commit ja push muutoksistasi.
+:::
+
+::: {.poll}
+**Tosi vai epätosi: vignettesi koodi ajetaan aina, kun pakettisi tarkistetaan.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos tosi.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos epätosi.
+:::
+
+<details>
+<summary>Vastaus</summary>
+Tosi. Siksi vignetit ovat myös eräänlainen testi: jos muutos rikkoo vignettesi, `R CMD check` epäonnistuu.
+</details>
+
+**Keskeiset asiat:** README, NEWS-tiedosto, vignette ja viittausohje auttavat käyttäjiä löytämään, käyttämään ja siteeraamaan pakettiasi. Bioconductor vaatii vignetten, ja sen koodi ajetaan aina, kun pakettisi tarkistetaan.
+
+## Paketin tarkistaminen {#check}
+
+*60 minuuttia.*
+
+**Tavoitteet:** ajaa `R CMD check` ja `BiocCheck` ja korjata niiden löytämät ongelmat.
+
+::: {.poll}
+**Oletko kuullut `R CMD check` -komennosta?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et.
+:::
+
+`R CMD check` on R-pakettien vakiotarkistus. Se asentaa pakettisi, ajaa esimerkkisi, testisi ja vignettisi ja tarkistaa, että dokumentaatiosi vastaa koodiasi, muiden [monien tarkistusten](https://r-pkgs.org/R-CMD-check.html) (englanniksi) ohella. `r Biocpkg("BiocCheck")` lisää Bioconductor-kohtaiset tarkistukset, kuten vignetten ja `NEWS`-tiedoston olemassaolon sekä [Bioconductorin koodaustyyliä](https://contributions.bioconductor.org/r-code.html) (englanniksi) noudattavan koodin. Molemmat raportoivat tuloksensa *ERROR*-, *WARNING*- ja *NOTE*-merkintöinä.
+
+```{r "check", eval = FALSE}
+## R CMD check
+devtools::check()
+## Bioconductor-specific checks
+BiocCheck::BiocCheck()
+```
+
+Käykää yhden osallistujan paketin tulokset läpi näytöltä ja näytä, miten yleisimmät ongelmat korjataan: puuttuva paketti `DESCRIPTION`-tiedostossa, esimerkki, joka ei toimi, ja yli 80 merkin pituiset rivit. Koodityylin osalta näytä `styler::style_pkg(transformers = biocthis::bioc_style())` [neljännestä `dev`-skriptistä](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_dev_scripts_fi.html#update).
+
+::: {.challenge}
+**Harjoitus (25 minuuttia).** Aja `devtools::check()` ja `BiocCheck::BiocCheck()` paketillesi. Korjaa niin monta ongelmaa kuin pystyt, ERROReista alkaen, ja tee commit ja push muutoksistasi.
+:::
+
+::: {.poll}
+**Päättyikö `devtools::check()` ilman ERROReja tai WARNINGeja?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos ei. Kerro meille, mihin ongelmaan olet jäänyt jumiin.
+:::
+
+**Keskeiset asiat:** `R CMD check` ja `BiocCheck` löytävät ongelmat ennen kuin käyttäjäsi tai Bioconductorin arvioijat löytävät ne. Korjaa ensin ERRORit ja WARNINGit.
+
+## GitHub Actions {#gha}
+
+*60 minuuttia.*
+
+**Tavoitteet:** selittää, mitä GitHub Actions on, ja ottaa käyttöön `r Biocpkg("biocthis")`-paketin Bioconductor-yhteensopivat työnkulut.
+
+::: {.poll}
+**Oletko nähnyt vihreän valintamerkin tai punaisen ristin commitin vieressä GitHubissa?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et.
+:::
+
+Keskeiset ajatukset:
+
+* [GitHub Actions](https://docs.github.com/en/actions) ajaa koodia GitHubin tietokoneilla, kun repositoriossasi tapahtuu jotain, kuten push. Se on ilmainen julkisille repositorioille.
+* *Työnkulku* (workflow) on YAML-tiedosto hakemistossa `.github/workflows`, joka kertoo, milloin ajetaan (`on:`), millä tietokoneilla (`runs-on:`) ja mitkä *vaiheet* ajetaan. Avaa yksi ja käy nämä osat läpi.
+* Pakettisi tarkistaminen jokaisella pushilla tarkoittaa, että löydät ongelmat heti kun ne syntyvät, Linuxilla, macOS:llä ja Windowsilla, vaikka sinulla olisi käytössäsi vain yksi näistä.
+
+`r Biocpkg("biocthis")`-paketissa on kaksi työnkulkua. `biocthis::use_bioc_github_action()` luo tiedoston `.github/workflows/check-bioc.yml`, joka ajaa `R CMD check`- ja `BiocCheck`-tarkistukset Bioconductorin release- tai devel-versioilla ja voi laskea testikattavuutesi, julkaista dokumentaatiosivustosi ja rakentaa Docker-kuvan. `biocthis::use_bioc_runiverse_action()` luo tiedoston `.github/workflows/r-universe.yml`, joka ajaa saman prosessin, jonka [R-universe](https://docs.r-universe.dev/bioconductor/index.html) (englanniksi) ajaa Bioconductor-paketeille, kuten [Bioconductorin ohjeet](https://contributions.bioconductor.org/build-check-bioccheck.html) (englanniksi) ehdottavat. Voit käyttää molempia.
+
+```{r "gha", eval = FALSE}
+## The workflow used in the dev scripts
+biocthis::use_bioc_github_action(pkgdown = TRUE, testthat = TRUE)
+## The R-universe workflow
+biocthis::use_bioc_runiverse_action()
+```
+
+Avaa `check-bioc.yml` ja selitä tiedoston alussa olevat asetukset, kuten `check_os`, jota voit muokata myöhemmin. [Pääasiallisen vignetten GitHub Actions -osio](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_fi.html#use_bioc_github_action) selittää tämän työnkulun jokaisen ominaisuuden. Seuraa sitten `dev`-skriptin vaiheita: ota käyttöön *Read and write permissions* repositoriosi *Actions*-asetuksissa, jotta työnkulku voi julkaista sivustosi, lisää merkki README-tiedostoosi ja tee commit ja push.
+
+::: {.challenge}
+**Harjoitus (20 minuuttia).** Tee push työnkuluistasi GitHubiin ja avaa repositoriosi *Actions*-välilehti. Kun ne ovat käynnissä, napsauta vaihetta nähdäksesi sen tulosteen. Läpäisivätkö ne? Jos eivät, löydätkö virheen tulosteesta?
+:::
+
+::: {.poll}
+**Tosi vai epätosi: GitHub Actions ajaa tarkistukset vain siinä tietokoneessa, jolta teet pushin.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos tosi.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos epätosi.
+:::
+
+<details>
+<summary>Vastaus</summary>
+Epätosi. Ne ajetaan GitHubin tietokoneilla, minkä vuoksi ne voivat tarkistaa pakettisi käyttöjärjestelmillä, joita sinulla ei ole.
+</details>
+
+**Keskeiset asiat:** GitHub Actions tarkistaa pakettisi automaattisesti jokaisella pushilla kaikilla Bioconductorin tukemilla käyttöjärjestelmillä. `r Biocpkg("biocthis")` luo työnkulut, jotka noudattavat Bioconductorin asetuksia.
+
+## Dokumentaatiosivusto ja paketin pitäminen siistinä {#website}
+
+*45 minuuttia.*
+
+**Tavoitteet:** luoda dokumentaatiosivusto paketilla `r CRANpkg("pkgdown")` ja oppia rutiini, jota noudatetaan ennen jokaista commitia.
+
+::: {.poll}
+**Oletko käynyt R-paketin dokumentaatiosivustolla, kuten <https://lcolladotor.github.io/biocthis/>?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et.
+:::
+
+`r CRANpkg("pkgdown")` muuttaa README-tiedostosi, ohjesivusi, vignettesi ja NEWS-tiedostosi verkkosivustoksi. `dev`-skripti julkaisee sen kerran omalta tietokoneeltasi, ja siitä lähtien GitHub Actions -työnkulku päivittää sen jokaisella pushilla `devel`-haaraasi (branch):
+
+```{r "pkgdown", eval = FALSE}
+## Use the Bioconductor colors for your website
+biocthis::use_bioc_pkgdown_css()
+## Install your package and deploy the website once. Commit your changes first!
+devtools::install()
+pkgdown::deploy_to_branch()
+```
+
+Näytä sitten [neljäs `dev`-skripti](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_dev_scripts_fi.html#update), `04_update.R`, jota osallistujat käyttävät monta kertaa: muotoile koodisi, päivitä dokumentaatiosi ja tarkista pakettisi ennen commitia. [R Packagesin verkkosivustoa käsittelevässä luvussa](https://r-pkgs.org/website.html) (englanniksi) on lisätietoja paketista `r CRANpkg("pkgdown")`.
+
+::: {.poll}
+**Voitko avata pakettisi dokumentaatiosivuston?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et. Tarkista repositoriosi asetuksista, että GitHub Pages käyttää `gh-pages`-haaraa (branch).
+:::
+
+**Keskeiset asiat:** dokumentaatiosivusto helpottaa pakettisi löytämistä ja käyttöä, ja GitHub Actions pitää sen ajan tasalla. Muotoile, dokumentoi ja tarkista pakettisi ennen jokaista commitia.
+
+## Seuraavat askeleet: lähettäminen Bioconductoriin {#submission}
+
+*15 minuuttia.*
+
+**Tavoitteet:** tietää, mitä tapahtuu, kun lähetät paketin Bioconductoriin, ja mistä saa apua.
+
+::: {.poll}
+**Aiotko lähettää paketin Bioconductoriin seuraavan vuoden aikana?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et.
+:::
+
+Käykää läpi [lähetysprosessi](https://contributions.bioconductor.org/submission-overview.html) (englanniksi): avaat issuen [Bioconductor Contributions -repositoriossa](https://github.com/Bioconductor/Contributions), arvioija tarkistaa pakettisi ohjeita vastaan ja ehdottaa muutoksia, ja kun paketti on hyväksytty, se on osa seuraavaa Bioconductor-julkaisua. Varmista ennen lähettämistä, että `R CMD check` ja `BiocCheck` läpäistään ja että pakettisi käyttää datalleen mahdollisuuksien mukaan olemassa olevia Bioconductor-luokkia, kuten `SummarizedExperiment`. Lähettämisen jälkeen ylläpidät pakettiasi: vastaat kysymyksiin [Bioconductor Support Sitella](https://support.bioconductor.org/) ja pidät sen toimivana jokaisen uuden julkaisun kanssa.
+
+Muita paikkoja avun saamiseen ovat [Bioconductor Slack](https://slack.bioconductor.org/) ja [bioc-devel-postituslista](https://stat.ethz.ch/mailman/listinfo/bioc-devel).
+
+**Keskeiset asiat:** Bioconductorin arvioijat auttavat sinua parantamaan pakettiasi, ja yhteisö auttaa sinua sen hyväksymisen jälkeen. Tämän työpajan työ kattaa monia lähettämisen vaatimuksia.
+
+## Yhteenveto ja palaute {#wrapup-day2}
+
+*15 minuuttia.*
+
+Tee yhteenveto kahdesta päivästä ja pyydä palautetta uudelleen, tällä kertaa koko työpajasta. Kiitä avustajia.
+
+::: {.poll}
+**Tunnetko olevasi valmis aloittamaan paketin omilla funktioillasi?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et vielä. [Valinnainen kolmas päivä](#day3) on sinua varten!
+:::
+
+::: {.poll}
+**Suosittelisitko tätä työpajaa kollegalle?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et. Kerro meille syy palautteessasi.
+:::
+
+# Valinnainen päivä 3: oma koodisi {#day3}
+
+Kolmas päivä on käytännön työskentelyä, jossa osallistujat työskentelevät oman koodinsa parissa ja ohjaajat ja avustajat kiertelevät huoneessa. Aloita päivä kysymällä, minkä parissa kukin haluaa työskennellä, ja ryhmittele osallistujat, joilla on samanlaisia tavoitteita:
+
+::: {.poll}
+**Onko sinulla omasta työstäsi R-funktioita, jotka haluat laittaa pakettiin?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et.
+:::
+
+::: {.poll}
+**Tarvitseeko pakettisi sisältää dataa?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Nosta käsi, jos kyllä.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Ristii kätesi, jos et.
+:::
+
+Mahdollisia aiheita vastausten mukaan:
+
+* **Omien funktioidesi siirtäminen pakettiisi**, syötteiden tarkistusten, dokumentaation ja testien lisääminen niille, kuten päivänä 1.
+* **Data paketeissa:** `biocthis::use_bioc_data_raw()` luo skriptin, jolla dokumentoidaan, miten loit datasi, ja `biocthis::use_bioc_data()` tallentaa sen [Bioconductorin dataohjeiden](https://contributions.bioconductor.org/data.html) (englanniksi) mukaisesti. Suuremmat aineistot sopivat ehkä paremmin `r Biocpkg("ExperimentHub")`-pakettiin.
+* **Bioconductor-luokkien käyttö**, kuten `r Biocpkg("SummarizedExperiment")`, funktioidesi syötteinä ja tulosteina, jotta pakettisi toimii hyvin muiden kanssa.
+* **Koodikatselmointi:** osallistujat arvioivat toistensa paketteja avaamalla issueita ja pull requesteja GitHubissa.
+* **Harjoituslähetys:** osallistujat ajavat `BiocCheck::BiocCheck()`, käyvät läpi [lähetyksen tarkistuslistan](https://contributions.bioconductor.org/submission-overview.html) (englanniksi) ja korjaavat puuttuvat asiat.
+
+# Resurssit
+
+* [Opas biocthisin dev-skripteihin](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_dev_scripts_fi.html)
+* [biocthisin pääasiallinen vignette](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_fi.html)
+* [Bioconductorin pakettikehittäjien ohjeet](https://contributions.bioconductor.org/develop-overview.html) (englanniksi)
+* [R Packages -kirja](https://r-pkgs.org/) (englanniksi)
+* [Advanced R](https://adv-r.hadley.nz/) (englanniksi), funktioille ja ehdoille
+* [Happy Git and GitHub for the useR](https://happygitwithr.com/) (englanniksi)
+* [The Carpentries](https://carpentries.org/), tämänkaltaisten työpajojen opettamiseen
+
+# Toistettavuus
+
+Tämä asiakirja luotiin `r Sys.time()` seuraavalla R-istunnolla.
+
+```{r "session_info"}
+sessioninfo::session_info()
+```

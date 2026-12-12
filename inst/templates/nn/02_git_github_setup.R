@@ -5,8 +5,8 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "01_create_pkg.R"))
 ## Set opp Git og GitHub
 ## *********************
 
-## For ei detaljert forklaring av kvart steg i dette skriptet (på engelsk), sjå
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#git-github-setup
+## For ei detaljert forklaring av kvart steg i dette skriptet, sjå
+## https://lcolladotor.github.io/biocthis/articles/nn/biocthis_dev_scripts_nn.html#git-github-setup
 
 ## Merk at Bioconductor ikkje tillèt *.Rproj-filer,
 ## så vi må ignorere dei før alt anna

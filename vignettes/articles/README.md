@@ -28,10 +28,14 @@ For a language with the code `<lang>`, such as `fr`:
    translations if that is easier for you.
 2. Translate them, following the rules below.
 3. Add a link to each translation in the "also available in" line at the top of
-   the English vignette, written in the language itself, such as
+   the English vignette and of every translation of it, written in the
+   language itself, such as
    `[Français](https://lcolladotor.github.io/biocthis/articles/fr/biocthis_fr.html)`.
-4. Uncomment the section of the language in `_pkgdown.yml`, so that the
-   translations show up in the *Articles* menu of the website.
+   These lines list English first (except in the English vignette), then the
+   other languages in the order of their codes.
+4. Make sure that `_pkgdown.yml` has a section for the language, so that the
+   translations show up in the *Articles* menu of the website. Every language
+   of the `dev` scripts already has one.
 5. Point the `dev` scripts of the language, at `inst/templates/<lang>/`, to the
    translated guide: change
    `https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html`

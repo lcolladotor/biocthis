@@ -6,8 +6,8 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "03_core_files.R"))
 ## Aktualisiere den Code deines Pakets vor einem commit
 ## ****************************************************
 
-## Ausführliche Erklärung jedes Schritts in diesem Skript (auf Englisch) unter
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#update
+## Ausführliche Erklärung jedes Schritts in diesem Skript unter
+## https://lcolladotor.github.io/biocthis/articles/de/biocthis_dev_scripts_de.html#update
 
 ## Formatiere den Code deines Pakets automatisch in einen
 ## Bioconductor-freundlichen Stil um
@@ -33,6 +33,6 @@ devtools::build_readme()
 
 ## Prüfe nach einem neuen Bioconductor-Release (normalerweise im April und
 ## Oktober), was du eventuell aktualisieren musst (meistens nichts), unter
-## https://lcolladotor.github.io/biocthis/articles/biocthis.html#after-a-new-bioconductor-release
+## https://lcolladotor.github.io/biocthis/articles/de/biocthis_de.html#after-a-new-bioconductor-release
 
 ## Diese Vorlage wurde mit https://lcolladotor.github.io/biocthis/ erstellt

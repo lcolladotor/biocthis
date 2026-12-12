@@ -2,8 +2,8 @@
 ## Lag R-pakken
 ## ************
 
-## For ei detaljert forklaring av kvart steg i dette skriptet (på engelsk), sjå
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#create-pkg
+## For ei detaljert forklaring av kvart steg i dette skriptet, sjå
+## https://lcolladotor.github.io/biocthis/articles/nn/biocthis_dev_scripts_nn.html#create-pkg
 
 ## For å kome i gang, installer R frå https://cran.r-project.org/
 ## og RStudio Desktop frå https://posit.co/download/rstudio-desktop/

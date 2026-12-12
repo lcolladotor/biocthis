@@ -1,0 +1,977 @@
+---
+title: "Atölye: biocthis ile R/Bioconductor paket geliştirme"
+author:
+  - name: Leonardo Collado-Torres
+    affiliation:
+    - &libd Lieber Institute for Brain Development, Johns Hopkins Medical Campus
+    - &ccb Center for Computational Biology, Johns Hopkins University
+    email: lcolladotor@gmail.com
+output:
+  BiocStyle::html_document:
+    self_contained: yes
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    code_folding: show
+date: "`r doc_date()`"
+package: "`r pkg_ver('biocthis')`"
+vignette: >
+  %\VignetteIndexEntry{Atölye: biocthis ile R/Bioconductor paket geliştirme}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse = TRUE,
+    comment = "#>",
+    crop = NULL ## İlgili bağlantı: https://stat.ethz.ch/pipermail/bioc-devel/2020-April/016656.html
+)
+```
+
+```{css, echo = FALSE}
+.poll, .challenge, .instructor {
+    padding: 0.6em 1em;
+    margin: 1em 0;
+    border-radius: 4px;
+}
+.poll {
+    border-left: 6px solid #1a81c2;
+    background-color: #eef6fb;
+}
+.challenge {
+    border-left: 6px solid #87b13f;
+    background-color: #f3f8ec;
+}
+.instructor {
+    border-left: 6px solid #9b9b9b;
+    background-color: #f5f5f5;
+}
+```
+
+Bu, [İngilizce atölye planının](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop.html) Türkçe çevirisidir. Çeviri yapay zekâ desteğiyle hazırlanmıştır ve henüz anadili Türkçe olan biri tarafından gözden geçirilmemiştir. Çeviride bir hata bulursanız, lütfen bir [GitHub issue'su](https://github.com/lcolladotor/biocthis/issues) açarak bildirin.
+
+Bu atölye planı şu dillerde de mevcuttur: [English](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop.html), [Català](https://lcolladotor.github.io/biocthis/articles/ca/biocthis_workshop_ca.html), [Dansk](https://lcolladotor.github.io/biocthis/articles/da/biocthis_workshop_da.html), [Deutsch](https://lcolladotor.github.io/biocthis/articles/de/biocthis_workshop_de.html), [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop_es.html), [فارسی](https://lcolladotor.github.io/biocthis/articles/fa/biocthis_workshop_fa.html), [Suomi](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_workshop_fi.html), [Français](https://lcolladotor.github.io/biocthis/articles/fr/biocthis_workshop_fr.html), [Italiano](https://lcolladotor.github.io/biocthis/articles/it/biocthis_workshop_it.html), [日本語](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_workshop_ja.html), [한국어](https://lcolladotor.github.io/biocthis/articles/ko/biocthis_workshop_ko.html), [Lietuvių](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_workshop_lt.html), [Nederlands](https://lcolladotor.github.io/biocthis/articles/nl/biocthis_workshop_nl.html), [Nynorsk](https://lcolladotor.github.io/biocthis/articles/nn/biocthis_workshop_nn.html), [Polski](https://lcolladotor.github.io/biocthis/articles/pl/biocthis_workshop_pl.html), [Português (Brasil)](https://lcolladotor.github.io/biocthis/articles/pt_BR/biocthis_workshop_pt_BR.html), [Русский](https://lcolladotor.github.io/biocthis/articles/ru/biocthis_workshop_ru.html), [简体中文](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_workshop_zh_CN.html), [繁體中文](https://lcolladotor.github.io/biocthis/articles/zh_TW/biocthis_workshop_zh_TW.html).
+
+# Genel bakış
+
+Bu belge, R/Bioconductor paket geliştirmenin temellerini öğreten 2 günlük bir atölyenin planıdır; isteğe bağlı bir üçüncü gün de içerir. Atölyeyi vermek isteyen eğitmenler ve atölyeyi takip etmek ya da kendi başına çalışmak isteyen katılımcılar içindir. [The Carpentries](https://carpentries.org/) (İngilizce) öğretim tarzını izler: her oturumun, ya da *bölümün* (episode), öğrenme hedefleri, katılımcıların eğitmenle birlikte yazdığı canlı kodlama, kısa alıştırmalar ve eğitmenin herkesin durumunu görmesini sağlayan hızlı soruları vardır.
+
+Hedef kitle, analizleri için zaten R ve Bioconductor kullanan ve kodlarını bir R paketi olarak paylaşmaya başlamak isteyen kişilerdir. Atölyenin sonunda her katılımcı:
+
+* girdilerini kontrol eden ve yararlı hata mesajları veren R fonksiyonları yazmış,
+* dokümantasyonu ve birim testleri olan bir R paketi oluşturmuş,
+* bu paketi, onu otomatik olarak kontrol eden Bioconductor uyumlu bir GitHub Actions workflow'uyla GitHub'da paylaşmış,
+* paketi için bir dokümantasyon web sitesine sahip olmuş ve
+* bir paketi Bioconductor'a göndermek için bir plan yapmış olacak.
+
+Atölye, `biocthis::use_bioc_pkg_templates()` tarafından oluşturulan ve size adım adım yol gösteren `dev` betiklerini kullanır. [biocthis dev betikleri rehberi](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_dev_scripts_tr.html) bu betiklerin her adımını ayrıntılı olarak açıklar; [biocthis ana vignette'i](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_tr.html) ise her `r Biocpkg("biocthis")` fonksiyonunu açıklar. Bu atölye onların yerini tutmaz: içeriği oturumlara ayırır, R fonksiyonları yazmanın temellerini ekler ve alıştırmalar ile sorular ekler. Ayrıca paket geliştirme için iki ana kaynağa bağlantı verir: [Bioconductor paket geliştirici yönergeleri](https://contributions.bioconductor.org/develop-overview.html) ve [R Packages kitabı](https://r-pkgs.org/); ikisi de İngilizcedir.
+
+## El kaldırma {#show-of-hands}
+
+Atölye boyunca eğitmen evet ya da hayır ile cevaplanan hızlı sorular sorar ve herkes aynı anda cevap verir:
+
+::: {.poll}
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ *Evet* ya da *doğru* cevabı için **elinizi kaldırın**.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ *Hayır* ya da *yanlış* cevabı için **kollarınızı kavuşturun**.
+:::
+
+Herkes cevap verdiği için eğitmen daha hızlı mı yoksa daha yavaş mı gitmesi gerektiğini, ya da durup yardım etmesi gerekip gerekmediğini bir bakışta görebilir. Bu yüzden bu sorular bir sınav değildir: yanlış cevap yoktur ve *hayır* demek *evet* demek kadar yararlıdır. Bazı sorular bir konuya başlamadan önce ne bildiğinizi kontrol eder; *doğru mu yanlış mı* olarak işaretlenen diğerleri ise konudan sonra temel bir fikrin anlaşılıp anlaşılmadığını kontrol eder. Bu sorularda eğitmen, herkes cevap verdikten sonra doğru cevabı açıklar.
+
+::: {.instructor}
+**Eğitmen notları.** Her sorudan sonra salona bakın ve gördüğünüzü yüksek sesle söyleyin; örneğin "yaklaşık yarınız daha önce git kullanmış, o yüzden bu kısmı yavaş yavaş geçelim". Çevrimiçi atölyelerde bunun yerine görüntülü görüşme yazılımınızın *el kaldır* tepkisini ve *evet* ile *hayır* tepkilerini kullanın. Bazı katılımcılar elini kaldıramayabilir ya da kollarını kavuşturamayabilir veya bunu yapmamayı tercih edebilir: renkli kartlar ya da sohbet (chat) gibi alternatifler sunun ve hepsinin eşit derecede geçerli olduğunu açıkça belirtin.
+:::
+
+## Program
+
+Aşağıdaki saatler, her gün bir öğle arası ve iki kısa molayla 9:00'dan 16:45'e kadar süren bir atölyeyi varsayar. Saatleri katılımcılarınıza göre uyarlayın: el kaldırma soruları size nerede daha fazla zaman harcamanız gerektiğini gösterecektir.
+
+**1. gün: fonksiyonlardan pakete**
+
+| Saat | Bölüm |
+|:-----|:--------|
+| 9:00 | [Hoş geldiniz ve kurulum kontrolü](#welcome) |
+| 9:30 | [R paketleri ve Bioconductor](#packages) |
+| 10:30 | *Mola* |
+| 10:45 | [R fonksiyonları yazmak](#functions) |
+| 11:30 | [Kullanıcı dostu fonksiyonlar: hatalar, uyarılar ve mesajlar](#errors) |
+| 12:15 | *Öğle arası* |
+| 13:15 | [Paketinizi oluşturmak](#create) |
+| 14:30 | *Mola* |
+| 14:45 | [Fonksiyonlarınızı belgelemek](#document) |
+| 15:45 | [Fonksiyonlarınızı test etmek](#test) |
+| 16:30 | [Kapanış ve geri bildirim](#wrapup-day1) |
+
+**2. gün: paketinizi paylaşmak**
+
+| Saat | Bölüm |
+|:-----|:--------|
+| 9:00 | [1. günün özeti](#recap) |
+| 9:15 | [Git ve GitHub](#git) |
+| 10:30 | *Mola* |
+| 10:45 | [Bir Bioconductor paketinin temel dosyaları](#core) |
+| 12:15 | *Öğle arası* |
+| 13:15 | [Paketinizi kontrol etmek](#check) |
+| 14:15 | [GitHub Actions](#gha) |
+| 15:15 | *Mola* |
+| 15:30 | [Dokümantasyon web sitesi ve paketinizi düzenli tutmak](#website) |
+| 16:15 | [Sonraki adımlar: Bioconductor'a gönderim](#submission) |
+| 16:30 | [Kapanış ve geri bildirim](#wrapup-day2) |
+
+[İsteğe bağlı üçüncü gün](#day3), katılımcıların eğitmenlerin yardımıyla kendi kodları üzerinde çalışması içindir.
+
+## Atölyeden önce {#setup}
+
+Katılımcılardan bilgisayarlarını atölyeden önce hazırlamalarını isteyin ve sorun yaşayanlara yardım etmek için ilk günden önce bir zaman ayırın. Katılımcıların ihtiyaç duyduğu şeyler:
+
+* [CRAN](https://cran.r-project.org/)'dan R'nin güncel bir sürümü; ideal olarak güncel Bioconductor sürümünün kullandığı R sürümü ([Bioconductor kurulum talimatlarına](https://bioconductor.org/install/) (İngilizce) bakın).
+* [RStudio Desktop](https://posit.co/download/rstudio-desktop/). [Positron](https://positron.posit.co/) da çoğu adım için işe yarar.
+* [git](https://git-scm.com/downloads) ve ücretsiz bir [GitHub](https://github.com/) hesabı. [Happy Git and GitHub for the useR](https://happygitwithr.com/) (İngilizce) kitabı, git'in her işletim sistemine nasıl kurulacağını açıklar.
+* `dev` betiklerinde kullanılan R paketleri; katılımcılar bunları şu kodu çalıştırarak kurabilir:
+
+```{r "setup_packages", eval = FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+BiocManager::install(c(
+    "available", "BiocCheck", "BiocStyle", "biocthis", "devtools", "knitr",
+    "pkgdown", "RefManageR", "rmarkdown", "rstudioapi", "sessioninfo",
+    "styler", "testthat", "usethis"
+))
+## Bioconductor kurulumunuzun geçerli olduğunu kontrol edin
+BiocManager::valid()
+```
+
+Katılımcılarınız İngilizce dışında bir dilde kendilerini daha rahat hissediyorsa, `dev` betiklerinin yorumları birkaç dilde mevcuttur; örneğin Türkçe için `use_bioc_pkg_templates(lang = "tr")` kullanın. Tam liste için `?biocthis::use_bioc_pkg_templates` sayfasına bakın.
+
+::: {.instructor}
+**Eğitmen notları.** Her 8 ila 10 katılımcı için bir yardımcı planlayın. Yardımcılar salonda dolaşır ya da çevrimiçi atölyelerde sohbeti takip eder ve takılan katılımcılara yardım eder; böylece eğitmen anlatmaya devam edebilir. [Bioconductor davranış kuralları](https://bioconductor.org/about/code-of-conduct/) (İngilizce) gibi davranış kuralları üzerinde anlaşın ve bunları atölyeden önce paylaşın.
+:::
+
+# 1. gün: fonksiyonlardan pakete
+
+## Hoş geldiniz ve kurulum kontrolü {#welcome}
+
+*30 dakika.*
+
+**Hedefler:** katılımcıları tanımak, davranış kurallarını gözden geçirmek ve herkesin bilgisayarının hazır olduğunu kontrol etmek.
+
+Eğitmenleri ve yardımcıları, programı ve [davranış kurallarını](https://bioconductor.org/about/code-of-conduct/) (İngilizce) tanıtın. [El kaldırma](#show-of-hands) sorularının nasıl işlediğini açıklayın ve ilk sorularla alıştırma yapın:
+
+::: {.poll}
+**Haftada en az bir kez R kullanıyor musunuz?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun.
+:::
+
+::: {.poll}
+**`BiocManager::install()` ile Bioconductor'dan bir paket kurdunuz mu?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun.
+:::
+
+::: {.poll}
+**`BiocManager::valid()`, kurulumunuzun geçerli olduğunu söyledi mi?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa ya da emin değilseniz kollarınızı kavuşturun. Bir yardımcı yanınıza gelecek.
+:::
+
+## R paketleri ve Bioconductor {#packages}
+
+*60 dakika.*
+
+**Hedefler:** neden bir R paketi yapmak isteyebileceğinizi, bir R paketinin nelerden oluştuğunu ve bir paketi Bioconductor paketi yapan şeyin ne olduğunu açıklamak.
+
+::: {.poll}
+**Betiklerinizden birindeki bir fonksiyonu hiç başka bir betiğe kopyaladınız mı?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun.
+:::
+
+::: {.poll}
+**Bir R paketinin kaynak koduna, örneğin GitHub'da, hiç baktınız mı?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun.
+:::
+
+Temel fikirler:
+
+* Bir R paketi, R kodunu paylaşmanın standart yoludur. Fonksiyonlarınızı dokümantasyonları, testleri ve örnekleriyle bir araya getirir ve ihtiyaç duyduğu diğer paketleri listeler. Hiç paylaşmasanız bile bir paket, kendi kodunuzu yeniden kullanmayı, test etmeyi ve düzeltmeyi kolaylaştırır.
+* [Bir R paketinin yapısını](https://r-pkgs.org/structure.html) (İngilizce) gösterin: `DESCRIPTION` dosyası; `R`, `man`, `tests` ve `vignettes` dizinleri ve `NAMESPACE` dosyası. Örnek olarak [GitHub'daki biocthis deposunu](https://github.com/lcolladotor/biocthis) açın.
+* [Bioconductor](https://bioconductor.org/), biyolojik verileri analiz etmek için binlerce R paketi içeren bir projedir. Paketleri, birlikte iyi çalışmalarını sağlayan [ortak yönergelere](https://contributions.bioconductor.org/develop-overview.html) (İngilizce) uyar; örneğin ortak veri sınıfları kullanmak, bir vignette'e sahip olmak ve desteklenen tüm işletim sistemlerinde `R CMD check` ve `BiocCheck` kontrollerinden geçmek.
+* Bioconductor yılda iki kez, genellikle nisan ve ekim aylarında, yeni bir sürüm yayımlar. Her paketin kullanıcılar için bir *release* sürümü ve geliştiricilerin bir sonraki sürüm üzerinde çalıştığı bir *devel* sürümü vardır. Paket sürümlerinin [belirli bir numaralandırmayı](https://contributions.bioconductor.org/versionnum.html) (İngilizce) izlemesinin nedeni budur: yeni paketler `0.99.0` ile başlar.
+* `r Biocpkg("biocthis")`, sizin kendi başınıza yapamayacağınız bir şey yapmaz. Arka planda `r CRANpkg("usethis")` ve `r CRANpkg("devtools")` kullanarak Bioconductor yönergelerine uyan dosyalar oluşturur ve böylece size zaman kazandırır.
+
+::: {.poll}
+**Doğru mu yanlış mı: Bioconductor paketleri Linux, macOS ve Windows'ta çalışmak zorundadır.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Doğruysa elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Yanlışsa kollarınızı kavuşturun.
+:::
+
+<details>
+<summary>Cevap</summary>
+Genel olarak doğru. Bioconductor, paketlerini bu işletim sistemlerinde derler ve kontrol eder. Bir paket gerçekten gerekiyorsa, örneğin yalnızca Linux'ta bulunan bir yazılıma bağımlıysa, bu sistemlerin bazılarıyla sınırlandırılabilir; ancak bu bir istisnadır.
+</details>
+
+**Önemli noktalar:** bir R paketi, R kodunu düzenlemenin ve paylaşmanın standart yoludur; Bioconductor paketleri ise birlikte iyi çalışmaları için ek yönergelere uyar.
+
+## R fonksiyonları yazmak {#functions}
+
+*45 dakika.*
+
+**Hedefler:** argümanları ve varsayılan değerleri olan bir R fonksiyonu yazmak ve onu vektörlerle çalışır hale getirmek.
+
+::: {.poll}
+**Kendi R fonksiyonunuzu yazdınız mı?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Henüz yazmadıysanız kollarınızı kavuşturun.
+:::
+
+::: {.poll}
+**Varsayılan değeri olan bir argümana sahip bir R fonksiyonu yazdınız mı?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Henüz yazmadıysanız kollarınızı kavuşturun.
+:::
+
+Atölye boyunca kullanılan örnek, DNA dizilerindeki G ve C bazlarının oranını, yani *GC içeriğini*, hesaplayan bir fonksiyondur. Çalışan en basit sürümle başlayın:
+
+```{r "gc_v1"}
+gc_content <- function(sequence) {
+    bases <- strsplit(sequence, "")[[1]]
+    sum(bases %in% c("G", "C")) / length(bases)
+}
+gc_content("ATGCGC")
+```
+
+Ardından katılımcılardan, fonksiyonun bekledikleri gibi çalışmadığı girdiler bulmalarını isteyin:
+
+```{r "gc_v1_problems"}
+## Küçük harfler sayılmaz
+gc_content("atgcgc")
+## Yalnızca ilk dizi kullanılır
+gc_content(c("ATGC", "GGGG"))
+```
+
+Bu sorunları, harfleri `toupper()` ile büyük harfe çevirerek ve her dizinin GC içeriğini `vapply()` ile hesaplayarak düzeltin. `vapply()` fonksiyonunun neden `sapply()` fonksiyonundan daha güvenli olduğunu açıklayın: her zaman istediğiniz türde ve uzunlukta bir sonuç döndürür. Varsayılan değerlerin nasıl çalıştığını göstermek için varsayılan değeri olan ikinci bir argüman ekleyin:
+
+```{r "gc_v2"}
+gc_content <- function(sequences, percent = FALSE) {
+    bases <- strsplit(toupper(sequences), "")
+    gc <- vapply(bases, function(b) {
+        sum(b %in% c("G", "C")) / length(b)
+    }, numeric(1))
+    if (percent) {
+        gc <- gc * 100
+    }
+    gc
+}
+gc_content(c(seq1 = "atgcgc", seq2 = "GGGG"))
+gc_content(c(seq1 = "atgcgc", seq2 = "GGGG"), percent = TRUE)
+```
+
+::: {.challenge}
+**Alıştırma (10 dakika).** `gc_content()` boş bir dizi, yani `""`, için ne döndürür? Peki `1234` için? Bunun yerine ne döndürmesini isteyeceğinizi yazın.
+
+<details>
+<summary>Çözüm</summary>
+`gc_content("")`, 0'ı 0'a böldüğü için `NaN` döndürür. `gc_content(1234)` ise `0` döndürür: R sayıyı, G ya da C içermeyen `"1234"` metnine dönüştürür. İki sonuç da kullanıcıya bir şeylerin yanlış olduğunu söylemez; bir sonraki bölümün konusu da budur.
+</details>
+:::
+
+Katılımcılara göre değinilebilecek diğer konular: fonksiyonlar son ifadelerinin değerini döndürür, argümanlar adlarına ya da konumlarına göre eşleştirilebilir ve bir fonksiyonun içinde oluşturulan nesneler yalnızca o fonksiyonun içinde var olur. [R for Data Science kitabının fonksiyonlar bölümü](https://r4ds.hadley.nz/functions.html) ve [Advanced R kitabının fonksiyonlar bölümü](https://adv-r.hadley.nz/functions.html) bu fikirleri açıklar; ikisi de İngilizcedir.
+
+**Önemli noktalar:** fonksiyonlar kodu yeniden kullanmanızı sağlar. Onlara açık adlar ve mantıklı varsayılan değerleri olan argümanlar verin ve vektörlerle çalışmalarını sağlayın.
+
+## Kullanıcı dostu fonksiyonlar: hatalar, uyarılar ve mesajlar {#errors}
+
+*45 dakika.*
+
+**Hedefler:** bir fonksiyonun girdilerini kontrol etmek ve kullanıcıların sorunu düzeltmesine yardımcı olan hata, uyarı ve bilgi mesajları yazmak.
+
+::: {.poll}
+**Anlamadığınız bir R hata mesajı gördünüz mü?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun.
+:::
+
+::: {.poll}
+**Kendi kodunuzda `stop()` ya da `stopifnot()` kullandınız mı?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun.
+:::
+
+R'de fonksiyonların kullanıcılarla iletişim kurmak için kullandığı üç tür koşul (condition) vardır:
+
+* **Hatalar** (errors), fonksiyon devam edemediği için onu durdurur. Örneğin girdinin türü yanlıştır.
+* **Uyarılar** (warnings), fonksiyonun devam etmesine izin verir, ancak kullanıcıya bir şeylerin yanlış olabileceğini söyler. Örneğin bazı değerler yok sayılmıştır.
+* **Mesajlar** (messages), ilerleme bilgisi gibi bilgiler verir. Kullanıcılar onları `suppressMessages()` ile kapatabilir.
+
+İyi bir hata mesajı sorunun ne olduğunu, nerede olduğunu ve mümkünse nasıl düzeltileceğini söyler. [Hata mesajları için tidyverse stil rehberi](https://style.tidyverse.org/errors.html) (İngilizce) birçok örnek verir. `r CRANpkg("cli")` ve `r CRANpkg("rlang")` paketleri bu tür mesajları yazmayı kolaylaştırır: `cli::cli_abort()`, `cli::cli_warn()` ve `cli::cli_inform()` mesajları biçimlendirir (örneğin argüman adları için `{.arg sequences}`) ve gerektiğinde `{?s}` ile kelimeleri çoğul hale getirir. `rlang::arg_match()`, bir argümanın belirli seçeneklerden biri olduğunu kontrol eder.
+
+Girdilerini kontrol eden bir `gc_content()` sürümü şöyledir:
+
+```{r "gc_v3"}
+gc_content <- function(sequences, type = c("proportion", "percent")) {
+    type <- rlang::arg_match(type)
+    if (!is.character(sequences)) {
+        cli::cli_abort(c(
+            "{.arg sequences} must be a character vector.",
+            "x" = "You supplied an object of class {.cls {class(sequences)}}."
+        ))
+    }
+    sequences <- toupper(sequences)
+    invalid <- grepl("[^ACGTN]", sequences)
+    if (any(invalid)) {
+        cli::cli_abort(c(
+            "{.arg sequences} can only use the letters A, C, G, T, and N.",
+            "x" = "{sum(invalid)} sequence{?s} ha{?s/ve} other characters."
+        ))
+    }
+    has_n <- grepl("N", sequences)
+    if (any(has_n)) {
+        cli::cli_warn("Ignoring the N bases of {sum(has_n)} sequence{?s}.")
+    }
+    bases <- strsplit(sequences, "")
+    gc <- vapply(bases, function(b) {
+        b <- b[b != "N"]
+        sum(b %in% c("G", "C")) / length(b)
+    }, numeric(1))
+    if (type == "percent") {
+        gc <- gc * 100
+    }
+    gc
+}
+```
+
+Kullanıcıların artık aldığı mesajları gösterin:
+
+```{r "gc_v3_errors", error = TRUE}
+gc_content(c(seq1 = "ATGC", seq2 = "GGNN"))
+gc_content(1234)
+gc_content(c("ATGC", "ATXG", "hello"))
+gc_content("ATGC", type = "percentage")
+```
+
+Bunları, kısa ama çoğu zaman anlaşılması daha zor olan `stopifnot()` mesajlarıyla karşılaştırın:
+
+```{r "stopifnot", error = TRUE}
+gc_content_short <- function(sequences) {
+    stopifnot(is.character(sequences))
+    sequences
+}
+gc_content_short(1234)
+```
+
+`cli::cli_abort()` ile oluşturulan hataların sınıfı `rlang_error`'dır; bu da başka kodların onları bilinçli olarak ele almasını sağlar. Örneğin `tryCatch()` bunun yerine varsayılan bir değer döndürebilir:
+
+```{r "trycatch"}
+tryCatch(gc_content(1234), error = function(e) NA_real_)
+```
+
+::: {.challenge}
+**Alıştırma (15 dakika).** `gc_content()` fonksiyonunu, boş bir dizi (`""`) ya da yalnızca N bazlarından oluşan bir dizi verildiğinde bilgilendirici bir uyarı verecek ve `NaN` yerine `NA` döndürecek şekilde değiştirin.
+
+<details>
+<summary>Çözüm</summary>
+Bir seçenek, `gc` hesaplandıktan sonra şu satırları eklemektir:
+
+```r
+empty <- is.nan(gc)
+if (any(empty)) {
+    cli::cli_warn(
+        "{sum(empty)} sequence{?s} ha{?s/ve} no A, C, G, or T bases, so the
+        GC content is {.val {NA}}."
+    )
+    gc[empty] <- NA_real_
+}
+```
+</details>
+:::
+
+::: {.poll}
+**Doğru mu yanlış mı: kullanıcılar uyarıları `suppressMessages()` ile gizleyebilir.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Doğruysa elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Yanlışsa kollarınızı kavuşturun.
+:::
+
+<details>
+<summary>Cevap</summary>
+Yanlış. `suppressMessages()` mesajları, `suppressWarnings()` ise uyarıları gizler. Bu yüzden uyarıları yalnızca kullanıcıların bilmesi gereken şeyler için kullanmalısınız.
+</details>
+
+Daha fazlasını öğrenmek için [Advanced R kitabının koşullar bölümüne](https://adv-r.hadley.nz/conditions.html) ve [cli dokümantasyonuna](https://cli.r-lib.org/articles/semantic-cli.html) bakın; ikisi de İngilizcedir.
+
+**Önemli noktalar:** fonksiyonlarınızın girdilerini erkenden kontrol edin. Neyin yanlış gittiğini ve nasıl düzeltileceğini açıklayan hata mesajları yazın. Uyarıları az kullanın; mesajları ise kullanıcıların kapatabileceği bilgiler için kullanın.
+
+## Paketinizi oluşturmak {#create}
+
+*75 dakika.*
+
+**Hedefler:** `dev` betikleriyle bir R paketi oluşturmak, ona bir fonksiyon eklemek ve paketi yüklemek.
+
+::: {.poll}
+**Daha önce bir RStudio projesi oluşturdunuz mu?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun.
+:::
+
+Her katılımcı kendi paketini oluşturur. Aşağıdaki örneklerde paket adı olarak `gcDemo` kullanılıyor: her katılımcı kendi paket adını seçmelidir. [İlk `dev` betiğini](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_dev_scripts_tr.html#create-pkg), yani `01_create_pkg.R` dosyasını izleyin; bu dosyayı herhangi bir RStudio projesinde `biocthis::use_bioc_pkg_templates()` çalıştırarak edinebilirsiniz. Betik şunların nasıl yapılacağını gösterir:
+
+```{r "create_package", eval = FALSE}
+## Paket adınızı başka birinin kullanmadığını kontrol edin
+available::available("gcDemo")
+## Paketi oluşturun; bu, yeni bir RStudio penceresi açar
+usethis::create_package("gcDemo")
+## Yeni pencerede: dev betiklerini paketinizin içinde oluşturun
+biocthis::use_bioc_pkg_templates()
+```
+
+`r CRANpkg("usethis")` fonksiyonlarının, RStudio'da açık olan paket, yani *etkin proje* üzerinde değişiklik yaptığını ve `dev` dizininin paketin bir parçası olmadığını açıklayın.
+
+Ardından önceki bölümdeki `gc_content()` fonksiyonunu ekleyin. Sonra `DESCRIPTION` dosyasını Bioconductor alanlarıyla doldurun ve `gc_content()` fonksiyonunun kullandığı paketleri belirtin:
+
+```{r "add_function", eval = FALSE}
+## R/gc_content.R dosyasını oluşturun ve fonksiyonu oraya yapıştırın
+usethis::use_r("gc_content")
+## DESCRIPTION dosyasını Bioconductor uyumlu varsayılan değerlerle doldurun
+biocthis::use_bioc_description()
+## gc_content(), cli ve rlang paketlerini kullanır
+usethis::use_package("cli")
+usethis::use_package("rlang")
+## Paketinizin tüm fonksiyonlarını, paket kuruluymuş gibi yükleyin
+devtools::load_all()
+gc_content("ATGC")
+```
+
+`biocthis::use_bioc_description()` adımı üçüncü `dev` betiğinden, yani [`03_core_files.R`](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_dev_scripts_tr.html#core-files) dosyasından gelir. Paketiniz sonraki bölümlere hazır olsun diye bunu şimdi yapıyoruz. `DESCRIPTION` dosyasını açın ve her alanı katılımcılarla birlikte gözden geçirin: [R Packages kitabının DESCRIPTION bölümü](https://r-pkgs.org/description.html) ve [Bioconductor `DESCRIPTION` yönergeleri](https://contributions.bioconductor.org/description.html) bu alanları açıklar; ikisi de İngilizcedir. Özellikle, paketinizin ihtiyaç duyduğu paketler için kullanılan `Imports` ile yalnızca örneklerde, testlerde veya vignette'lerde kullanılan paketler için kullanılan `Suggests` arasındaki farkı açıklayın.
+
+::: {.challenge}
+**Alıştırma (15 dakika).** `DESCRIPTION` dosyanızın `Title`, `Description` ve `Authors@R` alanlarını düzenleyin. Ardından `devtools::load_all()` çalıştırın ve `gc_content()` fonksiyonunu kullanın.
+:::
+
+::: {.poll}
+**Doğru mu yanlış mı: `devtools::load_all()` paketinizi kurar.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Doğruysa elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Yanlışsa kollarınızı kavuşturun.
+:::
+
+<details>
+<summary>Cevap</summary>
+Yanlış. `devtools::load_all()`, kodunuzun güncel sürümünü R oturumunuza yükler; bu, değişiklikleri denemek için daha hızlıdır. Paketinizi kurmak için `devtools::install()` kullanın.
+</details>
+
+**Önemli noktalar:** `dev` betikleri, paket oluşturma sürecinde size yol gösterir. Fonksiyonlarınız `R` dizinine konur; `DESCRIPTION` dosyası ise paketinizi ve paketinizin ihtiyaç duyduğu paketleri tanımlar.
+
+## Fonksiyonlarınızı belgelemek {#document}
+
+*60 dakika.*
+
+**Hedefler:** fonksiyonlarınız için `r CRANpkg("roxygen2")` ile yardım sayfaları yazmak ve kullanıcıların ihtiyaç duyduğu fonksiyonları dışa aktarmak (export).
+
+::: {.poll}
+**Bir fonksiyonun yardım sayfasını `?` ile, örneğin `?mean` ile, okudunuz mu?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun.
+:::
+
+::: {.poll}
+**Fonksiyonlarınızdan biri için bir yardım sayfası yazdınız mı?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Henüz yazmadıysanız kollarınızı kavuşturun.
+:::
+
+`r CRANpkg("roxygen2")` ile bir fonksiyonun dokümantasyonunu, fonksiyonun hemen üstünde `#'` ile başlayan yorumlar olarak yazarsınız. RStudio'da başlamak için imleci fonksiyonun içine yerleştirin ve *Code* > *Insert Roxygen Skeleton* menüsünü kullanın. Örneğin:
+
+```{r "roxygen", eval = FALSE}
+#' Compute the GC content of DNA sequences
+#'
+#' Computes the proportion of G and C bases of each DNA sequence, ignoring the
+#' N bases.
+#'
+#' @param sequences A `character()` vector of DNA sequences that only use the
+#' letters A, C, G, T, and N, in upper or lower case.
+#' @param type A `character(1)`: `"proportion"` (the default) or `"percent"`.
+#'
+#' @return A `numeric()` vector with the GC content of each sequence.
+#' @export
+#'
+#' @examples
+#' gc_content(c(seq1 = "ATGC", seq2 = "GGCC"))
+#' gc_content("ATGC", type = "percent")
+gc_content <- function(sequences, type = c("proportion", "percent")) {
+    ## Fonksiyonun kodu
+}
+```
+
+Ardından yardım sayfasını oluşturun ve `NAMESPACE` dosyasını güncelleyin:
+
+```{r "document", eval = FALSE}
+devtools::document()
+?gc_content
+```
+
+`@export` etiketinin fonksiyonu, kullanıcıların `library(gcDemo)` çalıştırdıktan sonra çağırabileceği fonksiyonları listeleyen `NAMESPACE` dosyasına eklediğini açıklayın. `@export` etiketi olmayan fonksiyonlar dahili (internal) fonksiyonlardır: paketiniz onları kullanabilir, ancak kullanıcılar onları görmez. Bioconductor, dışa aktarılan fonksiyonlarınızın yardım sayfalarında çalışan örnekler olmasını bekler. [R Packages kitabının fonksiyon dokümantasyonu bölümü](https://r-pkgs.org/man.html) (İngilizce), `r CRANpkg("roxygen2")` paketini daha ayrıntılı olarak açıklar.
+
+::: {.challenge}
+**Alıştırma (20 dakika).** `gc_content()` fonksiyonunuzu bir örnekle birlikte belgeleyin. `devtools::document()` çalıştırın, fonksiyonun yardım sayfasını açın ve örneği yardım sayfasının en altındaki *Run examples* bağlantısıyla çalıştırın.
+:::
+
+**Önemli noktalar:** fonksiyonlarınızı kodlarının yanında `r CRANpkg("roxygen2")` ile belgeleyin ve bu dokümantasyonu her değiştirdiğinizde `devtools::document()` çalıştırın. Yalnızca kullanıcıların ihtiyaç duyduğu fonksiyonları dışa aktarın.
+
+## Fonksiyonlarınızı test etmek {#test}
+
+*45 dakika.*
+
+**Hedefler:** `r CRANpkg("testthat")` ile birim testleri yazmak ve çalıştırmak.
+
+::: {.poll}
+**Bir fonksiyonu değiştirdikten sonra, daha önce çalışan bir şeyi hiç bozdunuz mu?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun.
+:::
+
+Birim testleri, fonksiyonlarınızın beklediğiniz sonuçları verdiğini kontrol eden küçük kod parçalarıdır. Testleriniz olduğunda kodunuzu değiştirebilir ve hiçbir şeyi bozmadığınızı kontrol etmek için testleri çalıştırabilirsiniz. Testler, bulduğunuz ve düzelttiğiniz sorunları geri gelmesinler diye kayıt altında tutmak için de iyi bir yerdir.
+
+```{r "testthat", eval = FALSE}
+## Paketiniz için testthat'i ayarlayın
+usethis::use_testthat()
+## tests/testthat/test-gc_content.R dosyasını oluşturun
+usethis::use_test("gc_content")
+```
+
+İlk testleri birlikte yazın:
+
+```{r "test_example", eval = FALSE}
+test_that("gc_content() computes the GC content", {
+    expect_equal(gc_content("GGCC"), 1)
+    expect_equal(
+        gc_content(c(a = "ATGC", b = "aaaa")),
+        c(a = 0.5, b = 0)
+    )
+    expect_equal(gc_content("ATGC", type = "percent"), 50)
+})
+
+test_that("gc_content() gives informative errors and warnings", {
+    expect_error(gc_content(1234), class = "rlang_error")
+    expect_error(gc_content("hello"), "can only use the letters")
+    expect_warning(gc_content("GGNN"), "Ignoring the N bases")
+})
+```
+
+Paketinizin testlerini `devtools::test()` ile çalıştırın. Ardından `gc_content()` içinde bilerek bir şeyi değiştirin (örneğin `toupper()` çağrısını kaldırın) ve testlerin başarısız olduğunu görmek için onları yeniden çalıştırın. [R Packages kitabının test bölümü](https://r-pkgs.org/testing-basics.html) (İngilizce), testlerinizi nasıl düzenleyeceğinizi açıklar.
+
+::: {.challenge}
+**Alıştırma (15 dakika).** [Önceki bölümün](#errors) alıştırmasındaki durum için bir test ekleyin: boş bir dizi, yani `""`, bir uyarıyla birlikte `NA` döndürmelidir. Testiniz başarılı oluyor mu?
+:::
+
+::: {.poll}
+**Doğru mu yanlış mı: tüm testleriniz başarılıysa paketinizde hiç hata (bug) yoktur.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Doğruysa elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Yanlışsa kollarınızı kavuşturun.
+:::
+
+<details>
+<summary>Cevap</summary>
+Yanlış. Testler yalnızca aklınıza gelen durumları kontrol eder. Her hata bulduğunuzda onun için bir test ekleyin; böylece testleriniz zamanla daha iyi hale gelir.
+</details>
+
+**Önemli noktalar:** birim testleri, fonksiyonlarınızın beklendiği gibi çalıştığını kontrol eder ve kodunuzu güvenle değiştirmenizi sağlar. Düzelttiğiniz her hata için bir test ekleyin.
+
+## Kapanış ve geri bildirim {#wrapup-day1}
+
+*15 dakika.*
+
+Bugün herkesin neler yaptığını özetleyin: bir betikteki bir fonksiyondan dokümantasyonu ve testleri olan bir pakete. Herkesten, kâğıda ya da anonim bir çevrimiçi forma, iyi giden bir şeyi ve iyileştirilebilecek bir şeyi yazmasını isteyin. Bunları ikinci günden önce okuyun ve 2. güne neyi değiştireceğinizi söyleyerek başlayın.
+
+::: {.poll}
+**Bugünü testlerinden geçen bir paketle bitirdiniz mi?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun. Yarın sabah eksiklerinizi tamamlamak için zamanınız olacak.
+:::
+
+# 2. gün: paketinizi paylaşmak
+
+## 1. günün özeti {#recap}
+
+*15 dakika.*
+
+1. günün geri bildirimlerini gözden geçirin. Ardından ana fikirleri şu sorularla tekrar edin:
+
+::: {.poll}
+**Doğru mu yanlış mı: `usethis::use_package("cli")`, `cli` paketini `DESCRIPTION` dosyanızın `Imports` alanına ekler.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Doğruysa elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Yanlışsa kollarınızı kavuşturun.
+:::
+
+<details>
+<summary>Cevap</summary>
+Doğru. Varsayılan davranış budur. `usethis::use_package("cli", type = "Suggests")` ile paketi bunun yerine `Suggests` alanına ekler.
+</details>
+
+::: {.poll}
+**Doğru mu yanlış mı: bir fonksiyonun `#'` yorumlarını değiştirdikten sonra `devtools::document()` çalıştırmanız gerekir.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Doğruysa elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Yanlışsa kollarınızı kavuşturun.
+:::
+
+<details>
+<summary>Cevap</summary>
+Doğru. Aksi halde yardım sayfalarınız ve `NAMESPACE` dosyanız değişmez.
+</details>
+
+## Git ve GitHub {#git}
+
+*75 dakika.*
+
+**Hedefler:** paketinizi git ile sürüm kontrolü altına almak ve GitHub'da paylaşmak.
+
+::: {.poll}
+**Daha önce git kullandınız mı?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun.
+:::
+
+::: {.poll}
+**Bir GitHub hesabınız var mı?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun. Şimdi <https://github.com/signup> adresinden bir hesap oluşturun; bir yardımcı sizinle ilgilenecek.
+:::
+
+Temel fikirler:
+
+* git, dosyalarınızın geçmişini tutar. Her *commit*, dosyalarınızın neyin değiştiğini açıklayan bir mesajla birlikte kaydedilmiş bir anlık görüntüsüdür. İstediğiniz commit'e geri dönebilirsiniz.
+* GitHub, git depolarını çevrimiçi olarak barındırır; böylece paketinizi paylaşabilir, yedekleyebilir ve issue'lar ile pull request'ler aracılığıyla başkalarıyla birlikte çalışabilirsiniz.
+* Bioconductor da git kullanır: paketiniz kabul edildikten sonra değişikliklerinizi Bioconductor git sunucusuna *push* edersiniz ve GitHub'ı onunla eşitlenmiş halde tutabilirsiniz.
+
+[İkinci `dev` betiğini](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_dev_scripts_tr.html#git-github-setup), yani `02_git_github_setup.R` dosyasını izleyin. Bu betik, Bioconductor'ın izin vermediği `*.Rproj` dosyalarını yok sayar, ilk commit'inizi yapar, ana *branch*'inizi Bioconductor'da olduğu gibi `devel` olarak yeniden adlandırır ve GitHub deponuzu oluşturur:
+
+```{r "git_github", eval = FALSE}
+usethis::use_git_ignore("*.Rproj")
+usethis::use_git()
+usethis::git_default_branch_rename(to = "devel")
+## Bir GitHub kişisel erişim token'ı (PAT) oluşturun ve kaydedin
+usethis::create_github_token()
+gitcreds::gitcreds_set()
+## GitHub deposunu oluşturun
+usethis::use_github()
+```
+
+::: {.instructor}
+**Eğitmen notları.** GitHub kişisel erişim token'ını ayarlamak, katılımcıların en çok takıldığı adımdır. Yardımcıları hazır bulundurun ve katılımcıları [usethis'in git kimlik bilgileri makalesine](https://usethis.r-lib.org/articles/git-credentials.html) ve [Happy Git and GitHub for the useR](https://happygitwithr.com/) kitabına yönlendirin; ikisi de İngilizcedir. Katılımcılara token'larını asla, örneğin sohbette, paylaşmamalarını hatırlatın.
+:::
+
+Katılımcıların bundan sonra tekrarlayacağı döngüyü gösterin: bazı dosyaları değiştirin, değişikliklere RStudio'nun *Git* panelinden bakın, değişiklikleri anlamlı bir mesajla commit edin ve GitHub'a push edin. Ardından commit'e GitHub web sitesinden bakın.
+
+::: {.challenge}
+**Alıştırma (15 dakika).** `gc_content()` fonksiyonunun yardım sayfasını iyileştirin, `devtools::document()` çalıştırın ve değişikliklerinizi commit edip push edin. Ardından commit'inizi GitHub'da bulun ve hangi satırların değiştiğine bakın.
+:::
+
+::: {.poll}
+**Paketinizi GitHub'da görebiliyor musunuz?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun. Bir yardımcı yanınıza gelecek.
+:::
+
+**Önemli noktalar:** git paketinizin geçmişini tutar, GitHub ise onu paylaşmanızı sağlar. Sık sık ve bir şeyi neden değiştirdiğinizi açıklayan mesajlarla commit edin.
+
+## Bir Bioconductor paketinin temel dosyaları {#core}
+
+*90 dakika.*
+
+**Hedefler:** kullanıcıların ve Bioconductor'ın bir paketten beklediği dosyaları eklemek: bir README, bir NEWS dosyası, bir vignette, bir atıf dosyası ve katkıda bulunanlar için bilgiler.
+
+::: {.poll}
+**Bir paket vignette'ini, örneğin `browseVignettes()` ile, okudunuz mu?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun.
+:::
+
+[Üçüncü `dev` betiğini](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_dev_scripts_tr.html#core-files), yani `03_core_files.R` dosyasını, sonraki bir bölümün konusu olan GitHub Actions adımına kadar izleyin. Zamanın çoğunu vignette'e ayırın:
+
+* `biocthis::use_bioc_readme_rmd()` ile oluşturulan **`README.Rmd`**, paketinizin GitHub'daki ön sayfasıdır. `README.Rmd` dosyasını düzenler ve `README.md` dosyasını `devtools::build_readme()` ile oluşturursunuz.
+* `biocthis::use_bioc_news_md()` ile oluşturulan **`NEWS.md`**, [Bioconductor'ın beklediği biçimi](https://contributions.bioconductor.org/news.html) (İngilizce) kullanarak kullanıcılara her sürümde neyin değiştiğini anlatır.
+* `biocthis::use_bioc_vignette()` ile oluşturulan **vignette**, paketinizin bir analizde nasıl kullanılacağını gösteren uzun biçimli bir rehberdir. Bioconductor en az bir vignette ister. Vignette'in metni ve vignette her oluşturulduğunda çalışan R kodunu nasıl bir araya getirdiğini ve diğer paketlere nasıl atıf yapılacağını açıklayın. [Bioconductor vignette yönergeleri](https://contributions.bioconductor.org/docs.html#vignettes) (İngilizce), bir vignette'in neleri içermesi gerektiğini anlatır.
+* `biocthis::use_bioc_citation()` ile oluşturulan **atıf dosyası**, kullanıcılara paketinize `citation("gcDemo")` ile nasıl atıf yapacaklarını söyler.
+* `biocthis::use_bioc_coc()`, `biocthis::use_bioc_support()`, `biocthis::use_bioc_issue_template()` ve `biocthis::use_bioc_feature_request_template()` ile oluşturulan **topluluk dosyaları**, insanlara nasıl yardım isteyeceklerini, hataları nasıl bildireceklerini ve nasıl katkıda bulunacaklarını anlatır.
+* `biocthis::use_bioc_badges()` ve diğer fonksiyonlarla oluşturulan **rozetler**, README dosyanızın en üstünde paketinizin durumunu gösterir.
+
+::: {.challenge}
+**Alıştırma (30 dakika).** Paketiniz için, birkaç DNA dizisi üzerinde `gc_content()` kullanan bir örnek içeren kısa bir vignette yazın. Vignette'i `devtools::build_rmd("vignettes/gcDemo.Rmd")` ile oluşturun, sonuca bakın ve değişikliklerinizi commit edip push edin.
+:::
+
+::: {.poll}
+**Doğru mu yanlış mı: vignette'inizdeki kod, paketiniz her kontrol edildiğinde çalışır.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Doğruysa elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Yanlışsa kollarınızı kavuşturun.
+:::
+
+<details>
+<summary>Cevap</summary>
+Doğru. Bu yüzden vignette'ler aynı zamanda bir tür testtir: bir değişiklik vignette'inizi bozarsa `R CMD check` başarısız olur.
+</details>
+
+**Önemli noktalar:** bir README, bir NEWS dosyası, bir vignette ve bir atıf dosyası, kullanıcıların paketinizi bulmasına, kullanmasına ve ona atıf yapmasına yardımcı olur. Bioconductor vignette'i zorunlu tutar ve vignette'in kodu, paketiniz her kontrol edildiğinde çalışır.
+
+## Paketinizi kontrol etmek {#check}
+
+*60 dakika.*
+
+**Hedefler:** `R CMD check` ve `BiocCheck` çalıştırmak ve buldukları sorunları düzeltmek.
+
+::: {.poll}
+**`R CMD check` komutunu daha önce duydunuz mu?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun.
+:::
+
+`R CMD check`, R paketleri için standart kontroldür. Paketinizi kurar; örneklerinizi, testlerinizi ve vignette'lerinizi çalıştırır ve [diğer birçok kontrolün](https://r-pkgs.org/R-CMD-check.html) (İngilizce) yanı sıra dokümantasyonunuzun kodunuzla eşleştiğini kontrol eder. `r Biocpkg("BiocCheck")`, bir vignette'e, bir `NEWS` dosyasına ve [Bioconductor kod stiline](https://contributions.bioconductor.org/r-code.html) (İngilizce) uyan koda sahip olmak gibi Bioconductor'a özgü kontrolleri ekler. İkisi de sonuçlarını *ERROR*, *WARNING* ve *NOTE* olarak bildirir.
+
+```{r "check", eval = FALSE}
+## R CMD check
+devtools::check()
+## Bioconductor'a özgü kontroller
+BiocCheck::BiocCheck()
+```
+
+Bir katılımcının paketinin sonuçlarını ekranda birlikte inceleyin ve en yaygın sorunların nasıl düzeltileceğini gösterin: `DESCRIPTION` dosyasında eksik bir paket, çalışmayan bir örnek ve 80 karakterden uzun satırlar. Kod stili için [dördüncü `dev` betiğindeki](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_dev_scripts_tr.html#update) `styler::style_pkg(transformers = biocthis::bioc_style())` komutunu gösterin.
+
+::: {.challenge}
+**Alıştırma (25 dakika).** Paketiniz üzerinde `devtools::check()` ve `BiocCheck::BiocCheck()` çalıştırın. ERROR'lardan başlayarak sorunların olabildiğince çoğunu düzeltin ve değişikliklerinizi commit edip push edin.
+:::
+
+::: {.poll}
+**`devtools::check()` ERROR veya WARNING olmadan tamamlandı mı?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun. Hangi sorunda takıldığınızı bize söyleyin.
+:::
+
+**Önemli noktalar:** `R CMD check` ve `BiocCheck`, sorunları kullanıcılarınızdan ya da Bioconductor inceleyicilerinden önce bulur. Önce ERROR'ları ve WARNING'leri düzeltin.
+
+## GitHub Actions {#gha}
+
+*60 dakika.*
+
+**Hedefler:** GitHub Actions'ın ne olduğunu açıklamak ve `r Biocpkg("biocthis")` paketinin Bioconductor uyumlu workflow'larını kurmak.
+
+::: {.poll}
+**GitHub'da bir commit'in yanında yeşil bir onay işareti ya da kırmızı bir çarpı gördünüz mü?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun.
+:::
+
+Temel fikirler:
+
+* [GitHub Actions](https://docs.github.com/en/actions) (İngilizce), deponuzda push gibi bir şey olduğunda GitHub'ın bilgisayarlarında kod çalıştırır. Herkese açık depolar için ücretsizdir.
+* Bir *workflow*, `.github/workflows` içinde bulunan ve ne zaman (`on:`), hangi bilgisayarlarda (`runs-on:`) ve hangi *adımların* (steps) çalıştırılacağını belirten bir YAML dosyasıdır. Bir workflow dosyası açın ve bu kısımları birlikte inceleyin.
+* Paketinizi her push işleminde kontrol etmek, sorunları ortaya çıktıkları anda Linux, macOS ve Windows'ta bulmanızı sağlar; bu sistemlerden yalnızca biri elinizin altında olsa bile.
+
+`r Biocpkg("biocthis")` iki workflow sunar. `biocthis::use_bioc_github_action()`, `.github/workflows/check-bioc.yml` dosyasını oluşturur; bu workflow `R CMD check` ve `BiocCheck` kontrollerini Bioconductor release ya da devel sürümleriyle çalıştırır ve test kapsamınızı hesaplayabilir, dokümantasyon web sitenizi yayınlayabilir ve bir Docker imajı oluşturabilir. `biocthis::use_bioc_runiverse_action()` ise `.github/workflows/r-universe.yml` dosyasını oluşturur; bu workflow, [Bioconductor yönergelerinin](https://contributions.bioconductor.org/build-check-bioccheck.html) (İngilizce) önerdiği gibi, [R-universe](https://docs.r-universe.dev/bioconductor/index.html)'ün (İngilizce) Bioconductor paketleri için çalıştırdığı sürecin aynısını çalıştırır. İkisini birlikte kullanabilirsiniz.
+
+```{r "gha", eval = FALSE}
+## dev betiklerinde kullanılan workflow
+biocthis::use_bioc_github_action(pkgdown = TRUE, testthat = TRUE)
+## R-universe workflow'u
+biocthis::use_bioc_runiverse_action()
+```
+
+`check-bioc.yml` dosyasını açın ve en üstteki, daha sonra düzenleyebileceğiniz `check_os` gibi seçenekleri açıklayın. [Ana vignette'in GitHub Actions bölümü](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_tr.html#use_bioc_github_action), bu workflow'un tüm özelliklerini açıklar. Ardından `dev` betiğinin adımlarını izleyin: workflow'un web sitenizi yayınlayabilmesi için deponuzun *Actions* ayarlarında *Read and write permissions* seçeneğini etkinleştirin, rozeti README dosyanıza ekleyin ve commit edip push edin.
+
+::: {.challenge}
+**Alıştırma (20 dakika).** Workflow'larınızı GitHub'a push edin ve deponuzun *Actions* sekmesini açın. Workflow'lar çalışırken, çıktısını görmek için bir adıma tıklayın. Başarılı oldular mı? Olmadılarsa, çıktıda hatayı bulabiliyor musunuz?
+:::
+
+::: {.poll}
+**Doğru mu yanlış mı: GitHub Actions kontrolleri yalnızca değişikliklerinizi push ettiğiniz bilgisayarda çalıştırır.**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Doğruysa elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Yanlışsa kollarınızı kavuşturun.
+:::
+
+<details>
+<summary>Cevap</summary>
+Yanlış. GitHub'ın bilgisayarlarında çalışırlar; bu yüzden paketinizi sizde olmayan işletim sistemlerinde de kontrol edebilirler.
+</details>
+
+**Önemli noktalar:** GitHub Actions, paketinizi her push işleminde, Bioconductor'ın desteklediği tüm işletim sistemlerinde otomatik olarak kontrol eder. `r Biocpkg("biocthis")`, Bioconductor'ın kurulumunu izleyen workflow'lar oluşturur.
+
+## Dokümantasyon web sitesi ve paketinizi düzenli tutmak {#website}
+
+*45 dakika.*
+
+**Hedefler:** `r CRANpkg("pkgdown")` ile bir dokümantasyon web sitesi oluşturmak ve her commit öncesinde izlenecek rutini öğrenmek.
+
+::: {.poll}
+**<https://lcolladotor.github.io/biocthis/> gibi bir R paketinin dokümantasyon web sitesini ziyaret ettiniz mi?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun.
+:::
+
+`r CRANpkg("pkgdown")`, README dosyanızı, yardım sayfalarınızı, vignette'lerinizi ve NEWS dosyanızı bir web sitesine dönüştürür. `dev` betiği web sitesini bilgisayarınızdan bir kez yayınlar; bundan sonra GitHub Actions workflow'u, `devel` branch'inize her push ettiğinizde web sitesini günceller:
+
+```{r "pkgdown", eval = FALSE}
+## Web siteniz için Bioconductor renklerini kullanın
+biocthis::use_bioc_pkgdown_css()
+## Paketinizi kurun ve web sitesini bir kez yayınlayın. Önce değişikliklerinizi commit edin!
+devtools::install()
+pkgdown::deploy_to_branch()
+```
+
+Ardından katılımcıların birçok kez kullanacağı [dördüncü `dev` betiğini](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_dev_scripts_tr.html#update), yani `04_update.R` dosyasını gösterin: commit etmeden önce kodunuzun stilini düzenleyin, dokümantasyonunuzu güncelleyin ve paketinizi kontrol edin. [R Packages kitabının web sitesi bölümü](https://r-pkgs.org/website.html) (İngilizce), `r CRANpkg("pkgdown")` hakkında daha fazla ayrıntı verir.
+
+::: {.poll}
+**Paketinizin dokümantasyon web sitesini açabiliyor musunuz?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun. Deponuzun ayarlarında GitHub Pages'in `gh-pages` branch'ini kullandığını kontrol edin.
+:::
+
+**Önemli noktalar:** bir dokümantasyon web sitesi, paketinizin bulunmasını ve kullanılmasını kolaylaştırır; GitHub Actions ise onu güncel tutar. Her commit öncesinde paketinizin stilini düzenleyin, onu belgeleyin ve kontrol edin.
+
+## Sonraki adımlar: Bioconductor'a gönderim {#submission}
+
+*15 dakika.*
+
+**Hedefler:** bir paketi Bioconductor'a gönderdiğinizde neler olduğunu ve nereden yardım alabileceğinizi bilmek.
+
+::: {.poll}
+**Önümüzdeki yıl içinde Bioconductor'a bir paket göndermeyi planlıyor musunuz?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun.
+:::
+
+[Gönderim sürecini](https://contributions.bioconductor.org/submission-overview.html) (İngilizce) anlatın: [Bioconductor Contributions deposunda](https://github.com/Bioconductor/Contributions) bir issue açarsınız, bir inceleyici paketinizi yönergelere göre kontrol eder ve değişiklikler önerir; paketiniz kabul edildiğinde de bir sonraki Bioconductor sürümünün parçası olur. Göndermeden önce `R CMD check` ve `BiocCheck` kontrollerinin başarılı olduğundan ve paketinizin, verileri için mümkün olduğunca `SummarizedExperiment` gibi mevcut Bioconductor sınıflarını kullandığından emin olun. Gönderimden sonra paketinizin bakımını yaparsınız: [Bioconductor destek sitesindeki](https://support.bioconductor.org/) soruları cevaplar ve paketinizin her yeni sürümle çalışmaya devam etmesini sağlarsınız.
+
+Yardım alabileceğiniz diğer yerler [Bioconductor Slack](https://slack.bioconductor.org/) ve [bioc-devel e-posta listesidir](https://stat.ethz.ch/mailman/listinfo/bioc-devel); ikisinde de İngilizce yazışılır.
+
+**Önemli noktalar:** Bioconductor inceleyicileri paketinizi iyileştirmenize yardımcı olur; topluluk da paketiniz kabul edildikten sonra size yardım eder. Bu atölyede yaptığınız çalışma, gönderim gereksinimlerinin birçoğunu karşılar.
+
+## Kapanış ve geri bildirim {#wrapup-day2}
+
+*15 dakika.*
+
+İki günü özetleyin ve bu kez tüm atölye hakkında yeniden geri bildirim isteyin. Yardımcılara teşekkür edin.
+
+::: {.poll}
+**Kendi fonksiyonlarınızla bir pakete başlamaya hazır hissediyor musunuz?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Henüz değilse kollarınızı kavuşturun. [İsteğe bağlı üçüncü gün](#day3) tam size göre!
+:::
+
+::: {.poll}
+**Bu atölyeyi bir meslektaşınıza önerir misiniz?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun. Lütfen nedenini geri bildiriminizde bize anlatın.
+:::
+
+# İsteğe bağlı 3. gün: kendi kodunuz {#day3}
+
+Üçüncü gün, eğitmenler ve yardımcılar salonda dolaşırken katılımcıların kendi kodları üzerinde çalıştığı uygulamalı bir oturumdur. Güne herkese ne üzerinde çalışmak istediğini sorarak başlayın ve benzer hedefleri olan katılımcıları gruplara ayırın:
+
+::: {.poll}
+**Kendi çalışmanızdan, bir pakete koymak istediğiniz R fonksiyonlarınız var mı?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun.
+:::
+
+::: {.poll}
+**Paketinizin veri içermesi gerekiyor mu?**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ Cevabınız evetse elinizi kaldırın.
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ Cevabınız hayırsa kollarınızı kavuşturun.
+:::
+
+Cevaplara göre olası konular:
+
+* **Kendi fonksiyonlarınızı paketinize taşımak** ve 1. günde olduğu gibi onlara girdi kontrolleri, dokümantasyon ve testler eklemek.
+* **Paketlerde veri:** `biocthis::use_bioc_data_raw()`, verilerinizi nasıl oluşturduğunuzu belgelemek için bir betik oluşturur; `biocthis::use_bioc_data()` ise verileri [Bioconductor veri yönergelerine](https://contributions.bioconductor.org/data.html) (İngilizce) uyarak kaydeder. Daha büyük veri setleri için bir `r Biocpkg("ExperimentHub")` paketi daha uygun olabilir.
+* **Bioconductor sınıflarını kullanmak:** paketinizin diğer paketlerle iyi çalışması için `r Biocpkg("SummarizedExperiment")` gibi sınıfları fonksiyonlarınızın girdisi ve çıktısı olarak kullanmak.
+* **Kod incelemesi:** katılımcılar GitHub'da issue'lar ve pull request'ler açarak birbirlerinin paketlerini inceler.
+* **Deneme gönderimi:** katılımcılar `BiocCheck::BiocCheck()` çalıştırır, [gönderim kontrol listesini](https://contributions.bioconductor.org/submission-overview.html) (İngilizce) gözden geçirir ve eksik olanları tamamlar.
+
+# Kaynaklar
+
+* [biocthis dev betikleri rehberi](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_dev_scripts_tr.html)
+* [biocthis ana vignette'i](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_tr.html)
+* [Bioconductor paket geliştirici yönergeleri](https://contributions.bioconductor.org/develop-overview.html) (İngilizce)
+* [R Packages kitabı](https://r-pkgs.org/) (İngilizce)
+* [Advanced R](https://adv-r.hadley.nz/) (İngilizce), fonksiyonlar ve koşullar için
+* [Happy Git and GitHub for the useR](https://happygitwithr.com/) (İngilizce)
+* [The Carpentries](https://carpentries.org/) (İngilizce), bunun gibi atölyelerin nasıl verileceğini öğrenmek için
+
+# Yeniden üretilebilirlik
+
+Bu belge `r Sys.time()` tarihinde aşağıdaki R oturumuyla oluşturuldu.
+
+```{r "session_info"}
+sessioninfo::session_info()
+```

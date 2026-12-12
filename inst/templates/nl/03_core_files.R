@@ -5,8 +5,8 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "02_git_github_setup.R"))
 ## Stel de kernbestanden van je Bioconductor-vriendelijke pakket in
 ## ****************************************************************
 
-## Voor een gedetailleerde uitleg van elke stap in dit script (in het Engels), zie
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#core-files
+## Voor een gedetailleerde uitleg van elke stap in dit script, zie
+## https://lcolladotor.github.io/biocthis/articles/nl/biocthis_dev_scripts_nl.html#core-files
 
 ## Bewerk het DESCRIPTION-bestand van je pakket
 ## Zie https://r-pkgs.org/description.html voor details

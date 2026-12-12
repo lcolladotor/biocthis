@@ -5,8 +5,8 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "02_git_github_setup.R"))
 ## Bioconductor に対応したパッケージの主要なファイルを設定する
 ## ***********************************************************
 
-## このスクリプトの各ステップの詳しい説明（英語）は、こちらを参照してください：
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#core-files
+## このスクリプトの各ステップの詳しい説明は、こちらを参照してください：
+## https://lcolladotor.github.io/biocthis/articles/ja/biocthis_dev_scripts_ja.html#core-files
 
 ## パッケージの DESCRIPTION ファイルを編集します
 ## 詳しくは https://r-pkgs.org/description.html と

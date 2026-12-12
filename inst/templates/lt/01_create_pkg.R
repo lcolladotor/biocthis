@@ -2,8 +2,8 @@
 ## R paketo kūrimas
 ## ****************
 
-## Išsamų kiekvieno šio skripto žingsnio paaiškinimą (anglų kalba) rasite
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#create-pkg
+## Išsamų kiekvieno šio skripto žingsnio paaiškinimą rasite
+## https://lcolladotor.github.io/biocthis/articles/lt/biocthis_dev_scripts_lt.html#create-pkg
 
 ## Pirmiausia įdiekite R iš https://cran.r-project.org/
 ## ir RStudio Desktop iš https://posit.co/download/rstudio-desktop/

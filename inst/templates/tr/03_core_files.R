@@ -5,8 +5,8 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "02_git_github_setup.R"))
 ## Bioconductor uyumlu paketinizin temel dosyalarını ayarlayın
 ## ***********************************************************
 
-## Bu betikteki her adımın ayrıntılı açıklaması (İngilizce) için bakın:
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#core-files
+## Bu betikteki her adımın ayrıntılı açıklaması için bakın:
+## https://lcolladotor.github.io/biocthis/articles/tr/biocthis_dev_scripts_tr.html#core-files
 
 ## Paketinizin DESCRIPTION dosyasını düzenleyin
 ## Ayrıntılar için https://r-pkgs.org/description.html adresine

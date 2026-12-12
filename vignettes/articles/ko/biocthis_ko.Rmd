@@ -1,0 +1,521 @@
+---
+title: "biocthis 소개"
+author: 
+  - name: Leonardo Collado-Torres
+    affiliation:
+    - &libd Lieber Institute for Brain Development, Johns Hopkins Medical Campus
+    - &ccb Center for Computational Biology, Johns Hopkins University
+    email: lcolladotor@gmail.com
+output: 
+  BiocStyle::html_document:
+    self_contained: yes
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    code_folding: show
+date: "`r doc_date()`"
+package: "`r pkg_ver('biocthis')`"
+vignette: >
+  %\VignetteIndexEntry{biocthis 소개}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}  
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse = TRUE,
+    comment = "#>",
+    crop = NULL ## 관련 내용: https://stat.ethz.ch/pipermail/bioc-devel/2020-April/016656.html
+)
+```
+
+
+```{r vignetteSetup, echo=FALSE, message=FALSE, warning = FALSE}
+## vignette을 만드는 데 걸린 시간을 기록합니다
+startTime <- Sys.time()
+
+## 참고문헌 설정
+library("RefManageR")
+
+## 참고문헌 정보를 작성합니다
+bib <- c(
+    R = citation(),
+    BiocStyle = citation("BiocStyle")[1],
+    biocthis = citation("biocthis")[1],
+    covr = citation("covr")[1],
+    devtools = citation("devtools")[1],
+    fs = citation("fs")[1],
+    glue = citation("glue")[1],
+    knitr = citation("knitr")[1],
+    pkgdown = citation("pkgdown")[1],
+    rlang = citation("rlang")[1],
+    RefManageR = citation("RefManageR")[1],
+    rmarkdown = citation("rmarkdown")[1],
+    sessioninfo = citation("sessioninfo")[1],
+    styler = citation("styler")[1],
+    testthat = citation("testthat")[1],
+    usethis = citation("usethis")[1]
+)
+```
+
+이 문서는 [영어 vignette](https://lcolladotor.github.io/biocthis/articles/biocthis.html)의 한국어 번역입니다. 이 번역은 AI의 도움을 받아 작성되었으며 아직 한국어 원어민의 검토를 받지 않았습니다. 번역 오류를 발견하면 [GitHub issue](https://github.com/lcolladotor/biocthis/issues)로 알려 주세요.
+
+이 vignette은 다음 언어로도 볼 수 있습니다: [English](https://lcolladotor.github.io/biocthis/articles/biocthis.html), [Català](https://lcolladotor.github.io/biocthis/articles/ca/biocthis_ca.html), [Dansk](https://lcolladotor.github.io/biocthis/articles/da/biocthis_da.html), [Deutsch](https://lcolladotor.github.io/biocthis/articles/de/biocthis_de.html), [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_es.html), [فارسی](https://lcolladotor.github.io/biocthis/articles/fa/biocthis_fa.html), [Suomi](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_fi.html), [Français](https://lcolladotor.github.io/biocthis/articles/fr/biocthis_fr.html), [Italiano](https://lcolladotor.github.io/biocthis/articles/it/biocthis_it.html), [日本語](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_ja.html), [Lietuvių](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_lt.html), [Nederlands](https://lcolladotor.github.io/biocthis/articles/nl/biocthis_nl.html), [Nynorsk](https://lcolladotor.github.io/biocthis/articles/nn/biocthis_nn.html), [Polski](https://lcolladotor.github.io/biocthis/articles/pl/biocthis_pl.html), [Português (Brasil)](https://lcolladotor.github.io/biocthis/articles/pt_BR/biocthis_pt_BR.html), [Русский](https://lcolladotor.github.io/biocthis/articles/ru/biocthis_ru.html), [Türkçe](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_tr.html), [简体中文](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_zh_CN.html), [繁體中文](https://lcolladotor.github.io/biocthis/articles/zh_TW/biocthis_zh_TW.html).
+
+`r Biocpkg("biocthis")`는 Bioconductor 핵심(core) 패키지가 아니므로 Bioconductor 공식 패키지가 아니라는 점에 유의하세요. 이 패키지는 Leonardo Collado-Torres가 [lcolladotor.github.io/pkgs/](https://lcolladotor.github.io/pkgs/)에 나열된 Bioconductor 패키지들을 더 쉽게 만들고 유지 관리하기 위해 직접 만들었습니다. `r Biocpkg("biocthis")`가 여러분에게도 도움이 되기를 바랍니다.
+
+# 기초
+
+## `biocthis` 설치하기
+
+`R`은 패키지를 통해 기능을 쉽게 확장할 수 있는 오픈 소스 통계 환경입니다. `r Biocpkg("biocthis")`는 [Bioconductor](http://bioconductor.org) 패키지 저장소에서 받을 수 있는 `R` 패키지입니다. `R`은 [CRAN](https://cran.r-project.org/)에서 어떤 운영체제에든 설치할 수 있으며, 그다음 `R` 세션에서 다음 명령으로 `r Biocpkg("biocthis")`를 설치할 수 있습니다.
+
+```{r "install", eval = FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+
+BiocManager::install("biocthis")
+
+## Bioconductor 설치가 유효한지 확인합니다
+BiocManager::valid()
+```
+
+개발 버전은 [GitHub](https://github.com/)에서 다음과 같이 설치할 수 있습니다.
+
+```{r 'install_dev', eval = FALSE}
+BiocManager::install("lcolladotor/biocthis")
+```
+
+## 필요한 지식
+
+`r Biocpkg("biocthis")`는 여러 다른 패키지, 특히 tidyverse 스타일의 R 패키지를 만드는 데 필요한 기반을 구현한 패키지들을 바탕으로 합니다. 바로 `r CRANpkg("usethis")` `r Citep(bib[["usethis"]])`, `r CRANpkg("devtools")` `r Citep(bib[["devtools"]])`, `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])`입니다. `r CRANpkg("styler")` `r Citep(bib[["styler"]])`에 익숙하다면 도움이 됩니다. 마지막으로 `r Biocpkg("biocthis")`는 [RStudio Desktop](https://www.rstudio.com/products/rstudio/download) 안에서 실행하기를 강력히 권장합니다.
+
+"Bioconductor를 어디서부터 시작해야 할까?"라는 질문을 하고 있다면 [이 블로그 글](http://lcolladotor.github.io/2014/10/16/startbioc/#.VkOKbq6rRuU)(영어)이 도움이 될 수 있습니다.
+
+## 도움 요청하기
+
+패키지 개발자로서 우리는 패키지 사용법과 함수를 사용하는 순서를 명확하게 설명하려고 노력합니다. 하지만 `R`과 `Bioconductor`는 학습 곡선이 가파르므로 어디에서 도움을 요청해야 하는지 아는 것이 매우 중요합니다. 위의 블로그 글에서 몇 가지를 소개하지만, 도움을 받는 주된 곳으로 [Bioconductor 지원 사이트](https://support.bioconductor.org/)를 특히 강조하고 싶습니다. `biocthis` 태그를 사용하고 [이전 글](https://support.bioconductor.org/tag/biocthis/)을 확인하세요. GitHub issue를 만들거나 트윗을 하는 등 다른 방법도 있습니다. 다만 도움을 받고 싶다면 [게시 가이드라인](http://www.bioconductor.org/help/support/posting-guide/)(영어)을 따라야 합니다. 특히 패키지 개발자가 오류의 원인을 찾을 수 있도록 작은 재현 가능한 예제와 세션 정보를 제공하는 것이 매우 중요합니다.
+
+## `biocthis` 인용하기
+
+`r Biocpkg("biocthis")`가 여러분의 작업에 유용하기를 바랍니다. 패키지와 전체 접근 방식을 인용할 때는 다음 정보를 사용해 주세요. 감사합니다!
+
+```{r "citation"}
+## 인용 정보
+citation("biocthis")
+```
+
+
+# `biocthis` 빠르게 시작하기
+
+`r Biocpkg("biocthis")`는 Bioconductor 친화적인 템플릿으로 `r CRANpkg("usethis")`를 확장하는 R 패키지입니다. 이 템플릿은 Bioconductor 의존성이 있거나 언젠가 Bioconductor에 제출하려는 R 패키지를 빠르게 만드는 데 도움이 됩니다. `r Biocpkg("biocthis")`에는 이미 Bioconductor에서 배포되고 있거나 Bioconductor 의존성이 있는 기존 R 패키지를 개선하는 함수도 있습니다. 또한 `r Biocpkg("biocthis")`는 R 패키지를 위한 Bioconductor 친화적인 [GitHub Actions](https://github.com/features/actions) 워크플로를 제공합니다. 이 패키지의 함수를 사용하려면 아래와 같이 패키지를 불러와야 합니다.
+
+```{r "start", message=FALSE}
+library("biocthis")
+
+## 이 vignette에서 사용하는 다른 R 패키지를 불러옵니다
+library("usethis")
+library("styler")
+```
+
+## R 패키지에서 `biocthis` 사용하기
+
+아직 R 패키지를 만들지 않았다면 `r CRANpkg("usethis")`로 만들 수 있습니다. 즉, 원하는 패키지 이름으로 `usethis::create_package()`를 사용하세요. [RStudio Desktop](https://www.rstudio.com/products/rstudio/download)을 사용한다면 이 함수가 새 RStudio 창을 열고 올바른 위치에서 R을 엽니다. 그렇지 않다면 `setwd()`로 디렉터리를 바꿔야 할 수도 있습니다.
+
+이 vignette에서는 함수가 어떻게 동작하는지 보여 주기 위해 임시 디렉터리에 `biocthispkg`라는 예제 패키지를 만들고 그 디렉터리에서 작업합니다. 실제 상황에서는 여러분의 R 패키지 안에서 작업하며 `biocthis_example_pkg()`는 실행하지 않습니다.
+
+
+```{r 'create_example_pkg'}
+## 설명을 위해 예제 패키지를 만듭니다.
+## 참고: 자신의 패키지에서는 이 코드를 실행할 필요가 없습니다!
+pkgdir <- biocthis_example_pkg("biocthispkg", use_git = TRUE)
+```
+
+패키지를 만든 뒤에는 `use_bioc_pkg_templates()`로 `dev`(개발자) 디렉터리에 스크립트 모음을 만들 수 있습니다.
+
+```{r 'create_dev'}
+## Bioconductor 템플릿을 만듭니다
+biocthis::use_bioc_pkg_templates()
+```
+
+RStudio Desktop 안에서 `use_bioc_pkg_templates()`를 실행하면 모든 스크립트가 RStudio 창에서 열립니다. 이 스크립트의 주석은 브라질 포르투갈어, 카탈루냐어, 덴마크어, 네덜란드어, 핀란드어, 프랑스어, 독일어, 이탈리아어, 일본어, 한국어, 리투아니아어, 노르웨이어 뉘노르스크, 페르시아어, 폴란드어, 러시아어, 중국어 간체, 스페인어, 중국어 번체, 튀르키예어로도 제공됩니다(언어 코드는 `?use_bioc_pkg_templates` 참고). 예를 들어 `use_bioc_pkg_templates(lang = "ko")`를 사용하거나 `.Rprofile` 파일에 `options(biocthis.lang = "ko")`를 설정하세요. 각 스크립트에는 Bioconductor 친화적인 R 패키지를 만드는 데 필요한 단계를 안내하는 주석이 있습니다. 스크립트는 다음과 같습니다.
+
+* `01_create_pkg.R`
+  - 이 템플릿 스크립트로 R 패키지를 개발하는 데 필요한 R 패키지를 설치하도록 도와줍니다.
+  - 선택한 R 패키지 이름을 사용할 수 있는지 확인하도록 도와줍니다.
+  - `use_bioc_pkg_templates()`를 실행하기까지의 단계를 포함합니다.
+* `02_git_github_setup.R`
+  - Bioconductor 요구 사항에 맞추기 위해 `*.Rproj` 파일을 무시합니다
+  - git 저장소를 초기화합니다
+  - 해당 GitHub 저장소를 만듭니다
+* `03_core_files.R`
+  - Bioconductor 친화적인 `README.Rmd`와 `NEWS.md` 파일을 만듭니다
+  - issue, 기능 요청, 지원 요청을 위한 Bioconductor 친화적인 GitHub 템플릿을 만듭니다
+  - tidyverse 스타일의 GitHub 기여 안내 파일과 행동 강령 파일을 사용합니다
+  - Bioconductor 친화적인 `CITATION` 템플릿 파일을 만듭니다
+  - `README.Rmd` 파일에 여러 배지를 추가합니다 ^[Bioconductor 다운로드 통계 배지가 있는 `r CRANpkg("badger")`를 함께 사용해도 좋습니다. 일부 배지는 Bioconductor *소프트웨어* 패키지에만 맞춰져 있으므로 주석(annotation), 실험 데이터, 워크플로 패키지에서는 수정해야 합니다.]
+  - `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])`를 사용해 단위 테스트를 설정합니다
+  - Bioconductor 친화적인 GitHub Actions 워크플로를 추가합니다
+  - `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])` 문서 웹사이트를 Bioconductor 공식 색상으로 설정하는 `pkgdown/extra.css` 파일을 추가합니다
+  - `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])`으로 첫 문서 웹사이트를 배포합니다
+* `04_update.R`
+  - `r CRANpkg("styler")` `r Citep(bib[["styler"]])`로 패키지의 R 코드 스타일을 자동으로 정리합니다
+  - `r CRANpkg("devtools")` `r Citep(bib[["devtools"]])`로 문서 파일을 업데이트합니다
+  
+이 단계 중 많은 부분은 `r CRANpkg("usethis")` `r Citep(bib[["usethis"]])`로 동작하며, 일부는 `r Biocpkg("biocthis")` `r Citep(bib[["biocthis"]])`를 사용합니다. [`biocthis dev 스크립트 안내서` vignette](https://lcolladotor.github.io/biocthis/articles/ko/biocthis_dev_scripts_ko.html)은 주의 사항과 알아 두어야 할 점을 포함해 이 스크립트의 각 단계를 자세히 설명합니다. 각 스크립트에는 이 안내서의 해당 절로 가는 링크가 있습니다. 이 스크립트로 R/Bioconductor 패키지 개발을 가르치고 싶다면 [`워크숍: biocthis로 하는 R/Bioconductor 패키지 개발` vignette](https://lcolladotor.github.io/biocthis/articles/ko/biocthis_workshop_ko.html)에 2일 워크숍 계획이 있습니다.
+
+# `biocthis` 함수 개요
+
+`dev` 스크립트는 `r Biocpkg("biocthis")`가 제공하는 여러 함수를 권장 순서대로 사용합니다. 아래에서는 각 함수가 하는 일을 간단히 소개합니다.
+
+## `use_bioc_badges()`
+
+`README` 파일에 소프트웨어 패키지용 Bioconductor 배지 여러 개를 만듭니다(_실험 데이터_, _주석(annotation)_, _워크플로_, _책_ 패키지에서는 수정해야 합니다). 이 배지들은 각 패키지의 Bioconductor 소개 페이지에 표시되는 것과 같습니다. 즉, Bioconductor release와 devel에서의 빌드 상태, 다운로드 순위, Bioconductor 지원 웹사이트에서의 활동, Bioconductor에 있었던 햇수, 마지막 commit 날짜, 의존성 개수입니다. 또한 [Bioconductor R-universe](https://bioc.r-universe.dev)가 Linux, macOS, Windows에서 실행하는 검사의 상태도 추가하며, 이 검사는 `use_bioc_runiverse_action()`으로 GitHub에서 실행할 수도 있습니다. `use_bioc_build_badge()`나 `use_bioc_runiverse_badge()` 같은 함수로 배지를 하나씩 추가할 수도 있으며, 이 함수들은 `?bioc_badges`에 문서화되어 있습니다.
+
+배지는 `use_bioc_readme_rmd()`로 만든 것과 같은 `README.Rmd` 파일의 `<!-- badges: start -->`와 `<!-- badges: end -->` 줄 사이에 추가되므로, `devtools::build_readme()`로 `README.md`를 업데이트하는 것을 잊지 마세요. 배지 이미지는 Bioconductor와 그 R-universe에서 가져오므로 Bioconductor가 패키지를 승인한 뒤에야 동작합니다.
+
+```{r 'bioc_badges'}
+## README 파일에 Bioconductor 소프트웨어 패키지 배지를 만듭니다
+biocthis::use_bioc_badges()
+```
+
+이 함수는 [Milan Malfait (`@milanmlft`)](https://github.com/milanmlft)가 [pull request 35](https://github.com/lcolladotor/biocthis/pull/35)에서 기여했습니다.
+
+## `bioc_style()`
+
+`bioc_style()`은 `r CRANpkg("styler")` `r Citep(bib[["styler"]])`를 사용해 R 패키지 파일에 코딩 스타일을 자동으로 적용하도록 도와줍니다. 이 스타일은 [tidyverse 코딩 스타일 가이드](https://style.tidyverse.org/)(영어)를 바탕으로 하지만 [Bioconductor 코딩 스타일 가이드](http://bioconductor.org/developers/how-to/coding-style/)(영어)에 더 가깝도록 수정한 것입니다.
+
+```{r 'style_code'}
+## 예제 패키지의 스타일을 자동으로 정리합니다
+styler::style_pkg(pkgdir, transformers = biocthis::bioc_style())
+```
+
+기본적으로 `bioc_style()`은 `f(a = 1)`처럼 이름 있는 인수의 `=` 주위에 Tidyverse식 공백을 유지합니다. Bioconductor 코딩 스타일은 `f(a=1)`처럼 공백을 두지 않도록 하며, `biocthis::bioc_style(spaces_around_eq = FALSE)`로 이렇게 할 수 있습니다. 기존 패키지에서 이 설정을 바꾸면 다음에 스타일을 정리할 때 모든 이름 있는 인수가 바뀝니다. 이 옵션은 [Adityarup Laha (`@adityaruplaha`)](https://github.com/adityaruplaha)가 [pull request 65](https://github.com/lcolladotor/biocthis/pull/65)에서 기여한 뒤 추가되었습니다.
+
+## `use_bioc_citation()`
+
+`use_bioc_citation()`은 `inst/CITATION`에 R 패키지 `CITATION` 파일을 만듭니다. 이 파일에는 Bioconductor DOI나 패키지를 설명하는 학술지 논문(먼저 [bioRxiv](https://www.biorxiv.org/)에 프리프린트로 제출하는 것을 고려해 볼 수 있습니다)에 대한 참조처럼 (향후) Bioconductor 패키지에 쓸 만한 정보가 미리 채워져 있습니다. 대신 `usethis::use_citation()`을 사용할 수도 있습니다.
+
+이 파일은 `citation("yourpackage")`가 보여 주는 내용을 결정하며, 이 내용은 패키지의 Bioconductor 소개 페이지에도 표시됩니다. 템플릿에는 `DESCRIPTION` 파일의 제목과 패키지가 승인되면 받게 될 Bioconductor DOI를 사용하는 패키지 자체에 대한 항목 하나, 그리고 DOI 자리에 `TODO`가 들어 있는 패키지 설명 논문에 대한 항목 하나가 있습니다. 두 항목 모두 GitHub 저장소 소유자를 저자로 사용하므로 `person()`을 사용해 실제 저자로 바꾸세요. 자세한 내용은 [Bioconductor `CITATION` 가이드라인](https://contributions.bioconductor.org/citation.html)(영어)을 참고하세요.
+
+```{r 'bioc_citation'}
+## Bioconductor 친화적인 CITATION 템플릿 파일을 만듭니다
+biocthis::use_bioc_citation()
+```
+
+## `use_bioc_coc()`
+
+`use_bioc_coc()`는 [Bioconductor 행동 강령](https://bioconductor.org/about/code-of-conduct/)(영어)을 간략히 소개하는 `.github/CODE_OF_CONDUCT.md` 파일을 만듭니다. 행동 강령은 사람들이 여러분의 프로젝트에 참여할 때 어떻게 행동해야 하는지 설명합니다. GitHub는 저장소에 기여하는 사람들에게 이 파일을 보여 줍니다. 이 함수는 `README.Rmd` 파일에 추가할 수 있는 문단도 출력하지만, `use_bioc_readme_rmd()`의 템플릿에는 이미 포함되어 있습니다. 대신 `usethis::use_code_of_conduct()`를 사용할 수도 있습니다.
+
+```{r 'bioc_coc'}
+## Bioconductor 행동 강령을 바탕으로 행동 강령 파일을 만듭니다
+biocthis::use_bioc_coc()
+```
+
+## `use_bioc_data()`
+
+`use_bioc_data()`는 `usethis::use_data()`처럼 R 객체를 패키지의 `data/<object name>.rda` 파일로 저장하지만, [Bioconductor 패키지 데이터 가이드라인](https://contributions.bioconductor.org/data.html)(영어)을 따릅니다. `usethis::use_data()`와 달리 `DESCRIPTION` 파일에 `LazyData: true`를 설정하지 않는데, Bioconductor는 이를 권장하지 않고 `r Biocpkg("BiocCheck")`가 이를 지적하기 때문입니다. 또한 기본으로 `"xz"` 압축을 사용하며, 사용자가 `data()`로 데이터를 불러와야 하므로 `@usage data("<object name>")`를 포함해 각 데이터셋을 `R/data.R`에 문서화하는 템플릿을 출력합니다.
+
+```{r 'bioc_data'}
+## Bioconductor 가이드라인에 따라 예제 데이터셋을 저장합니다
+example_data <- data.frame(gene = c("A", "B", "C"), count = c(10L, 25L, 7L))
+biocthis::use_bioc_data(example_data)
+```
+
+## `use_bioc_data_raw()`
+
+`use_bioc_data_raw()`는 `usethis::use_data_raw()`처럼 패키지의 데이터를 어떻게 만들었는지 기록하는 R 스크립트 템플릿을 만듭니다. Bioconductor는 이 정보를 요구하며, 이 스크립트가 패키지에 포함되도록 `data-raw/`가 아니라 `inst/scripts/`에 두는 것을 선호합니다. 템플릿은 원시 데이터 파일을 `inst/extdata/`에 포함하는 방법도 설명하며, 마지막에 `use_bioc_data()`를 호출합니다.
+
+```{r 'bioc_data_raw'}
+## 데이터를 준비하는 템플릿 스크립트를 만듭니다
+biocthis::use_bioc_data_raw("example_data")
+```
+
+## `use_bioc_description()`
+
+`use_bioc_description()`은 Bioconductor 지원 웹사이트 링크와 `biocViews`처럼 (향후) Bioconductor 패키지에 쓸 만한 정보가 미리 채워진 R 패키지 `DESCRIPTION` 파일을 만듭니다. 그래도 파일을 직접 수정해야 합니다. 대신 `usethis::use_description()`을 사용할 수도 있습니다.
+
+특히 Bioconductor가 새 패키지에 요구하는 대로 버전을 `0.99.0`으로 설정하고, `biocViews` 필드(기본값은 `Software`, 또는 해당 `Imports`와 함께 `AnnotationHub`나 `ExperimentHub`), 많은 Bioconductor 패키지가 사용하는 `Artistic-2.0` 라이선스, `Date` 필드, 그리고 패키지에 GitHub 저장소가 있으면 그 저장소를 가리키는 `URL`과 `BugReports` 필드를 설정합니다. `BugReports`가 대신 Bioconductor 지원 웹사이트를 가리키게 하려면 `report_bioc = TRUE`를 사용하세요. 파일 전체를 교체하므로 `r CRANpkg("usethis")`가 덮어쓰기 전에 물어봅니다. 그다음 제목, 설명, 저자를 수정하세요. 자세한 내용은 [Bioconductor `DESCRIPTION` 가이드라인](https://contributions.bioconductor.org/description.html)(영어)을 참고하세요.
+
+```{r 'bioc_description'}
+## Bioconductor 친화적인 DESCRIPTION 템플릿 파일을 만듭니다
+biocthis::use_bioc_description()
+```
+
+## `use_bioc_feature_request_template()`
+
+이 함수는 `use_bioc_issue_template()`과 관련이 있으며, 기능 요청에 특화된 GitHub issue 템플릿 파일을 만듭니다. 이런 피드백을 줄 때 사용자가 제공했으면 하는 정보가 미리 채워져 있습니다. GitHub는 사람들이 저장소에서 새 issue를 열 때 이 템플릿을 보여 주며, 요청의 배경이 되는 문제, 원하는 해결책, 고려한 대안을 설명하도록 요청합니다. 또한 패키지 사용법에 관한 질문은 Bioconductor 지원 웹사이트에서 하도록 안내합니다.
+
+```{r 'bioc_feature_request_template'}
+## Bioconductor 친화적인 기능 요청용 GitHub 템플릿을 만듭니다
+biocthis::use_bioc_feature_request_template()
+```
+
+이 함수는 [Marcel Ramos (`@LiNk-NY`)](https://github.com/LiNk-NY)가 [pull request 33](https://github.com/lcolladotor/biocthis/pull/33)에서 관련 기여를 한 뒤 추가되었습니다.
+
+
+## `use_bioc_github_action()` {#use_bioc_github_action}
+
+### 시작하기
+
+`use_bioc_github_action()`은 Bioconductor 친화적으로 설정된 GitHub Actions(GHA) 워크플로 파일을 만듭니다. 대신 `r-lib/actions`가 관리하는 일반적인 GitHub Actions 워크플로를 쓰려면 `usethis::use_github_action()`을 사용하세요. _GitHub Actions_라는 말을 처음 본다면 [이 주제에 대한 Jim Hester의 `rstudio::conf(2020)` 발표](https://www.jimhester.com/talk/2020-rsc-github-actions/)(영어)를 꼭 보기를 권합니다. 이 GHA 워크플로를 R 패키지에 추가하는 방법은 다음과 같습니다.
+
+```{r 'bioc_github_action'}
+## Bioconductor 친화적인 GitHub Actions 워크플로를 만듭니다
+biocthis::use_bioc_github_action()
+```
+
+R-universe가 Bioconductor 패키지에 대해 실행하는 것과 같은 검사도 실행하려면 `use_bioc_runiverse_action()`을 참고하세요.
+
+### 주요 GHA 워크플로 기능
+
+이 [GitHub Actions](https://github.com/features/actions)(GHA) 워크플로는 [r-lib/actions//examples/check-standard.yaml](https://github.com/r-lib/actions/blob/master/examples/check-standard.yaml) 등을 바탕으로 합니다. 목표는 Bioconductor devel 및 release branch와 비슷한 설정으로 Linux, macOS, Windows에서 필요할 때 `R CMD check`를 실행하는 것입니다. 이 GHA 워크플로를 Bioconductor 친화적으로 만드는 주요 기능은 다음과 같습니다.
+
+* Bioconductor가 지원하는 것과 같은 플랫폼(Linux, macOS, Windows)에서 `R CMD check`를 실행합니다.
+* Bioconductor 야간 빌드와 달리 이 모든 플랫폼에서 `BiocCheck::BiocCheck()`를 실행합니다. `r Biocpkg("BiocCheck")`는 `R CMD check`를 보완하며 R 패키지를 개선하는 데 도움이 됩니다.
+* Linux에서 패키지를 테스트할 때 [Bioconductor devel 및 release docker 이미지](https://www.bioconductor.org/help/docker/)(영어)를 사용합니다. Bioconductor 패키지에 필요한 시스템 의존성이 이미 이 docker 이미지에 모두 포함되어 있으므로 Linux 시스템 의존성을 만질 일은 거의 없습니다. docker 이미지의 정보는 macOS와 Windows 테스트를 설정하는 데에도 사용됩니다.
+
+### 추가 기능
+
+또한 `use_bioc_github_action()`의 GHA 워크플로는 다음 기능을 제공합니다.
+
+* 환경 변수 **`run_covr`**로 끄지 않는 한 `r CRANpkg("covr")` `r Citep(bib[["covr"]])`를 실행합니다(워크플로의 처음 몇 줄 참고).
+* 환경 변수 **`run_pkgdown`**으로 끄지 않는 한 `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])`으로 문서 웹사이트를 자동으로 배포합니다(워크플로의 처음 몇 줄 참고). `use_bioc_pkgdown_css()`로 `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])` 문서 웹사이트를 Bioconductor 공식 색상으로 설정하는 `pkgdown/extra.css` 파일도 만들 수 있습니다.
+* 환경 변수 **`has_testthat`**으로 끄지 않는 한 `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])`의 정보를 표시합니다(워크플로의 처음 몇 줄 참고). 마찬가지로 **`has_RUnit`**은 [Bioconductor 단위 테스트 가이드라인](http://bioconductor.org/developers/how-to/unitTesting-guidelines/)(영어)에 설명된 `RUnit` 테스트를 실행할지 결정합니다.
+* 환경 변수 **`check_os`**를 바꾸지 않는 한 Linux, macOS, Windows에서 `R CMD check`를 실행합니다(워크플로의 처음 몇 줄 참고). 예를 들어 평소에는 `'linux'`로 설정해 Linux에서만 테스트하고, 가끔씩 `'linux, macOS, windows'`로 되돌릴 수 있습니다. `use_bioc_github_action()`의 `os` 인수로도 설정할 수 있습니다. **`check_os`**를 수정하지 않고 다른 운영체제에서 테스트하려면 GitHub 저장소의 _Actions_ 탭에 있는 **Run workflow** 버튼을 사용해 그 실행에서만 쓸 운영체제를 고르세요. GitHub는 워크플로 파일이 저장소의 기본 branch에 있을 때만 이 버튼을 보여 줍니다.
+* 새 commit을 push하면 같은 branch나 pull request에서 아직 진행 중인 실행은 결과가 의미 없어지므로 취소합니다. 이렇게 하면 시간과 GitHub Actions 사용 시간을 아낄 수 있습니다. 모든 실행이 끝나기를 원한다면 `use_bioc_github_action(cancel_outdated = FALSE)`를 사용하세요. 그러면 워크플로 맨 위의 **`concurrency`** 줄이 주석 처리됩니다.
+* `use_bioc_github_action(docker = TRUE)`를 사용하면 패키지를 담은 [Docker](https://www.docker.com/) 이미지를 빌드해 [Docker Hub](https://hub.docker.com/)에 push할 수 있습니다. 이 옵션은 [Bioconductor docker 이미지](https://www.bioconductor.org/help/docker/)(영어)를 바탕으로 하는 `Dockerfile`도 만듭니다. 이 단계는 환경 변수 **`run_docker`**로 제어하며, `DOCKERHUB_USERNAME`과 `DOCKERHUB_TOKEN` [저장소 시크릿](https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions)(영어)이 필요합니다. 패키지에 shiny 앱이 있다면 대신 `use_bioc_github_action(docker = TRUE, docker_shiny = TRUE)`를 사용하세요. 그러면 `Dockerfile`이 `bioconductor/shiny` 이미지를 바탕으로 하며 Shiny Server를 사용해 3838 포트에서 앱을 보여 줍니다. 기본적으로 이 `Dockerfile`은 앱이 패키지의 `inst/shiny` 디렉터리에 있다고 가정하므로, 그렇지 않다면 파일의 주석을 확인하세요.
+* R 패키지를 캐시하여 이후 테스트에서 재사용합니다. 단, commit 메시지에 `/nocache` 키워드를 사용하면 그렇지 않습니다. **`/nocache`**는 디버깅할 때 유용할 수 있습니다. 캐시는 플랫폼, R 버전, Bioconductor 버전별로 따로 있습니다 ^[상황에 따라 GHA가 새 캐시를 사용하도록 **`cache_version`** 환경 변수를 바꾸고 싶을 수 있습니다.]. 캐시는 검사 속도를 높여 주며, 빌드가 성공하면 업데이트됩니다.
+* GitHub가 제공하는 머신은 [도움말 페이지](https://help.github.com/en/actions/reference/virtual-environments-for-github-hosted-runners)(영어)에 나와 있듯이 RAM 7GB, 코어 2개, 디스크 14GB를 갖추고 있습니다. 오픈 소스 프로젝트에는 무료이며, [기능 소개 웹사이트](https://github.com/features/actions)에 설명된 대로 비용을 내고 비공개 저장소에서 사용할 수도 있습니다.
+
+### 옵션 설정하기 {#configure-options}
+
+GHA 워크플로의 이런 환경 변수 중 일부를 설정할 수 있도록 `use_bioc_github_action()`에는 템플릿을 업데이트해 여러분의 저장소에 맞게 조정하는 인수가 몇 개 있습니다. `use_bioc_github_action()`의 여러 인수는 `base::getOption()`을 사용하므로, `usethis::edit_r_profile()`로 R 프로필 파일을 열어 아래 코드에 나온 것과 같은 줄을 추가할 수 있습니다.
+
+```{r "biocthis_options"}
+## usethis::edit_r_profile()로 .Rprofile 파일을 엽니다
+
+## biocthis용
+options("biocthis.pkgdown" = TRUE)
+options("biocthis.testthat" = TRUE)
+## 선택 사항: 기본으로 테스트할 운영체제를 바꿉니다
+# options("biocthis.os" = c("linux", "macOS", "windows"))
+## 선택 사항: 새 commit을 push할 때 의미 없어진 실행도 유지합니다
+# options("biocthis.cancel_outdated" = FALSE)
+## 선택 사항: use_bioc_runiverse_action()이 건너뛸 플랫폼을 바꿉니다
+# options("biocthis.runiverse_skip" = c("wasm", "macos", "windows"))
+```
+
+### 자동으로 예약된 테스트
+
+[공식 GHA 문서](https://docs.github.com/en/free-pro-team@latest/actions/reference/workflow-syntax-for-github-actions#onschedule)(영어)에 설명된 대로 `cron` 줄을 추가하면, 만들어진 GHA 워크플로가 며칠마다(예: 매주 월요일) 자동으로 실행되도록 수정할 수도 있습니다. 상황에 따라 유용할 수 있지만, GitHub 계정과 저장소 설정에 따라 한도가 있을 수 있는 GHA 계산 시간을 사용한다는 점도 알아 두세요. `cron` 예약 작업을 설정한다면 [crontab.guru](https://crontab.guru/)가 유용할 수 있습니다.
+
+결국 GHA로 할 수 있는 일은 매우 많으며, 이 워크플로를 바탕으로 `r CRANpkg("bookdown")`이나 `r CRANpkg("rmarkdown")` 웹사이트, 또는 `docker` 이미지를 빌드할 수도 있습니다. 몇 가지 예는 다음과 같습니다.
+
+* `r CRANpkg("bookdown")`용 [lcolladotor/bioc_team_ds](https://github.com/lcolladotor/bioc_team_ds/blob/master/.github/workflows/build_book_bioc_docker.yml).
+* 마지막에 `docker` 이미지를 만드는 [LieberInstitute/recountWorkshop2020](https://github.com/LieberInstitute/recountWorkshop2020/blob/master/.github/workflows/check-bioc.yml).
+
+### 새 Bioconductor 릴리스 이후 {#after-a-new-bioconductor-release}
+
+Bioconductor는 보통 4월과 10월, 1년에 두 번 새 버전을 릴리스합니다. `r Biocpkg("biocthis")` 1.17.4 버전부터 `use_bioc_github_action()`이 만든 GHA 워크플로는 새 Bioconductor 릴리스에 스스로 적응합니다. 알아야 할 점은 다음과 같습니다.
+
+* **대개는 아무것도 할 필요가 없습니다.** 워크플로 맨 위의 **`bioc_version`** 환경 변수가 `"bioc-release"`(기본값)나 `"bioc-devel"`이면, 매 실행마다 <https://bioconductor.org/config.yaml>을 읽어 현재 Bioconductor 버전, 그에 맞는 R 버전, 사용할 Bioconductor docker 이미지를 찾습니다. R 패키지 캐시는 Bioconductor 버전마다 따로 있으므로 릴리스 후 첫 실행에서는 새 캐시를 만들어 평소보다 느립니다.
+* **고정한 버전은 바뀌지 않습니다.** **`bioc_version`**을 `"3.22"` 같은 특정 번호로 설정하면, 직접 수정할 때까지 워크플로가 그 Bioconductor 버전으로 계속 테스트합니다. 이는 release branch에 유용하지만(아래 참고), 그렇지 않다면 `"bioc-release"`로 되돌리는 것이 좋습니다.
+* **`use_bioc_github_action()`은 릴리스 때문이 아니라 개선 사항을 받기 위해 다시 실행하세요.** 워크플로 파일 맨 위에는 어떤 버전의 `r Biocpkg("biocthis")`가 그 파일을 만들었는지 적혀 있습니다. 1.17.4 이전 버전으로 만든 워크플로(**`bioc_version`** 줄이 없음)는 한 번 다시 만들어야 합니다. 그 뒤로는 사용하는 GitHub action의 새 버전처럼 워크플로에 대한 업데이트가 있는지 [`r Biocpkg("biocthis")` NEWS](https://lcolladotor.github.io/biocthis/news/index.html)(영어)를 확인하고, `r Biocpkg("biocthis")`를 업데이트한 다음 `use_bioc_github_action()`을 다시 실행하세요. 이렇게 하면 워크플로 파일이 교체되므로 직접 수정한 부분은 다시 적용하세요.
+* **패키지가 Bioconductor에 있다면** Bioconductor 팀이 `devel` branch에서 패키지 버전을 올리고 <https://git.bioconductor.org>에 새 `RELEASE_X_Y` branch를 만듭니다. [Bioconductor git 문서](https://contributions.bioconductor.org/git-version-control.html#sync-existing-repositories)(영어)에 설명된 대로 `git fetch upstream`, `git merge upstream/devel`, `git push origin devel`로 이 변경 사항을 GitHub에 동기화하세요. 새 `RELEASE_X_Y` branch도 GitHub에서 테스트하고 싶다면 그 branch를 GitHub에 push하고, 그 branch에서 **`bioc_version`**을 해당 버전 번호(예: `RELEASE_3_22`라면 `"3.22"`)로 설정하세요. 그러면 다음 릴리스 이후에도 그 Bioconductor 버전으로 계속 테스트합니다.
+* **4월 릴리스 무렵에는** 새 R 버전이 릴리스될 때까지 Bioconductor devel이 R-devel을 사용합니다. 이때 아래에 설명한 문제가 생길 가능성이 더 높으며, 특히 `"bioc-devel"`을 사용할 때 그렇습니다.
+
+### GHA 워크플로에 관한 참고 사항
+
+어떤 GHA 워크플로를 사용하든 Bioconductor-devel(1년 중 6개월은 R-devel)로 GitHub Actions 워크플로를 사용하면, Bioconductor, CRAN, GitHub 등의 최신 버전 R 패키지를 설치할 때 생기는 문제를 겪게 됩니다. [r-lib/actions#where-to-find-help](https://github.com/r-lib/actions#where-to-find-help)(영어)에서 R GHA 워크플로에 대한 도움을 받기 위해 할 수 있는 단계 목록을 볼 수 있습니다. 결국 다음과 같은 곳에서 도움을 요청해야 할 수도 있습니다.
+
+* 개발자용 메일링 리스트,
+* 설치에 문제가 있는 패키지의 GitHub 저장소,
+* GitHub Actions 저장소 등.
+
+즉, `r Biocpkg("biocthis")`가 제공하는 GHA 워크플로는 그 상위(upstream)의 변경에 따라 깨질 수 있습니다. 특히 다음과 같은 경우 동작하지 않을 수 있습니다.
+
+* 새 R 릴리스 직전(`r-lib/actions`가 R `alpha` 릴리스를 지원하지 않는 경우),
+* 필요한 Bioconductor docker 이미지를 사용할 수 없는 경우(예: `rocker` 및 다른 상위 도구에 대한 의존성 때문에 이미지 빌드에 문제가 생긴 경우) ^[예를 들어 [rocker-versioned2 issue 50](https://github.com/rocker-org/rocker-versioned2/issues/50)을 참고하세요. ].
+
+`r-lib` 팀은 GHA 워크플로를 훌륭하게 최신 상태로 유지하므로 `r Githubpkg("r-lib/actions")`의 변경 사항을 지켜보기를 강력히 권장합니다. [RSS FeedBurner](https://feeds.feedburner.com/recentcommitstoactionsv2)로 처리되는 저장소 commit의 [RSS atom 피드](https://github.com/r-lib/actions/commits/v2.atom)를 구독하면 되며, [이메일로 구독](https://feedburner.google.com/fb/a/mailverify?uri=RecentCommitsToActionsv2)할 수도 있습니다.
+
+이 GHA 워크플로가 어떻게 만들어졌는지 자세히 알고 싶다면 [`biocthis developer notes` vignette](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_notes.html)(영어)을 참고하세요. 
+
+## `use_bioc_issue_template()`
+
+`use_bioc_issue_template()`은 Bioconductor 지원 웹사이트 링크, 그리고 사용자를 더 쉽게 도울 수 있도록 사용자에게 요청할 수 있는 정보의 예처럼 (향후) Bioconductor 패키지에 쓸 만한 정보가 미리 채워진 GitHub issue 템플릿 파일을 만듭니다. 대신 `usethis::use_tidy_issue_template()`을 사용할 수도 있습니다.
+
+GitHub는 사람들이 버그를 보고하려고 저장소에서 새 issue를 열 때 이 템플릿을 보여 줍니다. 템플릿은 `r CRANpkg("reprex")`로 만든 최소한의 재현 가능한 예제, 기대한 동작, R 세션 정보, 그리고 유효한 Bioconductor 설치인지 알려 주는 `BiocManager::valid()`가 `TRUE`인지를 요청합니다.
+
+```{r 'bioc_issue_template'}
+## Bioconductor 친화적인 GitHub issue 템플릿 파일을 만듭니다
+biocthis::use_bioc_issue_template()
+```
+
+이 함수는 [Marcel Ramos (`@LiNk-NY`)](https://github.com/LiNk-NY)가 [pull request 33](https://github.com/lcolladotor/biocthis/pull/33)에서 기여하면서 크게 바뀌었습니다.
+
+## `use_bioc_news_md()`
+
+`use_bioc_news_md()`는 (향후) Bioconductor 패키지에 쓸 만한 정보가 미리 채워진 `NEWS.md` 템플릿 파일을 만듭니다. 대신 `usethis::use_news_md()`를 사용할 수도 있습니다.
+
+`NEWS.md` 파일은 패키지의 각 버전에서 바뀐 점을 설명합니다. Bioconductor는 이 파일로 릴리스 공지를 작성하며, 사용자는 `utils::news(package = "yourpackage")`로 읽을 수 있습니다. 템플릿에는 현재 패키지 버전에 대한 절이 있고, 그 안에 `NEW FEATURES`, `SIGNIFICANT USER-VISIBLE CHANGES`, `BUG FIXES` 제목이 있습니다. [Bioconductor `NEWS` 가이드라인](https://contributions.bioconductor.org/news.html)(영어)에 따라, 패키지 버전을 바꿀 때마다 맨 위에 새 절을 추가하세요.
+
+```{r 'bioc_news'}
+## Bioconductor 친화적인 NEWS.md 템플릿 파일을 만듭니다
+biocthis::use_bioc_news_md()
+```
+
+## `use_bioc_pkg_templates()`
+
+이 함수는 앞의 주요 절에서 이미 자세히 설명했습니다. 이 함수가 만드는 스크립트의 각 단계에 대한 자세한 설명은 [`biocthis dev 스크립트 안내서` vignette](https://lcolladotor.github.io/biocthis/articles/ko/biocthis_dev_scripts_ko.html)을 참고하세요.
+
+## `use_bioc_pkgdown_css()`
+
+`use_bioc_pkgdown_css()`는 `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])` 문서 웹사이트를 Bioconductor 공식 색상으로 설정하는 `pkgdown/extra.css` 파일을 만듭니다. `r CRANpkg("pkgdown")`은 웹사이트를 빌드할 때 이 파일을 자동으로 사용하므로 다른 것을 바꿀 필요가 없습니다. 이 파일은 `r CRANpkg("pkgdown")`의 기본 Bootstrap 3 템플릿용으로 작성되었으므로, Bootstrap 5를 사용하면 일부 색상이 적용되지 않을 수 있습니다.
+
+```{r "bioc_pkgdown_css"}
+## Bioconductor 공식 색상으로 pkgdown을 설정하는
+## pkgdown/extra.css 파일을 만듭니다
+biocthis::use_bioc_pkgdown_css()
+```
+
+이 함수는 [Kevin Rue-Albrecht (`@kevinrue`)](https://github.com/kevinrue)가 올린 [issue 34](https://github.com/lcolladotor/biocthis/issues/34) 이후에 만들어졌습니다.
+
+## `use_bioc_readme_rmd()`
+
+`use_bioc_readme_rmd()`는 Bioconductor 설치 방법, 패키지 인용 방법, 사용한 개발 도구에 대한 링크처럼 (향후) Bioconductor 패키지에 쓸 만한 정보가 미리 채워진 `README.Rmd` 템플릿 파일을 만듭니다. 대신 `usethis::use_readme_rmd()`를 사용할 수도 있습니다.
+
+`README.md` 파일은 사람들이 GitHub 저장소와 문서 웹사이트에서 가장 먼저 보는 것입니다. R 코드를 포함할 수 있는 `README.Rmd`를 수정한 다음 `devtools::build_readme()`로 `README.md`를 만듭니다. 위에서 언급한 절 외에도 템플릿에는 배지 자리(`use_bioc_badges()` 참고), 패키지 사용법을 보여 주는 예제 절, 행동 강령 절이 있습니다. 패키지가 git을 사용한다면 이 함수는 최신 `README.md` 없이 `README.Rmd` 변경 사항을 commit하지 못하게 막는 git pre-commit hook도 추가합니다.
+
+```{r 'bioc_readme_rmd'}
+## Bioconductor 친화적인 README.Rmd 템플릿 파일을 만듭니다
+biocthis::use_bioc_readme_rmd()
+```
+
+## `use_bioc_runiverse_action()`
+
+`use_bioc_runiverse_action()`은 `.github/workflows/r-universe.yml` GitHub Actions 워크플로를 만듭니다. 이 워크플로는 [R-universe](https://bioc.r-universe.dev)가 Bioconductor 패키지에 대해 실행하는 것과 같은 빌드, `R CMD check`, `r Biocpkg("BiocCheck")` 과정을 패키지를 R-universe에 게시하지 않고 GitHub 저장소에서 실행합니다. [Bioconductor 기여 안내서](https://contributions.bioconductor.org/build-check-bioccheck.html)(영어)는 새 패키지 제출을 심사할 때 쓰는 환경과 비슷한 환경에서 패키지를 검사하기 위해 이 워크플로를 권장합니다.
+
+이 워크플로는 GitHub에 push할 때마다, 그리고 pull request에서 Bioconductor devel 의존성으로 실행됩니다. 예를 들어 Bioconductor 의존성 중 하나가 바뀐 뒤에는 GitHub 저장소의 _Actions_ 탭에 있는 **Run workflow** 버튼으로 실행할 수도 있습니다. `use_bioc_github_action()`의 워크플로처럼, `cancel_outdated = FALSE`를 사용하지 않는 한 새 commit을 push하면 의미 없어진 실행을 취소합니다. 이 워크플로는 더 다양하게 설정할 수 있는 `use_bioc_github_action()`의 워크플로를 보완하며, 둘 다 같은 저장소에서 사용할 수 있습니다. 자세한 내용은 [R-universe 문서](https://docs.r-universe.dev/bioconductor/index.html#testing-the-build-in-your-own-ci)(영어)를 참고하세요. 이 함수는 [Francesc Català-Moll (`@xec-cm`)](https://github.com/xec-cm)이 [pull request 63](https://github.com/lcolladotor/biocthis/pull/63)에서 기여한 뒤 추가되었습니다.
+
+R-universe는 Linux, macOS, Windows에서 패키지를 빌드하고 검사하며, 웹 브라우저에서 R을 실행하기 위한 WebAssembly 빌드도 만듭니다. Bioconductor는 WebAssembly용으로 빌드하지 않으므로 `use_bioc_runiverse_action()`은 기본적으로 이를 건너뜁니다. `skip` 인수로 `"linux"`, `"macos"`, `"windows"`, `"wasm"` 중 무엇을 건너뛸지 고를 수 있습니다. 예를 들어 이미 `use_bioc_github_action()`으로 macOS와 Windows에서 테스트한다면 시간을 아낄 수 있습니다. `r Biocpkg("BiocCheck")` 검사는 항상 실행됩니다. 이 워크플로의 최근 실행 결과를 `README` 파일에 보여 주려면 `usethis::use_github_actions_badge("r-universe.yml")`로 배지를 추가하세요. 이 배지는 GitHub에 있는 최신 코드에 대한 것이고, `use_bioc_runiverse_badge()`의 배지는 Bioconductor가 가진 버전에 대한 Bioconductor R-universe의 결과를 보여 줍니다.
+
+```{r 'bioc_runiverse_action'}
+## R-universe 검사를 실행하는 GitHub Actions 워크플로를 만듭니다
+biocthis::use_bioc_runiverse_action()
+```
+
+## `use_bioc_support()`
+
+`use_bioc_support()`는 Bioconductor 지원 웹사이트를 포함해 어디에서 도움을 요청할 수 있는지처럼 (향후) Bioconductor 패키지에 쓸 만한 정보가 미리 채워진 GitHub 지원 템플릿 파일을 만듭니다. 대신 `usethis::use_tidy_support()`를 사용할 수도 있습니다.
+
+GitHub는 사람들이 저장소에서 issue를 열 때 이 `.github/SUPPORT.md` 파일로 링크합니다. 이 파일은 최소한의 재현 가능한 예제를 만드는 방법을 설명하고, 패키지 사용법에 관한 질문은 여러분이 알림을 받을 수 있도록 패키지 태그를 붙여 [Bioconductor 지원 웹사이트](https://support.bioconductor.org/)에 올려야 하며, 버그 보고와 기능 요청은 GitHub에 올려야 한다고 안내합니다.
+
+```{r 'bioc_support'}
+## Bioconductor 친화적인 GitHub 지원 템플릿 파일을 만듭니다
+biocthis::use_bioc_support()
+```
+
+## `use_bioc_vignette()`
+
+`use_bioc_vignette()`는 (향후) Bioconductor 패키지에 쓸 만한 정보가 미리 채워진 vignette 템플릿 파일을 만듭니다. 이 템플릿에는 `r CRANpkg("RefManageR")`로 다른 패키지를 인용하는 방법, `r Biocpkg("BiocStyle")`로 vignette 스타일을 꾸미는 방법, Bioconductor에서 패키지를 설치하는 방법, 도움을 요청할 곳, 사용자가 패키지를 사용하기 전에 알아야 할 정보, 그리고 `r CRANpkg("sessioninfo")`를 이용해 vignette이 어떻게 만들어졌는지에 대한 재현성 정보가 들어 있습니다. R 패키지를 개발하면서 이 vignette을 수정하는 데 상당한 시간을 들여야 합니다. 대신 `usethis::use_vignette()`를 사용할 수도 있습니다.
+
+```{r 'bioc_vignette'}
+## Bioconductor 친화적인 vignette 템플릿 파일을 만듭니다
+biocthis::use_bioc_vignette("biocthispkg", "Introduction to biocthispkg")
+```
+
+`use_bioc_vignette()`는 vignette 파일을 만드는 것 외에도 템플릿이 사용하는 패키지를 `DESCRIPTION` 파일의 `Suggests` 필드에 추가하고, `VignetteBuilder: knitr`를 설정하며, vignette을 렌더링할 때 만들어지는 파일을 `.gitignore` 파일에 추가합니다. 자세한 내용은 [Bioconductor vignette 가이드라인](https://contributions.bioconductor.org/docs.html#vignettes)(영어)을 참고하세요.
+
+## `use_tinytest()`
+
+Bioconductor는 함수가 기대한 대로 동작하는지 확인하는 단위 테스트를 [강력히 권장합니다](https://contributions.bioconductor.org/tests.html)(영어). 대부분의 패키지는 `usethis::use_testthat()`으로 설정할 수 있는 `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])`를 사용합니다. `use_tinytest()`는 대신 의존성이 없는 가벼운 대안인 `r CRANpkg("tinytest")`를 설정합니다. 이 함수는 `r CRANpkg("tinytest")`를 `DESCRIPTION` 파일의 `Suggests` 필드에 추가하고, 테스트 파일을 위한 `inst/tinytest` 디렉터리를 만들며, `R CMD check`가 테스트를 실행할 때 사용하는 `tests/tinytest.R` 파일을 만듭니다.
+
+```{r 'tinytest'}
+## 단위 테스트를 위해 tinytest를 설정합니다
+biocthis::use_tinytest()
+```
+
+그다음 `use_tiny_test()`는 `inst/tinytest/test_<name>.R`에 테스트 파일을 만듭니다. RStudio나 Positron을 사용하고 이름을 지정하지 않으면, 열려 있는 R 파일의 이름을 사용합니다. 이 함수는 [Marcel Ramos (`@LiNk-NY`)](https://github.com/LiNk-NY)가 기여했습니다.
+
+# 감사의 말
+
+`r Biocpkg("biocthis")`는 다른 많은 R 패키지 개발자의 도움 없이는 만들 수 없었습니다. 전체 이야기는 [`biocthis developer notes` vignette](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_notes.html)(영어)에서 읽어 보세요.
+
+정말 감사합니다! 🙌🏽😊
+
+
+# 재현성
+
+`r Biocpkg("biocthis")` 패키지 `r Citep(bib[["biocthis"]])`는 다음 덕분에 만들 수 있었습니다.
+
+* R `r Citep(bib[["R"]])`
+* `r Biocpkg("BiocStyle")` `r Citep(bib[["BiocStyle"]])`
+* `r CRANpkg("covr")` `r Citep(bib[["covr"]])`
+* `r CRANpkg("devtools")` `r Citep(bib[["devtools"]])`
+* `r CRANpkg("fs")` `r Citep(bib[["fs"]])`
+* `r CRANpkg("glue")` `r Citep(bib[["glue"]])`
+* `r CRANpkg("knitr")` `r Citep(bib[["knitr"]])`
+* `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])`
+* `r CRANpkg("rlang")` `r Citep(bib[["rlang"]])`
+* `r CRANpkg("RefManageR")` `r Citep(bib[["RefManageR"]])`
+* `r CRANpkg("rmarkdown")` `r Citep(bib[["rmarkdown"]])`
+* `r CRANpkg("sessioninfo")` `r Citep(bib[["sessioninfo"]])`
+* `r CRANpkg("styler")` `r Citep(bib[["styler"]])`
+* `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])`
+* `r CRANpkg("usethis")` `r Citep(bib[["usethis"]])`
+
+이 패키지는 `r BiocStyle::Biocpkg("biocthis")`를 사용해 개발되었습니다.
+
+
+vignette을 만드는 코드
+
+```{r createVignette, eval=FALSE}
+## vignette을 만듭니다
+library("rmarkdown")
+system.time(render("biocthis.Rmd", "BiocStyle::html_document"))
+
+## R 코드를 추출합니다
+library("knitr")
+knit("biocthis.Rmd", tangle = TRUE)
+```
+
+vignette을 생성한 날짜.
+
+```{r reproduce1, echo=FALSE}
+## vignette을 생성한 날짜
+Sys.time()
+```
+
+vignette을 생성하는 데 걸린 실제 시간.
+
+```{r reproduce2, echo=FALSE}
+## 처리 시간(초)
+totalTime <- diff(c(startTime, Sys.time()))
+round(totalTime, digits = 3)
+```
+
+`R` 세션 정보.
+
+```{r reproduce3, echo=FALSE}
+## 세션 정보
+library("sessioninfo")
+options(width = 120)
+session_info()
+```
+
+
+
+# 참고문헌
+
+이 vignette은 `r Biocpkg("BiocStyle")` `r Citep(bib[["BiocStyle"]])`를 사용해 생성되었으며,
+내부적으로 `r CRANpkg("knitr")` `r Citep(bib[["knitr"]])`와 `r CRANpkg("rmarkdown")` `r Citep(bib[["rmarkdown"]])`가 실행되었습니다.
+
+인용은 `r CRANpkg('RefManageR')` `r Citep(bib[['RefManageR']])`로 만들었습니다.
+
+```{r vignetteBiblio, results = "asis", echo = FALSE, warning = FALSE, message = FALSE}
+## 참고문헌을 출력합니다
+PrintBibliography(bib, .opts = list(hyperlink = "to.doc", style = "html"))
+```

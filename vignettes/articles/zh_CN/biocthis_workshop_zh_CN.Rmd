@@ -1,0 +1,977 @@
+---
+title: "工作坊：使用 biocthis 开发 R/Bioconductor 包"
+author:
+  - name: Leonardo Collado-Torres
+    affiliation:
+    - &libd Lieber Institute for Brain Development, Johns Hopkins Medical Campus
+    - &ccb Center for Computational Biology, Johns Hopkins University
+    email: lcolladotor@gmail.com
+output:
+  BiocStyle::html_document:
+    self_contained: yes
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    code_folding: show
+date: "`r doc_date()`"
+package: "`r pkg_ver('biocthis')`"
+vignette: >
+  %\VignetteIndexEntry{工作坊：使用 biocthis 开发 R/Bioconductor 包}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse = TRUE,
+    comment = "#>",
+    crop = NULL ## 相关内容见 https://stat.ethz.ch/pipermail/bioc-devel/2020-April/016656.html
+)
+```
+
+```{css, echo = FALSE}
+.poll, .challenge, .instructor {
+    padding: 0.6em 1em;
+    margin: 1em 0;
+    border-radius: 4px;
+}
+.poll {
+    border-left: 6px solid #1a81c2;
+    background-color: #eef6fb;
+}
+.challenge {
+    border-left: 6px solid #87b13f;
+    background-color: #f3f8ec;
+}
+.instructor {
+    border-left: 6px solid #9b9b9b;
+    background-color: #f5f5f5;
+}
+```
+
+这是[英文工作坊计划](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop.html)的简体中文翻译。本翻译在 AI 的辅助下完成，尚未经过母语人士审校。如果你发现翻译中的错误，请在 [GitHub issue](https://github.com/lcolladotor/biocthis/issues) 中报告。
+
+本工作坊计划还有以下语言版本：[English](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop.html), [Català](https://lcolladotor.github.io/biocthis/articles/ca/biocthis_workshop_ca.html), [Dansk](https://lcolladotor.github.io/biocthis/articles/da/biocthis_workshop_da.html), [Deutsch](https://lcolladotor.github.io/biocthis/articles/de/biocthis_workshop_de.html), [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop_es.html), [فارسی](https://lcolladotor.github.io/biocthis/articles/fa/biocthis_workshop_fa.html), [Suomi](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_workshop_fi.html), [Français](https://lcolladotor.github.io/biocthis/articles/fr/biocthis_workshop_fr.html), [Italiano](https://lcolladotor.github.io/biocthis/articles/it/biocthis_workshop_it.html), [日本語](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_workshop_ja.html), [한국어](https://lcolladotor.github.io/biocthis/articles/ko/biocthis_workshop_ko.html), [Lietuvių](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_workshop_lt.html), [Nederlands](https://lcolladotor.github.io/biocthis/articles/nl/biocthis_workshop_nl.html), [Nynorsk](https://lcolladotor.github.io/biocthis/articles/nn/biocthis_workshop_nn.html), [Polski](https://lcolladotor.github.io/biocthis/articles/pl/biocthis_workshop_pl.html), [Português (Brasil)](https://lcolladotor.github.io/biocthis/articles/pt_BR/biocthis_workshop_pt_BR.html), [Русский](https://lcolladotor.github.io/biocthis/articles/ru/biocthis_workshop_ru.html), [Türkçe](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_workshop_tr.html), [繁體中文](https://lcolladotor.github.io/biocthis/articles/zh_TW/biocthis_workshop_zh_TW.html).
+
+# 概述
+
+本文档是一个为期两天的工作坊计划，讲授 R/Bioconductor 包开发的基础知识，另外还有可选的第三天。它既面向想要讲授这个工作坊的讲师，也面向想要跟着学习或自学的学员。它采用 [Carpentries](https://carpentries.org/)（英文）的教学风格：每一节课（或称*单元*）都有学习目标、学员跟着讲师一起输入代码的现场编程、简短的练习，以及让讲师了解大家学习情况的快速提问。
+
+目标受众是已经在分析中使用 R 和 Bioconductor、并且想开始以 R 包的形式分享自己代码的人。工作坊结束时，每位学员将会：
+
+* 编写能够检查输入并给出有用错误信息的 R 函数，
+* 创建一个带有文档和单元测试的 R 包，
+* 把这个包分享到 GitHub 上，并配上一个适用于 Bioconductor 的 GitHub Actions workflow 来自动检查它，
+* 拥有一个包的文档网站，以及
+* 制定一个向 Bioconductor 提交包的计划。
+
+本工作坊使用 `biocthis::use_bioc_pkg_templates()` 生成的 `dev` 脚本，它们会一步一步地引导你。[《biocthis dev 脚本指南》](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_dev_scripts_zh_CN.html)详细说明了这些脚本的每个步骤，而 [biocthis 主 vignette](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_zh_CN.html) 则介绍了 `r Biocpkg("biocthis")` 的每个函数。本工作坊并不取代它们：它把这些内容组织成若干节课，补充了编写 R 函数的基础知识，并加入了练习和提问。它还链接到包开发的两份主要参考资料：[Bioconductor 包开发者规范](https://contributions.bioconductor.org/develop-overview.html)和 [R Packages 一书](https://r-pkgs.org/)，两者均为英文。
+
+## 举手表决 {#show-of-hands}
+
+在整个工作坊中，讲师会提出一些可以用“是”或“否”回答的快速问题，所有人同时作答：
+
+::: {.poll}
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ **举手**表示*是*，或*正确*。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ **双臂交叉**表示*否*，或*错误*。
+:::
+
+由于每个人都会作答，讲师一眼就能看出应该加快、放慢，还是停下来帮忙。因此这些问题不是考试：没有错误的答案，回答*否*和回答*是*一样有用。有些问题在一个主题开始之前了解你已经知道什么，另一些标有*判断对错*的问题则在讲完之后检查关键概念是否已经传达到位。对于这类问题，讲师会在所有人作答之后公布答案。
+
+::: {.instructor}
+**讲师须知。** 每个问题之后请观察教室，并把你看到的情况说出来，例如“大约一半的人以前用过 git，所以我们慢慢来”。在线上工作坊中，请改用视频会议软件中的*举手*反应以及*是*和*否*反应。有些学员可能无法举手或交叉双臂，或者不愿意这样做：请提供其他方式，例如彩色卡片或聊天窗口，并明确说明这些方式都同样可以。
+:::
+
+## 日程安排
+
+下面的时间假设工作坊每天从 9:00 到 16:45，包括一次午餐休息和两次短暂的休息。请根据你的受众调整时间：举手表决的问题会告诉你应该在哪里多花时间。
+
+**第 1 天：从函数到包**
+
+| 时间 | 单元 |
+|:-----|:--------|
+| 9:00 | [欢迎和环境检查](#welcome) |
+| 9:30 | [R 包和 Bioconductor](#packages) |
+| 10:30 | *休息* |
+| 10:45 | [编写 R 函数](#functions) |
+| 11:30 | [用户友好的函数：错误、警告和消息](#errors) |
+| 12:15 | *午餐* |
+| 13:15 | [创建你的包](#create) |
+| 14:30 | *休息* |
+| 14:45 | [为你的函数编写文档](#document) |
+| 15:45 | [测试你的函数](#test) |
+| 16:30 | [总结和反馈](#wrapup-day1) |
+
+**第 2 天：分享你的包**
+
+| 时间 | 单元 |
+|:-----|:--------|
+| 9:00 | [回顾第 1 天](#recap) |
+| 9:15 | [Git 和 GitHub](#git) |
+| 10:30 | *休息* |
+| 10:45 | [Bioconductor 包的核心文件](#core) |
+| 12:15 | *午餐* |
+| 13:15 | [检查你的包](#check) |
+| 14:15 | [GitHub Actions](#gha) |
+| 15:15 | *休息* |
+| 15:30 | [文档网站以及保持包的整洁](#website) |
+| 16:15 | [下一步：提交到 Bioconductor](#submission) |
+| 16:30 | [总结和反馈](#wrapup-day2) |
+
+[可选的第三天](#day3)用于在讲师的帮助下处理学员自己的代码。
+
+## 工作坊之前 {#setup}
+
+请学员在工作坊之前配置好自己的电脑，并在第一天之前安排一个时间，帮助遇到问题的人。学员需要：
+
+* 从 [CRAN](https://cran.r-project.org/) 安装较新版本的 R，最好是当前 Bioconductor 发布版本所使用的版本（请查看 [Bioconductor 安装说明](https://bioconductor.org/install/)（英文））。
+* [RStudio Desktop](https://posit.co/download/rstudio-desktop/)。[Positron](https://positron.posit.co/) 也适用于大多数步骤。
+* [git](https://git-scm.com/downloads) 和一个免费的 [GitHub](https://github.com/) 账户。[Happy Git and GitHub for the useR](https://happygitwithr.com/)（英文）一书说明了如何在各个操作系统上安装 git。
+* `dev` 脚本中使用的 R 包，可以通过运行以下代码安装：
+
+```{r "setup_packages", eval = FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+BiocManager::install(c(
+    "available", "BiocCheck", "BiocStyle", "biocthis", "devtools", "knitr",
+    "pkgdown", "RefManageR", "rmarkdown", "rstudioapi", "sessioninfo",
+    "styler", "testthat", "usethis"
+))
+## 检查你的 Bioconductor 安装是否有效
+BiocManager::valid()
+```
+
+如果你的受众更习惯使用英语以外的语言，`dev` 脚本中的注释有多种语言版本，例如使用 `use_bioc_pkg_templates(lang = "zh_CN")` 可以得到简体中文注释。完整的语言列表请查看 `?biocthis::use_bioc_pkg_templates`。
+
+::: {.instructor}
+**讲师须知。** 每 8 到 10 名学员安排一名助教。助教在教室里走动，或者在线上关注聊天窗口，帮助遇到困难的学员，这样讲师就可以继续讲课。请事先约定一个行为准则，例如 [Bioconductor 行为准则](https://bioconductor.org/about/code-of-conduct/)（英文），并在工作坊之前分享给大家。
+:::
+
+# 第 1 天：从函数到包
+
+## 欢迎和环境检查 {#welcome}
+
+*30 分钟。*
+
+**目标：** 了解受众，介绍行为准则，并检查每个人的电脑是否已经准备就绪。
+
+介绍讲师和助教、日程安排以及[行为准则](https://bioconductor.org/about/code-of-conduct/)（英文）。说明[举手表决](#show-of-hands)问题的规则，并用最初的几个问题练习一下：
+
+::: {.poll}
+**你每周至少使用一次 R 吗？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果是，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果不是，请双臂交叉。
+:::
+
+::: {.poll}
+**你用 `BiocManager::install()` 安装过 Bioconductor 的包吗？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果是，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果没有，请双臂交叉。
+:::
+
+::: {.poll}
+**`BiocManager::valid()` 是否显示你的安装有效？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果是，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果不是，或者你不确定，请双臂交叉。助教会过来帮你。
+:::
+
+## R 包和 Bioconductor {#packages}
+
+*60 分钟。*
+
+**目标：** 说明为什么要制作 R 包、R 包由哪些部分组成，以及怎样的包才算是 Bioconductor 包。
+
+::: {.poll}
+**你是否曾经把一个函数从你的一个脚本复制到另一个脚本中？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果是，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果没有，请双臂交叉。
+:::
+
+::: {.poll}
+**你看过 R 包的源代码吗，例如在 GitHub 上？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果看过，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果没有，请双臂交叉。
+:::
+
+关键概念：
+
+* R 包是分享 R 代码的标准方式。它把你的函数与其文档、测试和示例打包在一起，并列出它所需要的其他包。即使你从不分享它，包也能让你自己的代码更容易重复使用、测试和修复。
+* 展示 [R 包的结构](https://r-pkgs.org/structure.html)（英文）：`DESCRIPTION` 文件，`R`、`man`、`tests` 和 `vignettes` 目录，以及 `NAMESPACE` 文件。以 [GitHub 上的 biocthis 仓库](https://github.com/lcolladotor/biocthis)为例打开看一看。
+* [Bioconductor](https://bioconductor.org/) 是一个拥有数千个用于分析生物数据的 R 包的项目。它的包遵循[共同的规范](https://contributions.bioconductor.org/develop-overview.html)（英文），使它们能够很好地协同工作，例如使用通用的数据类、包含 vignette，以及在所有支持的操作系统上通过 `R CMD check` 和 `BiocCheck`。
+* Bioconductor 每年发布两次新版本，通常在四月和十月。每个包都有一个面向用户的 *release* 版本，以及一个供开发者为下一次发布做准备的 *devel* 版本。这就是为什么包的版本号遵循[特定的编号规则](https://contributions.bioconductor.org/versionnum.html)（英文）：新包从 `0.99.0` 开始。
+* `r Biocpkg("biocthis")` 所做的事情你都可以自己完成。它在底层使用 `r CRANpkg("usethis")` 和 `r CRANpkg("devtools")`，通过创建遵循 Bioconductor 规范的文件来为你节省时间。
+
+::: {.poll}
+**判断对错：Bioconductor 包必须能在 Linux、macOS 和 Windows 上运行。**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果正确，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果错误，请双臂交叉。
+:::
+
+<details>
+<summary>答案</summary>
+一般来说是正确的。Bioconductor 会在这些操作系统上构建和检查它的包。如果确实需要，一个包可以只支持其中的部分系统，例如当它依赖于只在 Linux 上存在的软件时，但这属于例外。
+</details>
+
+**要点：** R 包是组织和分享 R 代码的标准方式，而 Bioconductor 包还遵循额外的规范，以便它们能够很好地协同工作。
+
+## 编写 R 函数 {#functions}
+
+*45 分钟。*
+
+**目标：** 编写一个带有参数和默认值的 R 函数，并使它能够处理向量。
+
+::: {.poll}
+**你自己写过 R 函数吗？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果写过，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果还没有，请双臂交叉。
+:::
+
+::: {.poll}
+**你写过带有默认值参数的 R 函数吗？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果写过，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果还没有，请双臂交叉。
+:::
+
+贯穿整个工作坊的示例是一个计算 DNA 序列中 G 和 C 碱基比例（即 *GC 含量*）的函数。先从能够运行的最简单版本开始：
+
+```{r "gc_v1"}
+gc_content <- function(sequence) {
+    bases <- strsplit(sequence, "")[[1]]
+    sum(bases %in% c("G", "C")) / length(bases)
+}
+gc_content("ATGCGC")
+```
+
+然后请学员找出一些输入，使函数的结果与他们的预期不符：
+
+```{r "gc_v1_problems"}
+## 小写字母没有被计算在内
+gc_content("atgcgc")
+## 只使用了第一条序列
+gc_content(c("ATGC", "GGGG"))
+```
+
+用 `toupper()` 转换字母的大小写，并用 `vapply()` 计算每条序列的 GC 含量，从而修复这些问题。解释为什么 `vapply()` 比 `sapply()` 更安全：它总是返回你所要求的类型和长度。再添加第二个带有默认值的参数，以展示默认值是如何工作的：
+
+```{r "gc_v2"}
+gc_content <- function(sequences, percent = FALSE) {
+    bases <- strsplit(toupper(sequences), "")
+    gc <- vapply(bases, function(b) {
+        sum(b %in% c("G", "C")) / length(b)
+    }, numeric(1))
+    if (percent) {
+        gc <- gc * 100
+    }
+    gc
+}
+gc_content(c(seq1 = "atgcgc", seq2 = "GGGG"))
+gc_content(c(seq1 = "atgcgc", seq2 = "GGGG"), percent = TRUE)
+```
+
+::: {.challenge}
+**练习（10 分钟）。** 对于空序列 `""`，`gc_content()` 会返回什么？对于 `1234` 呢？写下你希望它返回的结果。
+
+<details>
+<summary>参考答案</summary>
+`gc_content("")` 返回 `NaN`，因为它用 0 除以 0。`gc_content(1234)` 返回 `0`：R 把这个数字转换成文本 `"1234"`，其中没有 G 或 C。这两个结果都没有告诉用户出了问题，这正是下一节课的主题。
+</details>
+:::
+
+根据受众的情况，还可以提及其他主题：函数返回其最后一个表达式的值，参数可以按名称或按位置匹配，而在函数内部创建的对象只存在于函数内部。[R for Data Science 中关于函数的章节](https://r4ds.hadley.nz/functions.html)和 [Advanced R 中关于函数的章节](https://adv-r.hadley.nz/functions.html)（均为英文）解释了这些概念。
+
+**要点：** 函数让你可以重复使用代码。给函数起清晰的名字，为参数设置合理的默认值，并让函数能够处理向量。
+
+## 用户友好的函数：错误、警告和消息 {#errors}
+
+*45 分钟。*
+
+**目标：** 检查函数的输入，并编写能够帮助用户解决问题的错误、警告和提示消息。
+
+::: {.poll}
+**你见过看不懂的 R 错误信息吗？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果见过，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果没有，请双臂交叉。
+:::
+
+::: {.poll}
+**你在自己的代码中用过 `stop()` 或 `stopifnot()` 吗？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果用过，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果没有，请双臂交叉。
+:::
+
+R 有三种条件 (condition)，函数用它们与用户沟通：
+
+* **错误 (error)** 会让函数停止，因为它无法继续运行。例如，输入的类型不对。
+* **警告 (warning)** 让函数继续运行，但会告诉用户可能有什么地方不对。例如，某些值被忽略了。
+* **消息 (message)** 提供信息，例如进度更新。用户可以用 `suppressMessages()` 关闭它们。
+
+好的错误信息会说明问题是什么、出在哪里，并且尽可能说明如何解决。[tidyverse 关于错误信息的风格指南](https://style.tidyverse.org/errors.html)（英文）给出了很多例子。`r CRANpkg("cli")` 和 `r CRANpkg("rlang")` 包让编写这类信息变得更容易：`cli::cli_abort()`、`cli::cli_warn()` 和 `cli::cli_inform()` 会对消息进行格式化，例如用 `{.arg sequences}` 表示参数名，并在需要时把 `{?s}` 变成复数形式。`rlang::arg_match()` 会检查一个参数是否属于一组选项之一。
+
+下面是一个会检查输入的 `gc_content()` 版本：
+
+```{r "gc_v3"}
+gc_content <- function(sequences, type = c("proportion", "percent")) {
+    type <- rlang::arg_match(type)
+    if (!is.character(sequences)) {
+        cli::cli_abort(c(
+            "{.arg sequences} must be a character vector.",
+            "x" = "You supplied an object of class {.cls {class(sequences)}}."
+        ))
+    }
+    sequences <- toupper(sequences)
+    invalid <- grepl("[^ACGTN]", sequences)
+    if (any(invalid)) {
+        cli::cli_abort(c(
+            "{.arg sequences} can only use the letters A, C, G, T, and N.",
+            "x" = "{sum(invalid)} sequence{?s} ha{?s/ve} other characters."
+        ))
+    }
+    has_n <- grepl("N", sequences)
+    if (any(has_n)) {
+        cli::cli_warn("Ignoring the N bases of {sum(has_n)} sequence{?s}.")
+    }
+    bases <- strsplit(sequences, "")
+    gc <- vapply(bases, function(b) {
+        b <- b[b != "N"]
+        sum(b %in% c("G", "C")) / length(b)
+    }, numeric(1))
+    if (type == "percent") {
+        gc <- gc * 100
+    }
+    gc
+}
+```
+
+展示用户现在会得到的信息：
+
+```{r "gc_v3_errors", error = TRUE}
+gc_content(c(seq1 = "ATGC", seq2 = "GGNN"))
+gc_content(1234)
+gc_content(c("ATGC", "ATXG", "hello"))
+gc_content("ATGC", type = "percentage")
+```
+
+把它们与 `stopifnot()` 给出的信息进行比较，后者很简短，但往往更难理解：
+
+```{r "stopifnot", error = TRUE}
+gc_content_short <- function(sequences) {
+    stopifnot(is.character(sequences))
+    sequences
+}
+gc_content_short(1234)
+```
+
+`cli::cli_abort()` 产生的错误属于 `rlang_error` 类，这让其他代码可以有针对性地处理它们。例如，`tryCatch()` 可以改为返回一个默认值：
+
+```{r "trycatch"}
+tryCatch(gc_content(1234), error = function(e) NA_real_)
+```
+
+::: {.challenge}
+**练习（15 分钟）。** 修改 `gc_content()`，使空序列 `""` 或只包含 N 碱基的序列给出一条有用的警告，并返回 `NA` 而不是 `NaN`。
+
+<details>
+<summary>参考答案</summary>
+一种做法是在计算 `gc` 之后添加以下几行：
+
+```r
+empty <- is.nan(gc)
+if (any(empty)) {
+    cli::cli_warn(
+        "{sum(empty)} sequence{?s} ha{?s/ve} no A, C, G, or T bases, so the
+        GC content is {.val {NA}}."
+    )
+    gc[empty] <- NA_real_
+}
+```
+</details>
+:::
+
+::: {.poll}
+**判断对错：用户可以用 `suppressMessages()` 隐藏警告。**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果正确，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果错误，请双臂交叉。
+:::
+
+<details>
+<summary>答案</summary>
+错误。`suppressMessages()` 隐藏的是消息，而 `suppressWarnings()` 隐藏的是警告。正因为如此，你应该只在用户需要知道某些情况时才使用警告。
+</details>
+
+想了解更多，请查看 [Advanced R 中关于条件的章节](https://adv-r.hadley.nz/conditions.html)和 [cli 的文档](https://cli.r-lib.org/articles/semantic-cli.html)（均为英文）。
+
+**要点：** 尽早检查函数的输入。编写能够说明出了什么问题以及如何解决的错误信息。谨慎使用警告，并用消息来提供用户可以关闭的信息。
+
+## 创建你的包 {#create}
+
+*75 分钟。*
+
+**目标：** 用 `dev` 脚本创建一个 R 包，向其中添加一个函数，并加载这个包。
+
+::: {.poll}
+**你以前创建过 RStudio 项目吗？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果创建过，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果没有，请双臂交叉。
+:::
+
+每位学员都创建自己的包。下面的示例使用 `gcDemo` 作为包名：每位学员应该选择自己的包名。请按照[第一个 `dev` 脚本](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_dev_scripts_zh_CN.html#create-pkg) `01_create_pkg.R` 进行操作，你可以在任何 RStudio 项目中运行 `biocthis::use_bioc_pkg_templates()` 来获得它。它展示了如何：
+
+```{r "create_package", eval = FALSE}
+## 检查是否已经有人在使用你的包名
+available::available("gcDemo")
+## 创建包，这会打开一个新的 RStudio 窗口
+usethis::create_package("gcDemo")
+## 在新窗口中：在你的包中创建 dev 脚本
+biocthis::use_bioc_pkg_templates()
+```
+
+解释 `r CRANpkg("usethis")` 的函数修改的是*活动项目 (active project)*，也就是在 RStudio 中打开的包，并说明 `dev` 目录不属于包的一部分。
+
+接下来，添加上一节课中的 `gc_content()` 函数。然后在 `DESCRIPTION` 文件中填写 Bioconductor 所需的字段，并声明 `gc_content()` 所使用的包：
+
+```{r "add_function", eval = FALSE}
+## 创建 R/gc_content.R 并把函数粘贴到其中
+usethis::use_r("gc_content")
+## 用适用于 Bioconductor 的默认值填写 DESCRIPTION 文件
+biocthis::use_bioc_description()
+## gc_content() 使用了 cli 和 rlang
+usethis::use_package("cli")
+usethis::use_package("rlang")
+## 加载你的包中的所有函数，就像已经安装了一样
+devtools::load_all()
+gc_content("ATGC")
+```
+
+`biocthis::use_bioc_description()` 这一步来自第三个 `dev` 脚本 [`03_core_files.R`](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_dev_scripts_zh_CN.html#core-files)。我们现在就完成这一步，以便你的包为接下来的几节课做好准备。打开 `DESCRIPTION` 文件，和学员一起逐一查看每个字段：[R Packages 中关于 DESCRIPTION 的章节](https://r-pkgs.org/description.html)和 [Bioconductor `DESCRIPTION` 规范](https://contributions.bioconductor.org/description.html)（均为英文）对它们做了说明。特别要解释 `Imports` 和 `Suggests` 之间的区别：前者用于你的包所需要的包，后者用于只在示例、测试或 vignette 中使用的包。
+
+::: {.challenge}
+**练习（15 分钟）。** 编辑你的 `DESCRIPTION` 文件中的 `Title`、`Description` 和 `Authors@R` 字段。然后运行 `devtools::load_all()` 并使用 `gc_content()`。
+:::
+
+::: {.poll}
+**判断对错：`devtools::load_all()` 会安装你的包。**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果正确，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果错误，请双臂交叉。
+:::
+
+<details>
+<summary>答案</summary>
+错误。`devtools::load_all()` 会把你当前版本的代码加载到你的 R 会话中，这样试验修改会更快。要安装你的包，请使用 `devtools::install()`。
+</details>
+
+**要点：** `dev` 脚本会引导你完成包的创建。你的函数放在 `R` 目录中，而 `DESCRIPTION` 文件描述了你的包以及它所需要的包。
+
+## 为你的函数编写文档 {#document}
+
+*60 分钟。*
+
+**目标：** 用 `r CRANpkg("roxygen2")` 为你的函数编写帮助页面，并导出用户需要的函数。
+
+::: {.poll}
+**你用 `?` 查看过函数的帮助页面吗，例如 `?mean`？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果查看过，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果没有，请双臂交叉。
+:::
+
+::: {.poll}
+**你为自己的函数写过帮助页面吗？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果写过，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果还没有，请双臂交叉。
+:::
+
+使用 `r CRANpkg("roxygen2")` 时，你在函数正上方以 `#'` 开头的注释中编写函数的文档。在 RStudio 中，把光标放在函数内部，然后使用 *Code* > *Insert Roxygen Skeleton* 开始编写。例如：
+
+```{r "roxygen", eval = FALSE}
+#' Compute the GC content of DNA sequences
+#'
+#' Computes the proportion of G and C bases of each DNA sequence, ignoring the
+#' N bases.
+#'
+#' @param sequences A `character()` vector of DNA sequences that only use the
+#' letters A, C, G, T, and N, in upper or lower case.
+#' @param type A `character(1)`: `"proportion"` (the default) or `"percent"`.
+#'
+#' @return A `numeric()` vector with the GC content of each sequence.
+#' @export
+#'
+#' @examples
+#' gc_content(c(seq1 = "ATGC", seq2 = "GGCC"))
+#' gc_content("ATGC", type = "percent")
+gc_content <- function(sequences, type = c("proportion", "percent")) {
+    ## 函数的代码
+}
+```
+
+然后创建帮助页面并更新 `NAMESPACE` 文件：
+
+```{r "document", eval = FALSE}
+devtools::document()
+?gc_content
+```
+
+解释 `@export` 会把函数添加到 `NAMESPACE` 文件中，该文件列出了用户在 `library(gcDemo)` 之后可以调用的函数。没有 `@export` 的函数是内部函数：你的包可以使用它们，但用户看不到它们。Bioconductor 要求你导出的函数的帮助页面中有可以运行的示例。[R Packages 中关于函数文档的章节](https://r-pkgs.org/man.html)（英文）更详细地介绍了 `r CRANpkg("roxygen2")`。
+
+::: {.challenge}
+**练习（20 分钟）。** 为你的 `gc_content()` 函数编写文档，其中包括一个示例。运行 `devtools::document()`，打开它的帮助页面，并用帮助页面底部的 *Run examples* 链接运行示例。
+:::
+
+**要点：** 用 `r CRANpkg("roxygen2")` 在函数代码旁边编写文档，并在每次修改这些文档后运行 `devtools::document()`。只导出用户需要的函数。
+
+## 测试你的函数 {#test}
+
+*45 分钟。*
+
+**目标：** 用 `r CRANpkg("testthat")` 编写单元测试并运行它们。
+
+::: {.poll}
+**修改一个函数之后，你是否曾经弄坏过原本正常工作的东西？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果是，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果没有，请双臂交叉。
+:::
+
+单元测试是一小段一小段的代码，用来检查你的函数是否给出预期的结果。有了它们之后，你就可以修改代码，然后运行测试，检查自己是否弄坏了什么。它们也很适合用来记录你发现并修复过的问题，以免这些问题再次出现。
+
+```{r "testthat", eval = FALSE}
+## 为你的包设置 testthat
+usethis::use_testthat()
+## 创建 tests/testthat/test-gc_content.R
+usethis::use_test("gc_content")
+```
+
+一起编写最初的几个测试：
+
+```{r "test_example", eval = FALSE}
+test_that("gc_content() computes the GC content", {
+    expect_equal(gc_content("GGCC"), 1)
+    expect_equal(
+        gc_content(c(a = "ATGC", b = "aaaa")),
+        c(a = 0.5, b = 0)
+    )
+    expect_equal(gc_content("ATGC", type = "percent"), 50)
+})
+
+test_that("gc_content() gives informative errors and warnings", {
+    expect_error(gc_content(1234), class = "rlang_error")
+    expect_error(gc_content("hello"), "can only use the letters")
+    expect_warning(gc_content("GGNN"), "Ignoring the N bases")
+})
+```
+
+用 `devtools::test()` 运行你的包的测试。然后故意修改 `gc_content()` 中的某处，例如删除 `toupper()`，再次运行测试，看看它们失败的样子。[R Packages 中关于测试的章节](https://r-pkgs.org/testing-basics.html)（英文）说明了如何组织你的测试。
+
+::: {.challenge}
+**练习（15 分钟）。** 为[上一节课](#errors)练习中的情况添加一个测试：空序列 `""` 应该返回 `NA` 并给出警告。你的测试通过了吗？
+:::
+
+::: {.poll}
+**判断对错：如果你的所有测试都通过了，你的包就没有 bug。**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果正确，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果错误，请双臂交叉。
+:::
+
+<details>
+<summary>答案</summary>
+错误。测试只检查你想到的情况。每次发现一个 bug，就为它添加一个测试，这样你的测试会随着时间的推移变得越来越好。
+</details>
+
+**要点：** 单元测试检查你的函数是否按预期工作，让你可以放心地修改代码。每修复一个 bug，就添加一个测试。
+
+## 总结和反馈 {#wrapup-day1}
+
+*15 分钟。*
+
+总结大家今天完成的工作：从脚本中的一个函数，到一个带有文档和测试的包。请每个人写下一件进展顺利的事情和一件可以改进的事情，可以写在纸上，也可以填写匿名的在线表单。在第二天之前阅读这些反馈，并在第 2 天开始时说明你会做出哪些调整。
+
+::: {.poll}
+**今天结束时，你是否有了一个能通过测试的包？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果是，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果没有，请双臂交叉。明天上午你会有时间赶上进度。
+:::
+
+# 第 2 天：分享你的包
+
+## 回顾第 1 天 {#recap}
+
+*15 分钟。*
+
+先讲一讲第 1 天收到的反馈。然后用下面这些问题复习主要概念：
+
+::: {.poll}
+**判断对错：`usethis::use_package("cli")` 会把 `cli` 添加到你的 `DESCRIPTION` 文件的 `Imports` 字段中。**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果正确，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果错误，请双臂交叉。
+:::
+
+<details>
+<summary>答案</summary>
+正确。这是默认行为。使用 `usethis::use_package("cli", type = "Suggests")` 时，它会改为添加到 `Suggests` 字段中。
+</details>
+
+::: {.poll}
+**判断对错：修改函数的 `#'` 注释之后，你需要运行 `devtools::document()`。**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果正确，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果错误，请双臂交叉。
+:::
+
+<details>
+<summary>答案</summary>
+正确。否则，你的帮助页面和 `NAMESPACE` 文件都不会改变。
+</details>
+
+## Git 和 GitHub {#git}
+
+*75 分钟。*
+
+**目标：** 用 git 对你的包进行版本控制，并把它分享到 GitHub 上。
+
+::: {.poll}
+**你以前用过 git 吗？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果用过，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果没有，请双臂交叉。
+:::
+
+::: {.poll}
+**你有 GitHub 账户吗？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果有，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果没有，请双臂交叉。现在就在 <https://github.com/signup> 创建一个账户，助教会来看看你的情况。
+:::
+
+关键概念：
+
+* git 会保存你的文件的历史。每个 *commit* 都是你的文件的一个快照，附带一条说明修改内容的信息。你可以回到任何一个 commit。
+* GitHub 在网上托管 git 仓库，因此你可以分享你的包、备份它，并通过 issue 和 pull request 与他人协作。
+* Bioconductor 也使用 git：你的包被接收之后，你要把修改 *push* 到 Bioconductor 的 git 服务器，并且可以让 GitHub 与它保持同步。
+
+请按照[第二个 `dev` 脚本](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_dev_scripts_zh_CN.html#git-github-setup) `02_git_github_setup.R` 进行操作。它会忽略 Bioconductor 不允许的 `*.Rproj` 文件，进行你的第一次 commit，像 Bioconductor 一样把你的主 *branch* 改名为 `devel`，并创建你的 GitHub 仓库：
+
+```{r "git_github", eval = FALSE}
+usethis::use_git_ignore("*.Rproj")
+usethis::use_git()
+usethis::git_default_branch_rename(to = "devel")
+## 创建一个 GitHub 个人访问令牌 (PAT) 并保存它
+usethis::create_github_token()
+gitcreds::gitcreds_set()
+## 创建 GitHub 仓库
+usethis::use_github()
+```
+
+::: {.instructor}
+**讲师须知。** 设置 GitHub 个人访问令牌是学员最容易卡住的地方。请安排好助教，并向学员推荐 [usethis 关于 git 凭据的文章](https://usethis.r-lib.org/articles/git-credentials.html)和 [Happy Git and GitHub for the useR](https://happygitwithr.com/)（均为英文）。提醒学员永远不要分享自己的令牌，例如不要发到聊天窗口中。
+:::
+
+展示学员从现在开始会反复进行的流程：修改一些文件，在 RStudio 的 *Git* 面板中查看修改，用有意义的信息 commit 这些修改，然后把它们 push 到 GitHub。接着在 GitHub 网站上查看这个 commit。
+
+::: {.challenge}
+**练习（15 分钟）。** 改进 `gc_content()` 的帮助页面，运行 `devtools::document()`，然后 commit 并 push 你的修改。接着在 GitHub 上找到你的 commit，看看哪些行发生了变化。
+:::
+
+::: {.poll}
+**你能在 GitHub 上看到你的包吗？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果能，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果不能，请双臂交叉。助教会过来帮你。
+:::
+
+**要点：** git 会保存你的包的历史，而 GitHub 让你可以分享它。经常 commit，并在信息中说明你为什么做了某项修改。
+
+## Bioconductor 包的核心文件 {#core}
+
+*90 分钟。*
+
+**目标：** 添加用户和 Bioconductor 期望一个包具备的文件：README、NEWS 文件、vignette、引用信息，以及面向贡献者的信息。
+
+::: {.poll}
+**你读过包的 vignette 吗，例如通过 `browseVignettes()`？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果读过，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果没有，请双臂交叉。
+:::
+
+请按照[第三个 `dev` 脚本](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_dev_scripts_zh_CN.html#core-files) `03_core_files.R` 进行操作，一直做到 GitHub Actions 这一步为止，GitHub Actions 是后面一节课的主题。把大部分时间花在 vignette 上：
+
+* **`README.Rmd`** 由 `biocthis::use_bioc_readme_rmd()` 创建，是你的包在 GitHub 上的首页。你编辑的是 `README.Rmd`，然后用 `devtools::build_readme()` 生成 `README.md`。
+* **`NEWS.md`** 由 `biocthis::use_bioc_news_md()` 创建，按照 [Bioconductor 所要求的格式](https://contributions.bioconductor.org/news.html)（英文）告诉用户每个版本中有哪些变化。
+* **vignette** 由 `biocthis::use_bioc_vignette()` 创建，是一份长篇指南，展示如何在分析中使用你的包。Bioconductor 要求至少有一个 vignette。解释它如何把文字和 R 代码结合在一起（每次构建 vignette 时这些代码都会运行），以及如何引用其他包。[Bioconductor 的 vignette 规范](https://contributions.bioconductor.org/docs.html#vignettes)（英文）描述了 vignette 应该包含哪些内容。
+* **引用信息**由 `biocthis::use_bioc_citation()` 创建，告诉用户如何用 `citation("gcDemo")` 引用你的包。
+* **社区文件**由 `biocthis::use_bioc_coc()`、`biocthis::use_bioc_support()`、`biocthis::use_bioc_issue_template()` 和 `biocthis::use_bioc_feature_request_template()` 创建，告诉人们如何寻求帮助、报告 bug 以及做出贡献。
+* **徽章**由 `biocthis::use_bioc_badges()` 和其他函数创建，在你的 README 文件顶部显示你的包的状态。
+
+::: {.challenge}
+**练习（30 分钟）。** 为你的包编写一个简短的 vignette，其中包含一个对几条 DNA 序列使用 `gc_content()` 的示例。用 `devtools::build_rmd("vignettes/gcDemo.Rmd")` 构建它，查看结果，然后 commit 并 push 你的修改。
+:::
+
+::: {.poll}
+**判断对错：每次检查你的包时，vignette 中的代码都会运行。**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果正确，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果错误，请双臂交叉。
+:::
+
+<details>
+<summary>答案</summary>
+正确。因此 vignette 也是一种测试：如果某项修改弄坏了你的 vignette，`R CMD check` 就会失败。
+</details>
+
+**要点：** README、NEWS 文件、vignette 和引用信息能帮助用户找到、使用和引用你的包。vignette 是 Bioconductor 的必需项，每次检查你的包时，其中的代码都会运行。
+
+## 检查你的包 {#check}
+
+*60 分钟。*
+
+**目标：** 运行 `R CMD check` 和 `BiocCheck`，并修复它们发现的问题。
+
+::: {.poll}
+**你听说过 `R CMD check` 吗？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果听说过，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果没有，请双臂交叉。
+:::
+
+`R CMD check` 是 R 包的标准检查。它会安装你的包，运行你的示例、测试和 vignette，并检查你的文档是否与代码一致，此外还有[许多其他检查](https://r-pkgs.org/R-CMD-check.html)（英文）。`r Biocpkg("BiocCheck")` 增加了 Bioconductor 特有的检查，例如是否有 vignette 和 `NEWS` 文件，以及代码是否遵循 [Bioconductor 代码风格](https://contributions.bioconductor.org/r-code.html)（英文）。两者都把结果报告为 *ERROR*、*WARNING* 和 *NOTE*。
+
+```{r "check", eval = FALSE}
+## R CMD check
+devtools::check()
+## Bioconductor 特有的检查
+BiocCheck::BiocCheck()
+```
+
+在屏幕上逐一查看某位学员的包的检查结果，并展示如何修复最常见的问题：`DESCRIPTION` 文件中缺少某个包、某个示例无法运行，以及超过 80 个字符的代码行。关于代码风格，请展示[第四个 `dev` 脚本](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_dev_scripts_zh_CN.html#update)中的 `styler::style_pkg(transformers = biocthis::bioc_style())`。
+
+::: {.challenge}
+**练习（25 分钟）。** 对你的包运行 `devtools::check()` 和 `BiocCheck::BiocCheck()`。从 ERROR 开始，尽可能多地修复问题，然后 commit 并 push 你的修改。
+:::
+
+::: {.poll}
+**`devtools::check()` 运行结束时是否没有 ERROR 或 WARNING？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果是，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果不是，请双臂交叉。告诉我们你卡在了哪个问题上。
+:::
+
+**要点：** `R CMD check` 和 `BiocCheck` 能在你的用户或 Bioconductor 审核人员发现问题之前找出它们。先修复 ERROR 和 WARNING。
+
+## GitHub Actions {#gha}
+
+*60 分钟。*
+
+**目标：** 解释什么是 GitHub Actions，并设置 `r Biocpkg("biocthis")` 提供的适用于 Bioconductor 的 workflow。
+
+::: {.poll}
+**你在 GitHub 上见过 commit 旁边的绿色对勾或红色叉号吗？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果见过，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果没有，请双臂交叉。
+:::
+
+关键概念：
+
+* 当你的仓库中发生某些事情（例如一次 push）时，[GitHub Actions](https://docs.github.com/en/actions)（英文）会在 GitHub 的计算机上运行代码。对于公开仓库，它们是免费的。
+* *workflow* 是 `.github/workflows` 中的一个 YAML 文件，它说明何时运行 (`on:`)、在哪些计算机上运行 (`runs-on:`)，以及要运行哪些*步骤 (steps)*。打开一个 workflow 文件，逐一讲解这些部分。
+* 每次 push 时检查你的包，意味着你一引入问题就能发现它们，而且是在 Linux、macOS 和 Windows 上，即使你手边只有其中一种系统。
+
+`r Biocpkg("biocthis")` 提供两个 workflow。`biocthis::use_bioc_github_action()` 会创建 `.github/workflows/check-bioc.yml`，它使用 Bioconductor 的 release 或 devel 版本运行 `R CMD check` 和 `BiocCheck`，还可以计算测试覆盖率、部署你的文档网站以及构建 Docker 镜像。`biocthis::use_bioc_runiverse_action()` 会创建 `.github/workflows/r-universe.yml`，它运行与 [R-universe](https://docs.r-universe.dev/bioconductor/index.html)（英文）对 Bioconductor 包所运行的相同的流程，这也是 [Bioconductor 规范](https://contributions.bioconductor.org/build-check-bioccheck.html)（英文）所建议的。你可以同时使用这两个 workflow。
+
+```{r "gha", eval = FALSE}
+## dev 脚本中使用的 workflow
+biocthis::use_bioc_github_action(pkgdown = TRUE, testthat = TRUE)
+## R-universe 的 workflow
+biocthis::use_bioc_runiverse_action()
+```
+
+打开 `check-bioc.yml`，讲解文件顶部的选项，例如 `check_os`，这些选项你之后可以修改。[主 vignette 中关于 GitHub Actions 的章节](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_zh_CN.html#use_bioc_github_action)说明了这个 workflow 的所有功能。然后按照 `dev` 脚本的步骤操作：在你的仓库的 *Actions* 设置中启用 *Read and write permissions*，以便 workflow 能够部署你的网站；把徽章添加到你的 README 文件中；然后 commit 并 push。
+
+::: {.challenge}
+**练习（20 分钟）。** 把你的 workflow push 到 GitHub，并打开你的仓库的 *Actions* 标签页。在它们运行时，点击某个步骤查看其输出。它们通过了吗？如果没有，你能在输出中找到错误吗？
+:::
+
+::: {.poll}
+**判断对错：GitHub Actions 只在你 push 修改的那台电脑上运行检查。**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果正确，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果错误，请双臂交叉。
+:::
+
+<details>
+<summary>答案</summary>
+错误。它们在 GitHub 的计算机上运行，因此可以在你没有的操作系统上检查你的包。
+</details>
+
+**要点：** 每次 push 时，GitHub Actions 都会在 Bioconductor 支持的所有操作系统上自动检查你的包。`r Biocpkg("biocthis")` 创建的 workflow 遵循 Bioconductor 的配置。
+
+## 文档网站以及保持包的整洁 {#website}
+
+*45 分钟。*
+
+**目标：** 用 `r CRANpkg("pkgdown")` 创建一个文档网站，并学习每次 commit 之前要遵循的例行步骤。
+
+::: {.poll}
+**你访问过 R 包的文档网站吗，例如 <https://lcolladotor.github.io/biocthis/>？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果访问过，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果没有，请双臂交叉。
+:::
+
+`r CRANpkg("pkgdown")` 会把你的 README、帮助页面、vignette 和 NEWS 变成一个网站。`dev` 脚本会从你的电脑上部署一次网站，之后每次 push 到你的 `devel` branch 时，GitHub Actions workflow 都会更新它：
+
+```{r "pkgdown", eval = FALSE}
+## 让你的网站使用 Bioconductor 的配色
+biocthis::use_bioc_pkgdown_css()
+## 安装你的包并部署一次网站。请先 commit 你的修改！
+devtools::install()
+pkgdown::deploy_to_branch()
+```
+
+然后展示[第四个 `dev` 脚本](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_dev_scripts_zh_CN.html#update) `04_update.R`，学员会多次使用它：在 commit 之前格式化你的代码、更新你的文档并检查你的包。[R Packages 中关于网站的章节](https://r-pkgs.org/website.html)（英文）有关于 `r CRANpkg("pkgdown")` 的更多细节。
+
+::: {.poll}
+**你能打开你的包的文档网站吗？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果能，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果不能，请双臂交叉。请在你的仓库设置中检查 GitHub Pages 是否使用 `gh-pages` branch。
+:::
+
+**要点：** 文档网站让你的包更容易被发现和使用，而 GitHub Actions 会让它保持最新。每次 commit 之前，请格式化代码、更新文档并检查你的包。
+
+## 下一步：提交到 Bioconductor {#submission}
+
+*15 分钟。*
+
+**目标：** 了解向 Bioconductor 提交包时会发生什么，以及在哪里获得帮助。
+
+::: {.poll}
+**你打算在明年内向 Bioconductor 提交一个包吗？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果是，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果不是，请双臂交叉。
+:::
+
+讲解[提交流程](https://contributions.bioconductor.org/submission-overview.html)（英文）：你在 [Bioconductor Contributions 仓库](https://github.com/Bioconductor/Contributions)中创建一个 issue，一位审核人员会对照规范检查你的包并提出修改建议，包被接收之后，就会成为下一个 Bioconductor 发布版本的一部分。提交之前，请确保 `R CMD check` 和 `BiocCheck` 都能通过，并且你的包尽可能使用 Bioconductor 现有的类来表示数据，例如 `SummarizedExperiment`。提交之后，你要维护你的包：在 [Bioconductor 支持网站](https://support.bioconductor.org/)上回答问题，并确保它在每个新的发布版本中都能正常工作。
+
+其他可以获得帮助的地方有 [Bioconductor Slack](https://slack.bioconductor.org/) 和 [bioc-devel 邮件列表](https://stat.ethz.ch/mailman/listinfo/bioc-devel)（均为英文）。
+
+**要点：** Bioconductor 审核人员会帮助你改进你的包，包被接收之后，社区也会为你提供帮助。本工作坊中完成的工作已经涵盖了许多提交要求。
+
+## 总结和反馈 {#wrapup-day2}
+
+*15 分钟。*
+
+总结这两天的内容，并再次征求反馈，这一次是关于整个工作坊的反馈。感谢各位助教。
+
+::: {.poll}
+**你觉得自己已经准备好用自己的函数开始创建一个包了吗？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果是，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果还没有，请双臂交叉。[可选的第三天](#day3)正是为你准备的！
+:::
+
+::: {.poll}
+**你会向同事推荐这个工作坊吗？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果会，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果不会，请双臂交叉。请在反馈中告诉我们原因。
+:::
+
+# 可选的第 3 天：你自己的代码 {#day3}
+
+第三天是一个实践环节，学员处理自己的代码，讲师和助教在旁边走动提供帮助。在这一天开始时，先问问每个人想做什么，并把目标相似的学员分在一组：
+
+::: {.poll}
+**你有来自自己工作的 R 函数，想要放进一个包里吗？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果有，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果没有，请双臂交叉。
+:::
+
+::: {.poll}
+**你的包需要包含数据吗？**
+
+🙋🏻‍♀️🙋🏿‍♂️🙋🏽🙋🏾‍♀️🙋🏼‍♂️ 如果需要，请举手。
+
+🙅🏾‍♀️🙅🏻‍♂️🙅🏼‍♀️🙅🏿‍♂️🙅🏽‍♀️🙅🏽‍♂️ 如果不需要，请双臂交叉。
+:::
+
+根据大家的回答，可以选择以下主题：
+
+* **把你自己的函数移到你的包中**，并像第 1 天那样为它们添加输入检查、文档和测试。
+* **包中的数据：** `biocthis::use_bioc_data_raw()` 会创建一个脚本，用来记录你是如何生成数据的，而 `biocthis::use_bioc_data()` 会按照 [Bioconductor 的数据规范](https://contributions.bioconductor.org/data.html)（英文）保存数据。较大的数据集可能更适合放在 `r Biocpkg("ExperimentHub")` 包中。
+* **使用 Bioconductor 的类**，例如 `r Biocpkg("SummarizedExperiment")`，作为你的函数的输入和输出，使你的包能够与其他包很好地协同工作。
+* **代码审查：** 学员通过在 GitHub 上创建 issue 和 pull request 来互相审查彼此的包。
+* **模拟提交：** 学员运行 `BiocCheck::BiocCheck()`，对照[提交清单](https://contributions.bioconductor.org/submission-overview.html)（英文）逐项检查，并补上缺少的内容。
+
+# 资源
+
+* [《biocthis dev 脚本指南》](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_dev_scripts_zh_CN.html)
+* [biocthis 主 vignette](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_zh_CN.html)
+* [Bioconductor 包开发者规范](https://contributions.bioconductor.org/develop-overview.html)（英文）
+* [R Packages 一书](https://r-pkgs.org/)（英文）
+* [Advanced R](https://adv-r.hadley.nz/)（英文），关于函数和条件
+* [Happy Git and GitHub for the useR](https://happygitwithr.com/)（英文）
+* [The Carpentries](https://carpentries.org/)（英文），关于如何讲授类似的工作坊
+
+# 可重复性
+
+本文档于 `r Sys.time()` 使用以下 R 会话生成。
+
+```{r "session_info"}
+sessioninfo::session_info()
+```

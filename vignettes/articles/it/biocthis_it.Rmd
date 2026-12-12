@@ -1,0 +1,521 @@
+---
+title: "Introduzione a biocthis"
+author: 
+  - name: Leonardo Collado-Torres
+    affiliation:
+    - &libd Lieber Institute for Brain Development, Johns Hopkins Medical Campus
+    - &ccb Center for Computational Biology, Johns Hopkins University
+    email: lcolladotor@gmail.com
+output: 
+  BiocStyle::html_document:
+    self_contained: yes
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    code_folding: show
+date: "`r doc_date()`"
+package: "`r pkg_ver('biocthis')`"
+vignette: >
+  %\VignetteIndexEntry{Introduzione a biocthis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}  
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse = TRUE,
+    comment = "#>",
+    crop = NULL ## Related to https://stat.ethz.ch/pipermail/bioc-devel/2020-April/016656.html
+)
+```
+
+
+```{r vignetteSetup, echo=FALSE, message=FALSE, warning = FALSE}
+## Misura il tempo impiegato per creare la vignette
+startTime <- Sys.time()
+
+## Configurazione della bibliografia
+library("RefManageR")
+
+## Scrivi le informazioni della bibliografia
+bib <- c(
+    R = citation(),
+    BiocStyle = citation("BiocStyle")[1],
+    biocthis = citation("biocthis")[1],
+    covr = citation("covr")[1],
+    devtools = citation("devtools")[1],
+    fs = citation("fs")[1],
+    glue = citation("glue")[1],
+    knitr = citation("knitr")[1],
+    pkgdown = citation("pkgdown")[1],
+    rlang = citation("rlang")[1],
+    RefManageR = citation("RefManageR")[1],
+    rmarkdown = citation("rmarkdown")[1],
+    sessioninfo = citation("sessioninfo")[1],
+    styler = citation("styler")[1],
+    testthat = citation("testthat")[1],
+    usethis = citation("usethis")[1]
+)
+```
+
+Questa è la traduzione italiana della [vignette in inglese](https://lcolladotor.github.io/biocthis/articles/biocthis.html). Questa traduzione è stata redatta con l'aiuto dell'IA e non è ancora stata rivista da un madrelingua. Se trovi un errore nella traduzione, segnalacelo in una [issue su GitHub](https://github.com/lcolladotor/biocthis/issues).
+
+Questa vignette è disponibile anche in: [English](https://lcolladotor.github.io/biocthis/articles/biocthis.html), [Català](https://lcolladotor.github.io/biocthis/articles/ca/biocthis_ca.html), [Dansk](https://lcolladotor.github.io/biocthis/articles/da/biocthis_da.html), [Deutsch](https://lcolladotor.github.io/biocthis/articles/de/biocthis_de.html), [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_es.html), [فارسی](https://lcolladotor.github.io/biocthis/articles/fa/biocthis_fa.html), [Suomi](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_fi.html), [Français](https://lcolladotor.github.io/biocthis/articles/fr/biocthis_fr.html), [日本語](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_ja.html), [한국어](https://lcolladotor.github.io/biocthis/articles/ko/biocthis_ko.html), [Lietuvių](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_lt.html), [Nederlands](https://lcolladotor.github.io/biocthis/articles/nl/biocthis_nl.html), [Nynorsk](https://lcolladotor.github.io/biocthis/articles/nn/biocthis_nn.html), [Polski](https://lcolladotor.github.io/biocthis/articles/pl/biocthis_pl.html), [Português (Brasil)](https://lcolladotor.github.io/biocthis/articles/pt_BR/biocthis_pt_BR.html), [Русский](https://lcolladotor.github.io/biocthis/articles/ru/biocthis_ru.html), [Türkçe](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_tr.html), [简体中文](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_zh_CN.html), [繁體中文](https://lcolladotor.github.io/biocthis/articles/zh_TW/biocthis_zh_TW.html).
+
+Nota che `r Biocpkg("biocthis")` non è un pacchetto del nucleo di Bioconductor e quindi non è un pacchetto ufficiale di Bioconductor. È stato creato da e per Leonardo Collado-Torres per poter mantenere e creare più facilmente pacchetti Bioconductor, come quelli elencati su [lcolladotor.github.io/pkgs/](https://lcolladotor.github.io/pkgs/). Speriamo che `r Biocpkg("biocthis")` sia utile anche a te.
+
+# Concetti di base
+
+## Installare `biocthis`
+
+`R` è un ambiente statistico open source che può essere esteso facilmente tramite pacchetti. `r Biocpkg("biocthis")` è un pacchetto `R` disponibile tramite il repository di pacchetti [Bioconductor](http://bioconductor.org). `R` può essere installato su qualsiasi sistema operativo da [CRAN](https://cran.r-project.org/), dopodiché puoi installare `r Biocpkg("biocthis")` usando i comandi seguenti nella tua sessione `R`:
+
+```{r "install", eval = FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+
+BiocManager::install("biocthis")
+
+## Check that you have a valid Bioconductor installation
+BiocManager::valid()
+```
+
+Puoi installare la versione di sviluppo da [GitHub](https://github.com/) con:
+
+```{r 'install_dev', eval = FALSE}
+BiocManager::install("lcolladotor/biocthis")
+```
+
+## Conoscenze richieste
+
+`r Biocpkg("biocthis")` si basa su molti altri pacchetti, in particolare su quelli che hanno implementato l'infrastruttura necessaria per creare pacchetti R in stile tidyverse. Si tratta di `r CRANpkg("usethis")` `r Citep(bib[["usethis"]])`, `r CRANpkg("devtools")` `r Citep(bib[["devtools"]])` e `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])`. Sarà utile anche conoscere `r CRANpkg("styler")` `r Citep(bib[["styler"]])`. Infine, ti consigliamo vivamente di eseguire `r Biocpkg("biocthis")` in [RStudio Desktop](https://www.rstudio.com/products/rstudio/download).
+
+Se ti stai chiedendo "Da dove comincio con Bioconductor?", potrebbe interessarti [questo post del blog](http://lcolladotor.github.io/2014/10/16/startbioc/#.VkOKbq6rRuU) (in inglese).
+
+## Chiedere aiuto
+
+Come sviluppatori di pacchetti, cerchiamo di spiegare chiaramente come usare i nostri pacchetti e in quale ordine usare le funzioni. Ma `R` e `Bioconductor` hanno una curva di apprendimento ripida, quindi è fondamentale sapere dove chiedere aiuto. Il post del blog citato sopra ne menziona alcuni, ma vogliamo evidenziare il [sito di supporto di Bioconductor](https://support.bioconductor.org/) come risorsa principale per ricevere aiuto: ricordati di usare il tag `biocthis` e di consultare [i post precedenti](https://support.bioconductor.org/tag/biocthis/). Esistono altre alternative, come creare issue su GitHub o scrivere sui social media. Tuttavia, tieni presente che, se vuoi ricevere aiuto, devi rispettare le [linee guida per la pubblicazione](http://www.bioconductor.org/help/support/posting-guide/) (in inglese). È particolarmente importante fornire un piccolo esempio riproducibile e le informazioni sulla tua sessione, in modo che gli sviluppatori del pacchetto possano individuare l'origine dell'errore.
+
+## Citare `biocthis`
+
+Speriamo che `r Biocpkg("biocthis")` sia utile per il tuo lavoro. Usa le informazioni seguenti per citare il pacchetto e l'approccio generale. Grazie!
+
+```{r "citation"}
+## Citation info
+citation("biocthis")
+```
+
+
+# Avvio rapido con `biocthis`
+
+`r Biocpkg("biocthis")` è un pacchetto R che estende `r CRANpkg("usethis")` con modelli adatti a Bioconductor. Questi modelli ti aiuteranno a creare rapidamente un pacchetto R che ha dipendenze da Bioconductor o che pensi di sottoporre un giorno a Bioconductor. `r Biocpkg("biocthis")` ha anche funzioni che possono migliorare i tuoi pacchetti R attuali, sia che siano già distribuiti da Bioconductor sia che abbiano dipendenze da Bioconductor. `r Biocpkg("biocthis")` include inoltre un workflow [GitHub Actions](https://github.com/features/actions) adatto a Bioconductor per i tuoi pacchetti R. Per usare le funzioni di questo pacchetto, devi caricarlo come mostrato di seguito.
+
+```{r "start", message=FALSE}
+library("biocthis")
+
+## Load other R packages used in this vignette
+library("usethis")
+library("styler")
+```
+
+## Usare `biocthis` nel tuo pacchetto R
+
+Se non hai ancora creato un pacchetto R, puoi farlo con `r CRANpkg("usethis")`. Cioè, usa `usethis::create_package()` con il nome del pacchetto che preferisci. Se usi [RStudio Desktop](https://www.rstudio.com/products/rstudio/download), questa funzione aprirà una nuova finestra di RStudio con R nella posizione corretta. Altrimenti, potresti dover usare `setwd()` per cambiare directory. 
+
+In questa vignette creeremo un pacchetto di esempio chiamato `biocthispkg` in una directory temporanea e lavoreremo in questa directory per illustrare il funzionamento delle funzioni. In uno scenario reale, lavoreresti all'interno del tuo pacchetto R e non eseguiresti `biocthis_example_pkg()`.
+
+
+```{r 'create_example_pkg'}
+## Create an example package for illustrative purposes.
+## Note: you do not need to run this for your own package!
+pkgdir <- biocthis_example_pkg("biocthispkg", use_git = TRUE)
+```
+
+Dopo aver creato un pacchetto, puoi usare `use_bioc_pkg_templates()` per creare un insieme di script nella directory `dev` (sviluppatore).
+
+```{r 'create_dev'}
+## Create the bioc templates
+biocthis::use_bioc_pkg_templates()
+```
+
+Se esegui `use_bioc_pkg_templates()` in RStudio Desktop, tutti gli script si apriranno nella tua finestra di RStudio. I commenti di questi script sono disponibili anche in portoghese brasiliano, catalano, danese, olandese, finlandese, francese, tedesco, italiano, giapponese, coreano, lituano, norvegese nynorsk, persiano, polacco, russo, cinese semplificato, spagnolo, cinese tradizionale e turco (vedi `?use_bioc_pkg_templates` per i relativi codici): usa ad esempio `use_bioc_pkg_templates(lang = "it")`, oppure imposta `options(biocthis.lang = "it")` nel tuo file `.Rprofile`. Ogni script contiene commenti che ti guideranno nei passaggi necessari per creare il tuo pacchetto R adatto a Bioconductor. Questi script sono:
+
+* `01_create_pkg.R`
+  - Ti aiuta a installare i pacchetti R necessari per sviluppare pacchetti R con questi script modello.
+  - Ti aiuta a verificare se il nome del pacchetto R che hai scelto è disponibile.
+  - Include i passaggi fino all'esecuzione di `use_bioc_pkg_templates()`.
+* `02_git_github_setup.R`
+  - Ignora i file `*.Rproj` per rispettare i requisiti di Bioconductor
+  - Inizializza un repository git
+  - Crea il corrispondente repository GitHub
+* `03_core_files.R`
+  - Crea file `README.Rmd` e `NEWS.md` adatti a Bioconductor
+  - Crea modelli GitHub adatti a Bioconductor per issue, richieste di funzionalità e richieste di supporto
+  - Usa i file di contribuzione e di codice di condotta di GitHub in stile tidyverse
+  - Crea un modello di file `CITATION` adatto a Bioconductor
+  - Aggiunge diversi badge al file `README.Rmd` ^[Potresti voler usare anche `r CRANpkg("badger")`, che ha badge per le statistiche di download di Bioconductor. Alcuni badge sono pensati solo per i pacchetti *software* di Bioconductor, quindi dovrai modificarli per i pacchetti di annotazione, di dati sperimentali e di workflow.]
+  - Configura i test unitari con `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])`
+  - Aggiunge un workflow GitHub Actions adatto a Bioconductor
+  - Aggiunge un file `pkgdown/extra.css` per configurare i siti di documentazione di `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])` con i colori ufficiali di Bioconductor
+  - Pubblica un primo sito di documentazione con `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])`
+* `04_update.R`
+  - Applica automaticamente uno stile al codice R del tuo pacchetto con `r CRANpkg("styler")` `r Citep(bib[["styler"]])`
+  - Aggiorna i file di documentazione con `r CRANpkg("devtools")` `r Citep(bib[["devtools"]])`
+  
+Molti di questi passaggi si basano su `r CRANpkg("usethis")` `r Citep(bib[["usethis"]])`, e alcuni usano `r Biocpkg("biocthis")` `r Citep(bib[["biocthis"]])`. La [vignette `Guida agli script dev di biocthis`](https://lcolladotor.github.io/biocthis/articles/it/biocthis_dev_scripts_it.html) spiega in dettaglio ogni passaggio di questi script, incluse le avvertenze e i punti a cui prestare attenzione. Ogni script rimanda alla propria sezione di questa guida. Se vuoi insegnare lo sviluppo di pacchetti R/Bioconductor con questi script, la [vignette `Workshop: sviluppo di pacchetti R/Bioconductor con biocthis`](https://lcolladotor.github.io/biocthis/articles/it/biocthis_workshop_it.html) propone un piano per un workshop di 2 giorni.
+
+# Panoramica delle funzioni di `biocthis`
+
+Gli script `dev` usano le diverse funzioni fornite da `r Biocpkg("biocthis")` nell'ordine suggerito. Tuttavia, di seguito diamo una breve panoramica di ciò che fanno.
+
+## `use_bioc_badges()`
+
+Crea diversi badge di Bioconductor per i pacchetti software (dovrai modificarli per i pacchetti di _dati sperimentali_, di _annotazione_, di _workflow_ o di _libro_) nei tuoi file `README`. Sono gli stessi badge mostrati nella pagina di presentazione di ogni pacchetto su Bioconductor: lo stato della compilazione su Bioconductor release e devel, la posizione per numero di download, l'attività sul sito di supporto di Bioconductor, gli anni in Bioconductor, la data dell'ultimo commit e il numero di dipendenze. Aggiunge anche lo stato dei controlli che l'[R-universe di Bioconductor](https://bioc.r-universe.dev) esegue su Linux, macOS e Windows, che puoi eseguire anche su GitHub con `use_bioc_runiverse_action()`. Puoi anche aggiungerli uno alla volta con funzioni come `use_bioc_build_badge()` o `use_bioc_runiverse_badge()`, documentate in `?bioc_badges`.
+
+I badge vengono aggiunti tra le righe `<!-- badges: start -->` e `<!-- badges: end -->` del tuo file `README.Rmd`, come quello creato da `use_bioc_readme_rmd()`, quindi ricordati di aggiornare il tuo `README.md` con `devtools::build_readme()`. Poiché le immagini dei badge provengono da Bioconductor e dal suo R-universe, funzionano solo dopo che Bioconductor ha accettato il tuo pacchetto.
+
+```{r 'bioc_badges'}
+## Create some Bioconductor software package badges on your README files
+biocthis::use_bioc_badges()
+```
+
+Questa funzione è stata contribuita da [Milan Malfait (`@milanmlft`)](https://github.com/milanmlft) nella [pull request 35](https://github.com/lcolladotor/biocthis/pull/35).
+
+## `bioc_style()`
+
+`bioc_style()` ti aiuta ad applicare automaticamente uno stile di codice ai file del tuo pacchetto R con `r CRANpkg("styler")` `r Citep(bib[["styler"]])`, basato sulla [guida di stile del codice del tidyverse](https://style.tidyverse.org/) (in inglese) ma modificato per renderlo più simile alla [guida di stile del codice di Bioconductor](http://bioconductor.org/developers/how-to/coding-style/) (in inglese).
+
+```{r 'style_code'}
+## Automatically style the example package
+styler::style_pkg(pkgdir, transformers = biocthis::bioc_style())
+```
+
+Per impostazione predefinita, `bioc_style()` mantiene gli spazi del Tidyverse attorno a `=` negli argomenti con nome, come in `f(a = 1)`. Lo stile di codice di Bioconductor richiede di non mettere spazi in quel punto, come in `f(a=1)`, cosa che puoi ottenere con `biocthis::bioc_style(spaces_around_eq = FALSE)`. Se passi a questo stile in un pacchetto esistente, ogni argomento con nome cambierà la prossima volta che applicherai lo stile. Questa opzione è stata aggiunta in seguito a un contributo di [Adityarup Laha (`@adityaruplaha`)](https://github.com/adityaruplaha) nella [pull request 65](https://github.com/lcolladotor/biocthis/pull/65).
+
+## `use_bioc_citation()`
+
+`use_bioc_citation()` crea un file `CITATION` del pacchetto R in `inst/CITATION`, precompilato con informazioni che potresti voler usare per il tuo (futuro) pacchetto Bioconductor, come i DOI di Bioconductor e il riferimento a un articolo di rivista che descrive il tuo pacchetto (che potresti valutare di sottoporre prima a [bioRxiv](https://www.biorxiv.org/) come preprint). In alternativa, usa `usethis::use_citation()`.
+
+Questo file controlla ciò che mostra `citation("yourpackage")`, che viene visualizzato anche nella pagina di presentazione del tuo pacchetto su Bioconductor. Il modello ha una voce per il pacchetto stesso, che usa il titolo del tuo file `DESCRIPTION` e il DOI di Bioconductor che il tuo pacchetto otterrà una volta accettato, e un'altra voce per un articolo che descrive il tuo pacchetto, con segnaposto `TODO` per il suo DOI. Entrambe usano come autore il proprietario del tuo repository GitHub, quindi sostituiscilo con gli autori effettivi usando `person()`. Consulta le [linee guida `CITATION` di Bioconductor](https://contributions.bioconductor.org/citation.html) (in inglese) per maggiori dettagli.
+
+```{r 'bioc_citation'}
+## Create a template CITATION file that is Bioconductor-friendly
+biocthis::use_bioc_citation()
+```
+
+## `use_bioc_coc()`
+
+`use_bioc_coc()` crea un file `.github/CODE_OF_CONDUCT.md` con una breve panoramica del [codice di condotta di Bioconductor](https://bioconductor.org/about/code-of-conduct/) (in inglese), che descrive il comportamento atteso da chi interagisce con il tuo progetto. GitHub mostra questo file a chi contribuisce al tuo repository. La funzione stampa anche un paragrafo che puoi aggiungere al tuo file `README.Rmd`, anche se il modello di `use_bioc_readme_rmd()` lo include già. In alternativa, usa `usethis::use_code_of_conduct()`.
+
+```{r 'bioc_coc'}
+## Create a code of conduct file based on the Bioconductor one
+biocthis::use_bioc_coc()
+```
+
+## `use_bioc_data()`
+
+`use_bioc_data()` salva gli oggetti R del tuo pacchetto come file `data/<object name>.rda`, come `usethis::use_data()`, ma seguendo le [linee guida di Bioconductor per i dati dei pacchetti](https://contributions.bioconductor.org/data.html) (in inglese). A differenza di `usethis::use_data()`, non imposta `LazyData: true` nel tuo file `DESCRIPTION`, cosa che Bioconductor sconsiglia e che `r Biocpkg("BiocCheck")` segnala. Usa inoltre per impostazione predefinita la compressione `"xz"` e stampa un modello per documentare ogni dataset in `R/data.R` che include `@usage data("<object name>")`, poiché i tuoi utenti dovranno caricare i dati con `data()`.
+
+```{r 'bioc_data'}
+## Save an example dataset following the Bioconductor guidelines
+example_data <- data.frame(gene = c("A", "B", "C"), count = c(10L, 25L, 7L))
+biocthis::use_bioc_data(example_data)
+```
+
+## `use_bioc_data_raw()`
+
+`use_bioc_data_raw()` crea uno script R modello per documentare come hai creato i dati del tuo pacchetto, come `usethis::use_data_raw()`. Bioconductor richiede questa informazione e preferisce che questo script si trovi in `inst/scripts/` invece che in `data-raw/`, in modo che sia incluso nel tuo pacchetto. Il modello spiega anche come includere eventuali file di dati grezzi in `inst/extdata/` e termina chiamando `use_bioc_data()`.
+
+```{r 'bioc_data_raw'}
+## Create a template script for preparing your data
+biocthis::use_bioc_data_raw("example_data")
+```
+
+## `use_bioc_description()`
+
+`use_bioc_description()` crea un file `DESCRIPTION` del pacchetto R precompilato con informazioni che potresti voler usare per il tuo (futuro) pacchetto Bioconductor, come i link al sito di supporto di Bioconductor e le `biocViews`. Dovrai comunque modificare il file manualmente. In alternativa, usa `usethis::use_description()`.
+
+In particolare, imposta la versione a `0.99.0` come Bioconductor richiede per i nuovi pacchetti, il campo `biocViews` (`Software` per impostazione predefinita, oppure `AnnotationHub` ed `ExperimentHub` con i relativi `Imports`), la licenza `Artistic-2.0` usata da molti pacchetti Bioconductor, il campo `Date`, e i campi `URL` e `BugReports` che puntano al tuo repository GitHub se il tuo pacchetto ne ha uno. Usa `report_bioc = TRUE` per far puntare `BugReports` al sito di supporto di Bioconductor. Poiché sostituisce l'intero file, `r CRANpkg("usethis")` ti chiede conferma prima di sovrascriverlo. Dopodiché, modifica il titolo, la descrizione e gli autori. Consulta le [linee guida `DESCRIPTION` di Bioconductor](https://contributions.bioconductor.org/description.html) (in inglese) per maggiori dettagli.
+
+```{r 'bioc_description'}
+## Create a template DESCRIPTION file that is Bioconductor-friendly
+biocthis::use_bioc_description()
+```
+
+## `use_bioc_feature_request_template()`
+
+Questa funzione è collegata a `use_bioc_issue_template()`, poiché crea un file modello di issue GitHub pensato appositamente per le richieste di funzionalità. È precompilato con informazioni che potresti voler chiedere agli utenti quando ti danno questo tipo di feedback. GitHub mostra questo modello quando le persone aprono una nuova issue nel tuo repository, e chiede loro di descrivere il problema alla base della loro richiesta, la soluzione che vorrebbero e le alternative che hanno considerato. Li indirizza inoltre al sito di supporto di Bioconductor per le domande su come usare il tuo pacchetto.
+
+```{r 'bioc_feature_request_template'}
+## Create a GitHub template for feature requests that is Bioconductor-friendly
+biocthis::use_bioc_feature_request_template()
+```
+
+Questa funzione è stata aggiunta in seguito a un contributo correlato di [Marcel Ramos (`@LiNk-NY`)](https://github.com/LiNk-NY) nella [pull request 33](https://github.com/lcolladotor/biocthis/pull/33).
+
+
+## `use_bioc_github_action()` {#use_bioc_github_action}
+
+### Per iniziare
+
+`use_bioc_github_action()` crea un file di workflow GitHub Actions (GHA) configurato per essere adatto a Bioconductor. In alternativa, usa `usethis::use_github_action()` per il workflow GitHub Actions generale mantenuto da `r-lib/actions`. Se è la prima volta che vedi le parole _GitHub Actions_, ti consigliamo vivamente di guardare l'[intervento di Jim Hester a `rstudio::conf(2020)` su questo argomento](https://www.jimhester.com/talk/2020-rsc-github-actions/) (in inglese). Ecco come puoi aggiungere questo workflow GHA al tuo pacchetto R:
+
+```{r 'bioc_github_action'}
+## Create a GitHub Actions workflow that is Bioconductor-friendly
+biocthis::use_bioc_github_action()
+```
+
+Per eseguire anche gli stessi controlli che R-universe esegue per i pacchetti Bioconductor, consulta `use_bioc_runiverse_action()`.
+
+### Caratteristiche principali del workflow GHA
+
+Questo workflow [GitHub Actions](https://github.com/features/actions) (GHA) si basa su [r-lib/actions//examples/check-standard.yaml](https://github.com/r-lib/actions/blob/master/examples/check-standard.yaml) e altri. L'obiettivo è fornire `R CMD check` su richiesta su Linux, macOS e Windows, con una configurazione simile a quella dei branch devel e release di Bioconductor. Alcune caratteristiche chiave che rendono questo workflow GHA adatto a Bioconductor sono:
+
+* Esegue `R CMD check` sulle stesse piattaforme (Linux, macOS e Windows) supportate da Bioconductor.
+* Esegue `BiocCheck::BiocCheck()` su tutte queste piattaforme, a differenza delle compilazioni notturne di Bioconductor. `r Biocpkg("BiocCheck")` è complementare a `R CMD check` e può aiutarti a migliorare il tuo pacchetto R.
+* Usa i [docker devel e release di Bioconductor](https://www.bioconductor.org/help/docker/) (in inglese) per testare il tuo pacchetto su Linux. Poiché tutte le dipendenze di sistema richieste dai pacchetti Bioconductor sono già incluse in queste immagini docker, è improbabile che tu debba occuparti delle dipendenze di sistema di Linux. Le informazioni sull'immagine docker vengono poi usate per configurare i test su macOS e Windows.
+
+### Funzionalità aggiuntive
+
+Inoltre, il workflow GHA di `use_bioc_github_action()` offre le seguenti funzionalità:
+
+* Esegue `r CRANpkg("covr")` `r Citep(bib[["covr"]])` a meno che non sia disattivato dalla variabile d'ambiente **`run_covr`** (vedi le prime righe del workflow).
+* Pubblica automaticamente un sito di documentazione con `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])` a meno che non sia disattivato dalla variabile d'ambiente **`run_pkgdown`** (vedi le prime righe del workflow). Con `use_bioc_pkgdown_css()` puoi anche creare il file `pkgdown/extra.css` che configurerà il tuo sito di documentazione `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])` con i colori ufficiali di Bioconductor.
+* Mostra le informazioni di `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])` a meno che non sia disattivato dalla variabile d'ambiente **`has_testthat`** (vedi le prime righe del workflow). Allo stesso modo, **`has_RUnit`** controlla se vuoi eseguire i test `RUnit` descritti nelle [linee guida di Bioconductor per i test unitari](http://bioconductor.org/developers/how-to/unitTesting-guidelines/) (in inglese).
+* Esegue `R CMD check` su Linux, macOS e Windows a meno che tu non modifichi la variabile d'ambiente **`check_os`** (vedi le prime righe del workflow). Ad esempio, puoi impostarla a `'linux'` per testare solo su Linux per la maggior parte del tempo, e poi tornare a `'linux, macOS, windows'` ogni tanto. Puoi impostarla anche con l'argomento `os` di `use_bioc_github_action()`. Per testare su altri sistemi operativi senza modificare **`check_os`**, usa il pulsante **Run workflow** nella scheda _Actions_ del tuo repository GitHub e scegli i sistemi operativi solo per quell'esecuzione. GitHub mostra questo pulsante solo quando il file di workflow si trova nel branch predefinito del tuo repository.
+* Annulla le esecuzioni ancora in corso per lo stesso branch o pull request quando fai push di nuovi commit, poiché i loro risultati sarebbero obsoleti. Questo fa risparmiare tempo e minuti di GitHub Actions. Se vuoi che ogni esecuzione arrivi alla fine, usa `use_bioc_github_action(cancel_outdated = FALSE)`, che commenta le righe **`concurrency`** all'inizio del workflow.
+* Può costruire un'immagine [Docker](https://www.docker.com/) con il tuo pacchetto e fare push su [Docker Hub](https://hub.docker.com/) se usi `use_bioc_github_action(docker = TRUE)`, cosa che crea anche un `Dockerfile` basato sull'[immagine docker di Bioconductor](https://www.bioconductor.org/help/docker/) (in inglese). Questo passaggio è controllato dalla variabile d'ambiente **`run_docker`** e richiede i [secret del repository](https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions) (in inglese) `DOCKERHUB_USERNAME` e `DOCKERHUB_TOKEN`. Se il tuo pacchetto include un'app shiny, usa invece `use_bioc_github_action(docker = TRUE, docker_shiny = TRUE)`: il `Dockerfile` sarà allora basato sull'immagine `bioconductor/shiny` e userà Shiny Server per mostrare la tua app sulla porta 3838. Per impostazione predefinita, questo `Dockerfile` presuppone che la tua app si trovi nella directory `inst/shiny` del tuo pacchetto, quindi controlla i suoi commenti se non è così.
+* Mette in cache i pacchetti R e li riutilizza per i test futuri, tranne se usi la parola chiave `/nocache` nel messaggio del tuo commit. Usare **`/nocache`** può essere utile per il debug. Le cache sono specifiche per la piattaforma, la versione di R e la versione di Bioconductor ^[In alcune situazioni potresti voler cambiare la variabile d'ambiente **`cache_version`** per forzare GHA a usare nuove cache.]. Queste cache accelerano i tuoi controlli e vengono aggiornate dopo una compilazione riuscita.
+* Le macchine fornite da GitHub hanno 7 GB di RAM, 2 core e 14 GB di disco, come indicato nelle loro [pagine di aiuto](https://help.github.com/en/actions/reference/virtual-environments-for-github-hosted-runners) (in inglese). È gratuito per i progetti open source, ma puoi anche pagare per usarlo su repository privati, come spiegato [nel loro sito delle funzionalità](https://github.com/features/actions).
+
+### Opzioni di configurazione {#configure-options}
+
+Per aiutarti a impostare alcune di queste variabili d'ambiente di configurazione nel workflow GHA, `use_bioc_github_action()` ha alcuni argomenti usati per aggiornare un modello e personalizzarlo per il tuo repository. Diversi argomenti di `use_bioc_github_action()` usano `base::getOption()`, che ti permette di modificare il tuo file di profilo R con `usethis::edit_r_profile()` e di aggiungere righe come quelle menzionate nel codice seguente.
+
+```{r "biocthis_options"}
+## Apri il tuo file .Rprofile con usethis::edit_r_profile()
+
+## Per biocthis
+options("biocthis.pkgdown" = TRUE)
+options("biocthis.testthat" = TRUE)
+## Facoltativo: cambia i sistemi operativi su cui testare per impostazione predefinita
+# options("biocthis.os" = c("linux", "macOS", "windows"))
+## Facoltativo: mantieni le esecuzioni che diventano obsolete quando fai push di nuovi commit
+# options("biocthis.cancel_outdated" = FALSE)
+## Facoltativo: cambia le piattaforme che use_bioc_runiverse_action() salta
+# options("biocthis.runiverse_skip" = c("wasm", "macos", "windows"))
+```
+
+### Test pianificati automaticamente
+
+Potresti anche modificare il workflow GHA risultante in modo che venga eseguito automaticamente ogni pochi giorni (ad esempio, ogni lunedì) aggiungendo una riga `cron` come descritto nella [documentazione ufficiale di GHA](https://docs.github.com/en/free-pro-team@latest/actions/reference/workflow-syntax-for-github-actions#onschedule) (in inglese). Questo potrebbe interessarti in alcune situazioni, anche se devi sapere che userà il tuo tempo di calcolo GHA, che può avere dei limiti a seconda dell'account GitHub e delle impostazioni del repository. Se stai configurando un job pianificato con `cron`, potresti trovare utile [crontab.guru](https://crontab.guru/).
+
+In definitiva, con GHA si possono fare molte cose e potresti voler usare il workflow come base per creare siti web con `r CRANpkg("bookdown")` o `r CRANpkg("rmarkdown")`, o anche immagini `docker`. Alcuni esempi sono:
+
+* [lcolladotor/bioc_team_ds](https://github.com/lcolladotor/bioc_team_ds/blob/master/.github/workflows/build_book_bioc_docker.yml) per `r CRANpkg("bookdown")`.
+* [LieberInstitute/recountWorkshop2020](https://github.com/LieberInstitute/recountWorkshop2020/blob/master/.github/workflows/check-bioc.yml) per creare un'immagine `docker` alla fine.
+
+### Dopo una nuova release di Bioconductor {#after-a-new-bioconductor-release}
+
+Bioconductor rilascia una nuova versione due volte l'anno, di solito ad aprile e a ottobre. Dalla versione 1.17.4 di `r Biocpkg("biocthis")`, il workflow GHA creato da `use_bioc_github_action()` si adatta da solo alle nuove release di Bioconductor. Ecco cosa devi sapere.
+
+* **Di solito non devi fare nulla.** Se la variabile d'ambiente **`bioc_version`** all'inizio del tuo workflow è `"bioc-release"` (il valore predefinito) o `"bioc-devel"`, a ogni esecuzione viene letto <https://bioconductor.org/config.yaml> per trovare la versione corrente di Bioconductor, la versione di R corrispondente e l'immagine docker di Bioconductor da usare. Le cache dei pacchetti R sono specifiche per ogni versione di Bioconductor, quindi la prima esecuzione dopo una release crea nuove cache e sarà più lenta del solito.
+* **Le versioni fissate non cambiano.** Se imposti **`bioc_version`** a un numero specifico come `"3.22"`, il workflow continua a testare con quella versione di Bioconductor finché non lo modifichi. Questo è utile per un branch di release (vedi sotto), ma altrimenti potresti voler tornare a `"bioc-release"`.
+* **Riesegui `use_bioc_github_action()` per ottenere miglioramenti, non a causa di una release.** L'inizio del file del tuo workflow indica quale versione di `r Biocpkg("biocthis")` lo ha creato. I workflow creati prima della versione 1.17.4 (non hanno la riga **`bioc_version`**) vanno ricreati una volta. Dopo, controlla le [NEWS di `r Biocpkg("biocthis")`](https://lcolladotor.github.io/biocthis/news/index.html) per gli aggiornamenti del workflow, come versioni più recenti delle GitHub action che usa, poi aggiorna `r Biocpkg("biocthis")` ed esegui di nuovo `use_bioc_github_action()`. Questo sostituisce il file del tuo workflow, quindi riapplica le modifiche manuali che gli avevi fatto.
+* **Se il tuo pacchetto è su Bioconductor**, il team di Bioconductor incrementa la versione del tuo pacchetto nel branch `devel` e crea un nuovo branch `RELEASE_X_Y` su <https://git.bioconductor.org>. Sincronizza queste modifiche con GitHub tramite `git fetch upstream`, `git merge upstream/devel` e `git push origin devel`, come descritto nella [documentazione git di Bioconductor](https://contributions.bioconductor.org/git-version-control.html#sync-existing-repositories) (in inglese). Se vuoi testare su GitHub anche il nuovo branch `RELEASE_X_Y`, fai push su GitHub e imposta **`bioc_version`** al suo numero di versione, come `"3.22"` per `RELEASE_3_22`, in quel branch. In questo modo continuerà a testare con quella versione di Bioconductor anche dopo la release successiva.
+* **Intorno alla release di aprile**, Bioconductor devel usa R-devel finché non viene rilasciata la nuova versione di R. È in questo periodo che i problemi descritti di seguito sono più probabili, in particolare se usi `"bioc-devel"`.
+
+### Note sui workflow GHA
+
+Usare un workflow GitHub Actions con Bioconductor-devel (R-devel sei mesi all'anno), indipendentemente dal workflow GHA specifico che usi, ti esporrà a problemi nell'installazione di pacchetti R nelle ultime versioni di Bioconductor, CRAN, GitHub e altrove. In [r-lib/actions#where-to-find-help](https://github.com/r-lib/actions#where-to-find-help) trovi un elenco di passaggi che puoi seguire per ottenere aiuto sui workflow GHA per R. Alla fine, potresti dover chiedere aiuto in:
+
+* mailing list rivolte agli sviluppatori,
+* repository GitHub dei pacchetti che hai difficoltà a installare, 
+* repository di GitHub Actions, e altrove.
+
+Cioè, il workflow GHA fornito da `r Biocpkg("biocthis")` può smettere di funzionare a causa di cambiamenti a monte. In particolare, può smettere di funzionare:
+
+* poco prima di una nuova release di R (a meno che `r-lib/actions` non supporti le release `alpha` di R),
+* se l'immagine docker di Bioconductor richiesta non è disponibile (ad esempio, per problemi nella creazione di queste immagini dovuti alle dipendenze da `rocker` e da altri strumenti a monte) ^[Vedi ad esempio la [issue 50 di rocker-versioned2](https://github.com/rocker-org/rocker-versioned2/issues/50). ].
+
+Ti consigliamo vivamente di seguire gli sviluppi man mano che avvengono in `r Githubpkg("r-lib/actions")`, poiché il team di `r-lib` fa un ottimo lavoro nel mantenere aggiornati i propri workflow GHA. Puoi farlo iscrivendoti al [feed RSS atom](https://github.com/r-lib/actions/commits/v2.atom) dei commit del loro repository, elaborato tramite [RSS FeedBurner](https://feeds.feedburner.com/recentcommitstoactionsv2), a cui puoi [iscriverti via email](https://feedburner.google.com/fb/a/mailverify?uri=RecentCommitsToActionsv2).
+
+Se vuoi saperne di più su come è nato questo workflow GHA, consulta la [vignette `Note per sviluppatori di biocthis`](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_notes.html) (in inglese). 
+
+## `use_bioc_issue_template()`
+
+`use_bioc_issue_template()` crea un file modello di issue GitHub precompilato con informazioni che potresti voler usare per il tuo (futuro) pacchetto Bioconductor, come i link al sito di supporto di Bioconductor ed esempi delle informazioni che puoi chiedere agli utenti di fornire, che ti renderanno più facile aiutarli. In alternativa, usa `usethis::use_tidy_issue_template()`.
+
+GitHub mostra questo modello quando le persone aprono una nuova issue nel tuo repository per segnalare un bug. Chiede loro un esempio minimo riproducibile creato con `r CRANpkg("reprex")`, il comportamento che si aspettavano, le informazioni sulla loro sessione R e se `BiocManager::valid()` è `TRUE`, il che ti dice se hanno un'installazione di Bioconductor valida.
+
+```{r 'bioc_issue_template'}
+## Create a GitHub issue template file that is Bioconductor-friendly
+biocthis::use_bioc_issue_template()
+```
+
+Questa funzione è stata notevolmente modificata grazie a un contributo di [Marcel Ramos (`@LiNk-NY`)](https://github.com/LiNk-NY) nella [pull request 33](https://github.com/lcolladotor/biocthis/pull/33)
+
+## `use_bioc_news_md()`
+
+`use_bioc_news_md()` crea un file modello `NEWS.md` precompilato con informazioni che potresti voler usare per il tuo (futuro) pacchetto Bioconductor. In alternativa, usa `usethis::use_news_md()`.
+
+Il file `NEWS.md` descrive le modifiche di ogni versione del tuo pacchetto. Bioconductor lo usa per i comunicati di release e gli utenti possono leggerlo con `utils::news(package = "yourpackage")`. Il modello ha una sezione per la versione corrente del tuo pacchetto con le intestazioni `NEW FEATURES`, `SIGNIFICANT USER-VISIBLE CHANGES` e `BUG FIXES`. Aggiungi una nuova sezione in cima ogni volta che cambi la versione del tuo pacchetto, seguendo le [linee guida `NEWS` di Bioconductor](https://contributions.bioconductor.org/news.html) (in inglese).
+
+```{r 'bioc_news'}
+## Create a template NEWS.md file that is Bioconductor-friendly
+biocthis::use_bioc_news_md()
+```
+
+## `use_bioc_pkg_templates()`
+
+Questa funzione è già stata descritta in dettaglio nella sezione principale precedente. Consulta la [vignette `Guida agli script dev di biocthis`](https://lcolladotor.github.io/biocthis/articles/it/biocthis_dev_scripts_it.html) per una spiegazione dettagliata di ogni passaggio degli script che crea.
+
+## `use_bioc_pkgdown_css()`
+
+`use_bioc_pkgdown_css()` crea il file `pkgdown/extra.css` che configura il tuo sito di documentazione `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])` con i colori ufficiali di Bioconductor. `r CRANpkg("pkgdown")` usa questo file automaticamente quando crea il tuo sito, quindi non devi cambiare nient'altro. È stato scritto per il modello Bootstrap 3 predefinito di `r CRANpkg("pkgdown")`, quindi alcuni colori potrebbero non essere applicati se usi Bootstrap 5.
+
+```{r "bioc_pkgdown_css"}
+## Create the pkgdown/extra.css file to configure pkgdown with
+## Bioconductor's official colors
+biocthis::use_bioc_pkgdown_css()
+```
+
+Questa funzione è stata creata dopo la [issue 34](https://github.com/lcolladotor/biocthis/issues/34) contribuita da [Kevin Rue-Albrecht (`@kevinrue`)](https://github.com/kevinrue).
+
+## `use_bioc_readme_rmd()`
+
+`use_bioc_readme_rmd()` crea un file modello `README.Rmd` precompilato con informazioni che potresti voler usare per il tuo (futuro) pacchetto Bioconductor, come le istruzioni di installazione di Bioconductor, come citare il tuo pacchetto e i link agli strumenti di sviluppo che hai usato. In alternativa, usa `usethis::use_readme_rmd()`.
+
+Il file `README.md` è la prima cosa che le persone vedono nel tuo repository GitHub e nel tuo sito di documentazione. Tu modifichi `README.Rmd`, che può includere codice R, e poi crei `README.md` con `devtools::build_readme()`. Oltre alle sezioni menzionate sopra, il modello ha uno spazio per i badge (vedi `use_bioc_badges()`), una sezione di esempio per mostrare come usare il tuo pacchetto e la sezione del codice di condotta. Se il tuo pacchetto usa git, questa funzione aggiunge anche un hook git pre-commit che ti impedisce di fare commit di modifiche a `README.Rmd` senza un `README.md` aggiornato.
+
+```{r 'bioc_readme_rmd'}
+## Create a template README.Rmd file that is Bioconductor-friendly
+biocthis::use_bioc_readme_rmd()
+```
+
+## `use_bioc_runiverse_action()`
+
+`use_bioc_runiverse_action()` crea il workflow GitHub Actions `.github/workflows/r-universe.yml`. Esegue sul tuo repository GitHub lo stesso processo di compilazione, `R CMD check` e `r Biocpkg("BiocCheck")` che [R-universe](https://bioc.r-universe.dev) esegue per i pacchetti Bioconductor, senza pubblicare il tuo pacchetto su R-universe. La [guida ai contributi di Bioconductor](https://contributions.bioconductor.org/build-check-bioccheck.html) (in inglese) suggerisce questo workflow per controllare il tuo pacchetto in un ambiente che imita quello usato per la revisione dei nuovi pacchetti sottoposti.
+
+Questo workflow viene eseguito a ogni push su GitHub e nelle pull request, usando le dipendenze devel di Bioconductor. Puoi anche eseguirlo con il pulsante **Run workflow** nella scheda _Actions_ del tuo repository GitHub, ad esempio dopo che una delle tue dipendenze Bioconductor è cambiata. Come il workflow di `use_bioc_github_action()`, annulla le esecuzioni che diventano obsolete quando fai push di nuovi commit, a meno che tu non usi `cancel_outdated = FALSE`. È complementare a quello di `use_bioc_github_action()`, che puoi configurare in più modi, ed entrambi possono essere usati nello stesso repository. Consulta la [documentazione di R-universe](https://docs.r-universe.dev/bioconductor/index.html#testing-the-build-in-your-own-ci) (in inglese) per maggiori dettagli. Questa funzione è stata aggiunta in seguito a un contributo di [Francesc Català-Moll (`@xec-cm`)](https://github.com/xec-cm) nella [pull request 63](https://github.com/lcolladotor/biocthis/pull/63).
+
+R-universe compila e controlla il tuo pacchetto su Linux, macOS e Windows, e crea anche una build WebAssembly per eseguire R in un browser web. Poiché Bioconductor non compila per WebAssembly, `use_bioc_runiverse_action()` la salta per impostazione predefinita. Con l'argomento `skip` puoi scegliere quali tra `"linux"`, `"macos"`, `"windows"` e `"wasm"` saltare, ad esempio per risparmiare tempo se testi già su macOS e Windows con `use_bioc_github_action()`. I controlli di `r Biocpkg("BiocCheck")` vengono sempre eseguiti. Per mostrare nel tuo `README` il risultato dell'ultima esecuzione di questo workflow, aggiungi il suo badge con `usethis::use_github_actions_badge("r-universe.yml")`. Questo badge riguarda l'ultima versione del tuo codice su GitHub, mentre quello di `use_bioc_runiverse_badge()` mostra i risultati dell'R-universe di Bioconductor per la versione che ha Bioconductor.
+
+```{r 'bioc_runiverse_action'}
+## Create a GitHub Actions workflow that runs the R-universe checks
+biocthis::use_bioc_runiverse_action()
+```
+
+## `use_bioc_support()`
+
+`use_bioc_support()` crea un file modello di supporto GitHub precompilato con informazioni che potresti voler usare per il tuo (futuro) pacchetto Bioconductor, come dove chiedere aiuto, incluso il sito di supporto di Bioconductor. In alternativa, usa `usethis::use_tidy_support()`.
+
+GitHub rimanda a questo file `.github/SUPPORT.md` quando le persone aprono una issue nel tuo repository. Spiega come creare un esempio minimo riproducibile, che le domande su come usare il tuo pacchetto vanno poste sul [sito di supporto di Bioconductor](https://support.bioconductor.org/) con il tag del tuo pacchetto in modo che tu venga avvisato, e che le segnalazioni di bug e le richieste di funzionalità vanno fatte su GitHub.
+
+```{r 'bioc_support'}
+## Create a template GitHub support file that is Bioconductor-friendly
+biocthis::use_bioc_support()
+```
+
+## `use_bioc_vignette()`
+
+`use_bioc_vignette()` crea un file modello di vignette precompilato con informazioni che potresti voler usare per il tuo (futuro) pacchetto Bioconductor. Questo modello include informazioni su come citare altri pacchetti con `r CRANpkg("RefManageR")`, su come dare uno stile alla tua vignette con `r Biocpkg("BiocStyle")`, istruzioni su come installare il tuo pacchetto da Bioconductor, dove chiedere aiuto, informazioni che un utente potrebbe dover conoscere prima di usare il tuo pacchetto, oltre alle informazioni di riproducibilità su come è stata creata la vignette, basate su `r CRANpkg("sessioninfo")`. Dovrai dedicare una quantità significativa di tempo a modificare questa vignette mentre sviluppi il tuo pacchetto R. In alternativa, usa `usethis::use_vignette()`.
+
+```{r 'bioc_vignette'}
+## Create a template vignette file that is Bioconductor-friendly
+biocthis::use_bioc_vignette("biocthispkg", "Introduction to biocthispkg")
+```
+
+Oltre a creare il file della vignette, `use_bioc_vignette()` aggiunge i pacchetti usati dal modello al campo `Suggests` del tuo file `DESCRIPTION`, imposta `VignetteBuilder: knitr` e aggiunge al tuo file `.gitignore` i file creati durante il rendering della vignette. Consulta le [linee guida di Bioconductor per le vignette](https://contributions.bioconductor.org/docs.html#vignettes) (in inglese) per maggiori dettagli.
+
+## `use_tinytest()`
+
+Bioconductor [incoraggia vivamente](https://contributions.bioconductor.org/tests.html) (in inglese) i test unitari, che verificano che le tue funzioni lavorino come ti aspetti. La maggior parte dei pacchetti usa `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])`, che puoi configurare con `usethis::use_testthat()`. `use_tinytest()` configura invece `r CRANpkg("tinytest")`, un'alternativa leggera e senza dipendenze. Aggiunge `r CRANpkg("tinytest")` al campo `Suggests` del tuo file `DESCRIPTION`, crea la directory `inst/tinytest` per i tuoi file di test e crea il file `tests/tinytest.R` che `R CMD check` usa per eseguirli.
+
+```{r 'tinytest'}
+## Set up tinytest for your unit tests
+biocthis::use_tinytest()
+```
+
+Poi, `use_tiny_test()` crea un file di test in `inst/tinytest/test_<name>.R`. Se usi RStudio o Positron e non specifichi un nome, usa il nome del file R che hai aperto. Questa funzione è stata contribuita da [Marcel Ramos (`@LiNk-NY`)](https://github.com/LiNk-NY).
+
+# Ringraziamenti
+
+`r Biocpkg("biocthis")` non sarebbe stato possibile senza l'aiuto di molti altri sviluppatori di pacchetti R. Leggi la storia completa nella [vignette `Note per sviluppatori di biocthis`](https://lcolladotor.github.io/biocthis/articles/biocthis_dev_notes.html) (in inglese).
+
+Grazie mille! 🙌🏽😊
+
+
+# Riproducibilità
+
+Il pacchetto `r Biocpkg("biocthis")` `r Citep(bib[["biocthis"]])` è stato reso possibile grazie a:
+
+* R `r Citep(bib[["R"]])`
+* `r Biocpkg("BiocStyle")` `r Citep(bib[["BiocStyle"]])`
+* `r CRANpkg("covr")` `r Citep(bib[["covr"]])`
+* `r CRANpkg("devtools")` `r Citep(bib[["devtools"]])`
+* `r CRANpkg("fs")` `r Citep(bib[["fs"]])`
+* `r CRANpkg("glue")` `r Citep(bib[["glue"]])`
+* `r CRANpkg("knitr")` `r Citep(bib[["knitr"]])`
+* `r CRANpkg("pkgdown")` `r Citep(bib[["pkgdown"]])`
+* `r CRANpkg("rlang")` `r Citep(bib[["rlang"]])`
+* `r CRANpkg("RefManageR")` `r Citep(bib[["RefManageR"]])`
+* `r CRANpkg("rmarkdown")` `r Citep(bib[["rmarkdown"]])`
+* `r CRANpkg("sessioninfo")` `r Citep(bib[["sessioninfo"]])`
+* `r CRANpkg("styler")` `r Citep(bib[["styler"]])`
+* `r CRANpkg("testthat")` `r Citep(bib[["testthat"]])`
+* `r CRANpkg("usethis")` `r Citep(bib[["usethis"]])`
+
+Questo pacchetto è stato sviluppato usando `r BiocStyle::Biocpkg("biocthis")`.
+
+
+Codice per creare la vignette
+
+```{r createVignette, eval=FALSE}
+## Create the vignette
+library("rmarkdown")
+system.time(render("biocthis.Rmd", "BiocStyle::html_document"))
+
+## Extract the R code
+library("knitr")
+knit("biocthis.Rmd", tangle = TRUE)
+```
+
+Data in cui è stata generata la vignette.
+
+```{r reproduce1, echo=FALSE}
+## Date the vignette was generated
+Sys.time()
+```
+
+Tempo reale impiegato per generare la vignette.
+
+```{r reproduce2, echo=FALSE}
+## Processing time in seconds
+totalTime <- diff(c(startTime, Sys.time()))
+round(totalTime, digits = 3)
+```
+
+Informazioni sulla sessione di `R`.
+
+```{r reproduce3, echo=FALSE}
+## Session info
+library("sessioninfo")
+options(width = 120)
+session_info()
+```
+
+
+
+# Bibliografia
+
+Questa vignette è stata generata usando `r Biocpkg("BiocStyle")` `r Citep(bib[["BiocStyle"]])`
+con `r CRANpkg("knitr")` `r Citep(bib[["knitr"]])` e `r CRANpkg("rmarkdown")` `r Citep(bib[["rmarkdown"]])` che lavorano dietro le quinte.
+
+Citazioni fatte con `r CRANpkg('RefManageR')` `r Citep(bib[['RefManageR']])`.
+
+```{r vignetteBiblio, results = "asis", echo = FALSE, warning = FALSE, message = FALSE}
+## Print bibliography
+PrintBibliography(bib, .opts = list(hyperlink = "to.doc", style = "html"))
+```

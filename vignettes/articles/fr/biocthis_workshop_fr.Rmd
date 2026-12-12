@@ -51,7 +51,7 @@ knitr::opts_chunk$set(
 
 Ceci est la traduction française du [plan de l'atelier en anglais](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop.html). Cette traduction a été rédigée avec l'aide de l'IA et n'a pas encore été relue par une personne de langue maternelle française. Si vous trouvez une erreur dans la traduction, signalez-la dans une [issue GitHub](https://github.com/lcolladotor/biocthis/issues).
 
-Ce plan d'atelier est aussi disponible en : [English](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop.html), [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop_es.html).
+Ce plan d'atelier est aussi disponible en : [English](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop.html), [Català](https://lcolladotor.github.io/biocthis/articles/ca/biocthis_workshop_ca.html), [Dansk](https://lcolladotor.github.io/biocthis/articles/da/biocthis_workshop_da.html), [Deutsch](https://lcolladotor.github.io/biocthis/articles/de/biocthis_workshop_de.html), [Español](https://lcolladotor.github.io/biocthis/articles/biocthis_workshop_es.html), [فارسی](https://lcolladotor.github.io/biocthis/articles/fa/biocthis_workshop_fa.html), [Suomi](https://lcolladotor.github.io/biocthis/articles/fi/biocthis_workshop_fi.html), [Italiano](https://lcolladotor.github.io/biocthis/articles/it/biocthis_workshop_it.html), [日本語](https://lcolladotor.github.io/biocthis/articles/ja/biocthis_workshop_ja.html), [한국어](https://lcolladotor.github.io/biocthis/articles/ko/biocthis_workshop_ko.html), [Lietuvių](https://lcolladotor.github.io/biocthis/articles/lt/biocthis_workshop_lt.html), [Nederlands](https://lcolladotor.github.io/biocthis/articles/nl/biocthis_workshop_nl.html), [Nynorsk](https://lcolladotor.github.io/biocthis/articles/nn/biocthis_workshop_nn.html), [Polski](https://lcolladotor.github.io/biocthis/articles/pl/biocthis_workshop_pl.html), [Português (Brasil)](https://lcolladotor.github.io/biocthis/articles/pt_BR/biocthis_workshop_pt_BR.html), [Русский](https://lcolladotor.github.io/biocthis/articles/ru/biocthis_workshop_ru.html), [Türkçe](https://lcolladotor.github.io/biocthis/articles/tr/biocthis_workshop_tr.html), [简体中文](https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_workshop_zh_CN.html), [繁體中文](https://lcolladotor.github.io/biocthis/articles/zh_TW/biocthis_workshop_zh_TW.html).
 
 # Vue d'ensemble
 
@@ -146,7 +146,7 @@ BiocManager::valid()
 Si votre public est plus à l'aise dans une autre langue que l'anglais, les commentaires des scripts `dev` sont disponibles en plusieurs langues, comme le français avec `use_bioc_pkg_templates(lang = "fr")`. Consultez `?biocthis::use_bioc_pkg_templates` pour la liste complète.
 
 ::: {.instructor}
-**Notes pour le formateur.** Prévoyez un assistant pour 8 à 10 participants. Les assistants circulent dans la salle, ou surveillent le chat en ligne, et aident les participants bloqués pour que le formateur puisse continuer. Mettez-vous d'accord sur un code de conduite, comme le [Code de conduite de Bioconductor](https://bioconductor.org/about/code-of-conduct/), et partagez-le avant l'atelier.
+**Notes pour le formateur.** Prévoyez un assistant pour 8 à 10 participants. Les assistants circulent dans la salle, ou surveillent le chat en ligne, et aident les participants bloqués pour que le formateur puisse continuer. Mettez-vous d'accord sur un code de conduite, comme le [Code de conduite de Bioconductor](https://bioconductor.org/about/code-of-conduct/) (en anglais), et partagez-le avant l'atelier.
 :::
 
 # Jour 1 : des fonctions à un package
@@ -157,7 +157,7 @@ Si votre public est plus à l'aise dans une autre langue que l'anglais, les comm
 
 **Objectifs :** faire connaissance avec le public, présenter le code de conduite et vérifier que l'ordinateur de chacun est prêt.
 
-Présentez les formateurs et les assistants, le programme et le [code de conduite](https://bioconductor.org/about/code-of-conduct/). Expliquez le fonctionnement des questions par [vote à main levée](#show-of-hands), et entraînez-vous avec les premières :
+Présentez les formateurs et les assistants, le programme et le [code de conduite](https://bioconductor.org/about/code-of-conduct/) (en anglais). Expliquez le fonctionnement des questions par [vote à main levée](#show-of-hands), et entraînez-vous avec les premières :
 
 ::: {.poll}
 **Utilisez-vous R au moins une fois par semaine ?**
@@ -818,11 +818,11 @@ Parcourez à l'écran les résultats du package d'un participant, et montrez com
 
 Idées clés :
 
-* Les [GitHub Actions](https://docs.github.com/en/actions) exécutent du code sur les ordinateurs de GitHub lorsque quelque chose se produit dans votre dépôt, comme un push. Elles sont gratuites pour les dépôts publics.
+* Les [GitHub Actions](https://docs.github.com/en/actions) (en anglais) exécutent du code sur les ordinateurs de GitHub lorsque quelque chose se produit dans votre dépôt, comme un push. Elles sont gratuites pour les dépôts publics.
 * Un *workflow* est un fichier YAML dans `.github/workflows` qui indique quand s'exécuter (`on:`), sur quels ordinateurs (`runs-on:`) et quelles *étapes* exécuter. Ouvrez-en un et parcourez ces parties.
 * Vérifier votre package à chaque push vous permet de trouver les problèmes dès que vous les introduisez, sous Linux, macOS et Windows, même si vous n'avez qu'un seul de ces systèmes sous la main.
 
-`r Biocpkg("biocthis")` propose deux workflows. `biocthis::use_bioc_github_action()` crée `.github/workflows/check-bioc.yml`, qui exécute `R CMD check` et `BiocCheck` avec les versions release ou devel de Bioconductor, et peut calculer la couverture de vos tests, déployer votre site web de documentation et construire une image Docker. `biocthis::use_bioc_runiverse_action()` crée `.github/workflows/r-universe.yml`, qui exécute le même processus que [R-universe](https://docs.r-universe.dev/bioconductor/index.html) pour les packages Bioconductor, comme le suggèrent les [directives de Bioconductor](https://contributions.bioconductor.org/build-check-bioccheck.html) (en anglais). Vous pouvez utiliser les deux.
+`r Biocpkg("biocthis")` propose deux workflows. `biocthis::use_bioc_github_action()` crée `.github/workflows/check-bioc.yml`, qui exécute `R CMD check` et `BiocCheck` avec les versions release ou devel de Bioconductor, et peut calculer la couverture de vos tests, déployer votre site web de documentation et construire une image Docker. `biocthis::use_bioc_runiverse_action()` crée `.github/workflows/r-universe.yml`, qui exécute le même processus que [R-universe](https://docs.r-universe.dev/bioconductor/index.html) (en anglais) pour les packages Bioconductor, comme le suggèrent les [directives de Bioconductor](https://contributions.bioconductor.org/build-check-bioccheck.html) (en anglais). Vous pouvez utiliser les deux.
 
 ```{r "gha", eval = FALSE}
 ## Le workflow utilisé dans les scripts dev

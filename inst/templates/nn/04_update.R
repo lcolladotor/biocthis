@@ -6,8 +6,8 @@ rstudioapi::navigateToFile(usethis::proj_path("dev", "03_core_files.R"))
 ## Oppdater koden i pakken din før ein git commit
 ## **********************************************
 
-## For ei detaljert forklaring av kvart steg i dette skriptet (på engelsk), sjå
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#update
+## For ei detaljert forklaring av kvart steg i dette skriptet, sjå
+## https://lcolladotor.github.io/biocthis/articles/nn/biocthis_dev_scripts_nn.html#update
 
 ## Formater koden i pakken din automatisk på nytt i eit Bioconductor-vennleg
 ## format
@@ -33,6 +33,6 @@ devtools::build_readme()
 
 ## Etter ei ny Bioconductor-utgåve (vanlegvis i april og oktober), sjå kva
 ## du kanskje må oppdatere (som regel ingenting) på
-## https://lcolladotor.github.io/biocthis/articles/biocthis.html#after-a-new-bioconductor-release
+## https://lcolladotor.github.io/biocthis/articles/nn/biocthis_nn.html#after-a-new-bioconductor-release
 
 ## Denne malen vart laga med https://lcolladotor.github.io/biocthis/

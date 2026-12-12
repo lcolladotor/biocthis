@@ -2,8 +2,8 @@
 ## 创建 R 包
 ## ********************
 
-## 关于本脚本中每个步骤的详细说明（英文），请参阅
-## https://lcolladotor.github.io/biocthis/articles/biocthis_dev_scripts.html#create-pkg
+## 关于本脚本中每个步骤的详细说明，请参阅
+## https://lcolladotor.github.io/biocthis/articles/zh_CN/biocthis_dev_scripts_zh_CN.html#create-pkg
 
 ## 首先，从 https://cran.r-project.org/ 安装 R，
 ## 并从 https://posit.co/download/rstudio-desktop/ 安装 RStudio Desktop。
