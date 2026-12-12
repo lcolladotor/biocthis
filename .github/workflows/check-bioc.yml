@@ -42,6 +42,12 @@ on:
 
 name: R-CMD-check-bioc
 
+## Give this workflow read-only access to your repository by default, as the
+## r-lib/actions example workflows do. The build-check job below asks for write
+## access, which it needs to deploy your pkgdown website to the gh-pages branch.
+permissions:
+  contents: read
+
 ## Cancel the runs of this workflow that are still in progress for the same
 ## branch or pull request when you push new commits, since their results would
 ## be outdated. This saves time and GitHub Actions minutes. These lines are
@@ -165,6 +171,9 @@ jobs:
     runs-on: ${{ matrix.config.os }}
     name: ${{ matrix.config.os }} (${{ matrix.config.r }})
     container: ${{ matrix.config.cont }}
+    ## Needed for deploying your pkgdown website to the gh-pages branch
+    permissions:
+      contents: write
     env:
       R_REMOTES_NO_ERRORS_FROM_WARNINGS: true
       NOT_CRAN: true
@@ -201,14 +210,16 @@ jobs:
           echo "R_LIBS_USER=$R_LIBS_USER" >> "$GITHUB_ENV"
           mkdir -p $R_LIBS_USER
 
-      ## Use cached R packages
+      ## Use cached R packages. Caches are specific to the OS, the processor
+      ## type, the R and Bioconductor versions, and 'cache-version'. Each
+      ## successful run saves a new cache and later runs restore the latest one.
       - name: Restore R package cache
         if: "!contains(github.event.head_commit.message, '/nocache')"
         uses: actions/cache@v6
         with:
           path: ${{ env.R_LIBS_USER }}
-          key: ${{ matrix.config.os }}-${{ matrix.config.r }}-${{ matrix.config.bioc }}-${{ inputs.cache-version }}
-          restore-keys: ${{ matrix.config.os }}-${{ matrix.config.r }}-${{ matrix.config.bioc }}--${{ inputs.cache-version }}
+          key: ${{ matrix.config.os }}-${{ runner.arch }}-${{ matrix.config.r }}-${{ matrix.config.bioc }}-${{ env.cache-version }}-${{ github.run_id }}
+          restore-keys: ${{ matrix.config.os }}-${{ runner.arch }}-${{ matrix.config.r }}-${{ matrix.config.bioc }}-${{ env.cache-version }}-
 
       ## remotes is needed for isntalling the Linux system dependencies
       ## as well as other R packages later on.
@@ -356,6 +367,12 @@ jobs:
 
       - name: Test coverage
         if: github.ref == 'refs/heads/devel' && env.run_covr == 'true' && runner.os == 'Linux'
+        env:
+          ## Codecov needs an upload token for most repositories. Copy yours
+          ## from your repository's settings on Codecov into a GitHub Actions
+          ## secret called CODECOV_TOKEN. If that secret is not set, covr
+          ## uploads without a token.
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
         run: |
           covr::codecov(coverage = covr::package_coverage(type = "all"))
         shell: Rscript {0}
