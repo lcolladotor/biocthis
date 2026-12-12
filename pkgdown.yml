@@ -2,17 +2,68 @@ pandoc: '3.14'
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
+  articles/ca/biocthis_ca: ca/biocthis_ca.html
+  articles/da/biocthis_da: da/biocthis_da.html
+  articles/de/biocthis_de: de/biocthis_de.html
   biocthis_dev_notes: biocthis_dev_notes.html
+  articles/ca/biocthis_dev_scripts_ca: ca/biocthis_dev_scripts_ca.html
+  articles/da/biocthis_dev_scripts_da: da/biocthis_dev_scripts_da.html
+  articles/de/biocthis_dev_scripts_de: de/biocthis_dev_scripts_de.html
   biocthis_dev_scripts_es: biocthis_dev_scripts_es.html
+  articles/fa/biocthis_dev_scripts_fa: fa/biocthis_dev_scripts_fa.html
+  articles/fi/biocthis_dev_scripts_fi: fi/biocthis_dev_scripts_fi.html
   articles/fr/biocthis_dev_scripts_fr: fr/biocthis_dev_scripts_fr.html
+  articles/it/biocthis_dev_scripts_it: it/biocthis_dev_scripts_it.html
+  articles/ja/biocthis_dev_scripts_ja: ja/biocthis_dev_scripts_ja.html
+  articles/ko/biocthis_dev_scripts_ko: ko/biocthis_dev_scripts_ko.html
+  articles/lt/biocthis_dev_scripts_lt: lt/biocthis_dev_scripts_lt.html
+  articles/nl/biocthis_dev_scripts_nl: nl/biocthis_dev_scripts_nl.html
+  articles/nn/biocthis_dev_scripts_nn: nn/biocthis_dev_scripts_nn.html
+  articles/pl/biocthis_dev_scripts_pl: pl/biocthis_dev_scripts_pl.html
+  articles/pt_BR/biocthis_dev_scripts_pt_BR: pt_BR/biocthis_dev_scripts_pt_BR.html
+  articles/ru/biocthis_dev_scripts_ru: ru/biocthis_dev_scripts_ru.html
+  articles/tr/biocthis_dev_scripts_tr: tr/biocthis_dev_scripts_tr.html
+  articles/zh_CN/biocthis_dev_scripts_zh_CN: zh_CN/biocthis_dev_scripts_zh_CN.html
+  articles/zh_TW/biocthis_dev_scripts_zh_TW: zh_TW/biocthis_dev_scripts_zh_TW.html
   biocthis_dev_scripts: biocthis_dev_scripts.html
   biocthis_es: biocthis_es.html
+  articles/fa/biocthis_fa: fa/biocthis_fa.html
+  articles/fi/biocthis_fi: fi/biocthis_fi.html
   articles/fr/biocthis_fr: fr/biocthis_fr.html
+  articles/it/biocthis_it: it/biocthis_it.html
+  articles/ja/biocthis_ja: ja/biocthis_ja.html
+  articles/ko/biocthis_ko: ko/biocthis_ko.html
+  articles/lt/biocthis_lt: lt/biocthis_lt.html
+  articles/nl/biocthis_nl: nl/biocthis_nl.html
+  articles/nn/biocthis_nn: nn/biocthis_nn.html
+  articles/pl/biocthis_pl: pl/biocthis_pl.html
+  articles/pt_BR/biocthis_pt_BR: pt_BR/biocthis_pt_BR.html
+  articles/ru/biocthis_ru: ru/biocthis_ru.html
+  articles/tr/biocthis_tr: tr/biocthis_tr.html
+  articles/ca/biocthis_workshop_ca: ca/biocthis_workshop_ca.html
+  articles/da/biocthis_workshop_da: da/biocthis_workshop_da.html
+  articles/de/biocthis_workshop_de: de/biocthis_workshop_de.html
   biocthis_workshop_es: biocthis_workshop_es.html
+  articles/fa/biocthis_workshop_fa: fa/biocthis_workshop_fa.html
+  articles/fi/biocthis_workshop_fi: fi/biocthis_workshop_fi.html
   articles/fr/biocthis_workshop_fr: fr/biocthis_workshop_fr.html
+  articles/it/biocthis_workshop_it: it/biocthis_workshop_it.html
+  articles/ja/biocthis_workshop_ja: ja/biocthis_workshop_ja.html
+  articles/ko/biocthis_workshop_ko: ko/biocthis_workshop_ko.html
+  articles/lt/biocthis_workshop_lt: lt/biocthis_workshop_lt.html
+  articles/nl/biocthis_workshop_nl: nl/biocthis_workshop_nl.html
+  articles/nn/biocthis_workshop_nn: nn/biocthis_workshop_nn.html
+  articles/pl/biocthis_workshop_pl: pl/biocthis_workshop_pl.html
+  articles/pt_BR/biocthis_workshop_pt_BR: pt_BR/biocthis_workshop_pt_BR.html
+  articles/ru/biocthis_workshop_ru: ru/biocthis_workshop_ru.html
+  articles/tr/biocthis_workshop_tr: tr/biocthis_workshop_tr.html
+  articles/zh_CN/biocthis_workshop_zh_CN: zh_CN/biocthis_workshop_zh_CN.html
+  articles/zh_TW/biocthis_workshop_zh_TW: zh_TW/biocthis_workshop_zh_TW.html
   biocthis_workshop: biocthis_workshop.html
+  articles/zh_CN/biocthis_zh_CN: zh_CN/biocthis_zh_CN.html
+  articles/zh_TW/biocthis_zh_TW: zh_TW/biocthis_zh_TW.html
   biocthis: biocthis.html
-last_built: 2026-12-11T23:34Z
+last_built: 2026-12-12T01:06Z
 urls:
   reference: https://lcolladotor.github.io/biocthis/reference
   article: https://lcolladotor.github.io/biocthis/articles
