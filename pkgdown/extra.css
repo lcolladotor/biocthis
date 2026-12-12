@@ -97,3 +97,13 @@ p>.fas {
 img {
   width: auto;
 }
+
+/*
+Let long dropdown menus scroll instead of running past the bottom of the
+window, since the navbar stays at the top of the page. For example, the
+Articles menu lists every vignette in each of its languages.
+*/
+.navbar .dropdown-menu {
+    max-height: calc(100vh - 70px);
+    overflow-y: auto;
+}
