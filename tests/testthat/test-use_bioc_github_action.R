@@ -165,3 +165,34 @@ test_that("use_bioc_github_action() can cancel outdated runs", {
         class = "rlang_error"
     )
 })
+
+test_that("use_bioc_github_action() limits permissions and caches by version", {
+    pkg <- local_bioc_pkg()
+    gha <- file.path(pkg, ".github", "workflows", "check-bioc.yml")
+    suppressMessages(use_bioc_github_action())
+    workflow <- suppressWarnings(yaml::read_yaml(gha))
+
+    ## Read-only by default, with write access only to deploy pkgdown
+    expect_identical(workflow$permissions, list(contents = "read"))
+    jobs <- workflow$jobs
+    expect_identical(
+        jobs[["build-check"]]$permissions,
+        list(contents = "write")
+    )
+    expect_null(jobs[["docker-build-and-push"]]$permissions)
+
+    ## The cache key uses the cache-version environment variable, which
+    ## users can change to start from an empty cache
+    steps <- jobs[["build-check"]]$steps
+    names(steps) <- vapply(steps, `[[`, character(1), "name")
+    cache <- steps[["Restore R package cache"]]$with
+    expect_match(cache$key, "${{ env.cache-version }}", fixed = TRUE)
+    expect_match(cache$key, "${{ runner.arch }}", fixed = TRUE)
+    expect_true(startsWith(cache$key, cache[["restore-keys"]]))
+    expect_false(grepl("inputs.cache-version", cache$key, fixed = TRUE))
+
+    expect_identical(
+        steps[["Test coverage"]]$env$CODECOV_TOKEN,
+        "${{ secrets.CODECOV_TOKEN }}"
+    )
+})

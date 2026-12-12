@@ -1,3 +1,26 @@
+# biocthis 1.25.23
+
+BUG FIXES
+
+* The R package cache in the `use_bioc_github_action()` workflow now uses
+`cache-version`: changing it gives you a new, empty cache, as the comments in
+the workflow say. Before, the cache key used an input that did not exist, so
+changing `cache-version` had no effect, and the cache was never updated after
+it was first saved. Now each successful run saves a new cache, and later runs
+restore the most recent one.
+
+MINOR IMPROVEMENTS
+
+* Following recent changes to the `r-lib/actions` example workflows, the
+`use_bioc_github_action()` workflow now:
+    - gives its `GITHUB_TOKEN` read-only access to your repository by default,
+    and write access only to the job that deploys your `pkgdown` website.
+    - includes the processor type in the R package cache key, so different
+    kinds of runners do not share a cache.
+    - passes the `CODECOV_TOKEN` GitHub Actions secret to `covr`, since
+    Codecov needs an upload token for most repositories. Without that secret,
+    `covr` uploads without a token as before.
+
 # biocthis 1.25.22
 
 NEW FEATURES
