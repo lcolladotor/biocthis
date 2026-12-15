@@ -1,3 +1,10 @@
+# biocthis 1.25.25
+
+SIGNIFICANT USER-VISIBLE CHANGES
+
+* Added Nicholas J. Eagles (@Nick-Eagles) as a contributor (`ctb`). Nick
+helps maintain `biocthis`.
+
 # biocthis 1.25.24
 
 MINOR IMPROVEMENTS
