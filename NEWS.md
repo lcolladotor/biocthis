@@ -1,3 +1,13 @@
+# biocthis 1.25.26
+
+BUG FIXES
+
+* The macOS step of the `use_bioc_github_action()` workflow now sets
+`XML_CONFIG` with `$(brew --prefix libxml2)`. Homebrew installs to
+`/opt/homebrew` on the Apple Silicon runners that `macOS-latest` now uses,
+not `/usr/local`, so the `XML` package failed to build from source whenever no
+macOS binary was available, which then blocked installing `BiocCheck`.
+
 # biocthis 1.25.25
 
 SIGNIFICANT USER-VISIBLE CHANGES
